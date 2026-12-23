@@ -1,0 +1,345 @@
+{
+  "about": "The 21st call of a run is refused",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "connections": {
+    "printer": [
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      }
+    ]
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: More than 20 connection calls in one run",
+      "line": 8,
+      "frames": [
+        {
+          "line": 8
+        }
+      ],
+      "connection": "printer"
+    },
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "Error More than 20 connection calls in one run"
+      }
+    ],
+    "requests": [
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/0",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/1",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/2",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/3",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/4",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/5",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/6",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/7",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/8",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/9",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/10",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/11",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/12",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/13",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/14",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/15",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/16",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/17",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/18",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/19",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      }
+    ]
+  }
+}

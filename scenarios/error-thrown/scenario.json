@@ -1,0 +1,32 @@
+{
+  "about": "An uncaught error is named with its line",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: no label",
+      "line": 3,
+      "frames": [
+        {
+          "line": 3
+        }
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { CLOSED_BODY, named, NEVER_SETTLED, placed, scriptError, syntaxFailure, thrownFailure } from "./failure.js";
+import { CLOSED_BODY, named, NEVER_SETTLED, returned, scriptError, syntaxFailure, thrownFailure } from "./failure.js";
 import type { Files } from "./frames.js";
 import { RUN_TIME_IMPORT, withoutRunTimeImports } from "./imports.js";
 import type { Failure, Job, Outcome, Source } from "./model.js";
@@ -50,7 +50,7 @@ export function execute(job: Job): Outcome {
   if (session.mistake) throw session.mistake;
   const error = decided(ending.error, session);
   return {
-    ...(error && { error: placed(error, files) }),
+    ...(error && { error: returned(error, files) }),
     logs: session.logs,
     requests: session.calls.requests,
     ...(ending.result !== undefined && { result: JSON.parse(ending.result) as unknown }),
@@ -143,7 +143,8 @@ class Run {
   }
 
   #thrown(thrown: unknown): Failure {
-    return thrownFailure(thrown, this.#files, this.#session.calls);
+    const { syntaxError } = this.#realm;
+    return thrownFailure(thrown, { files: this.#files, calls: this.#session.calls, syntaxError });
   }
 
   /** The value of `action`, or the failure of what the code threw. */

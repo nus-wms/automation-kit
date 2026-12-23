@@ -48,4 +48,9 @@ test("a worker thread, which cannot change its time zone, is told so", async () 
 
 test("what Node has and WMS does not is not there", () => {
   assert.deepEqual(texts(run(`wms.log(typeof Temporal, "Temporal" in globalThis)`)), ["undefined false"]);
+  const code = `
+    const names = ["AsyncDisposableStack", "DisposableStack", "SuppressedError", "WebAssembly"];
+    wms.log(names.filter((name) => name in globalThis));
+    wms.log("captureStackTrace" in Error, "pause" in Atomics, "toTemporalInstant" in Date.prototype);`;
+  assert.deepEqual(texts(run(code)), ["[]", "false false false"]);
 });

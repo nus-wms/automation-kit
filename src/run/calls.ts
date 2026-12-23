@@ -5,6 +5,8 @@ import { reasonPhrase } from "./phrases.js";
 
 const MAX_CALLS = 20;
 const MAX_BODY_BYTES = 1_048_576;
+/** What a call may take as JSON: a body whose every byte is escaped as six, and the rest of the call. */
+const MAX_PAYLOAD = MAX_BODY_BYTES * 6 + 65_536;
 const CALL_TIMEOUT_SECONDS = 10;
 const HOST = "connection.invalid";
 const USER_AGENT = "wms-automation";
@@ -70,7 +72,13 @@ export class Calls {
     return this.#refusedStatuses.has(`${status} ${connection}`);
   }
 
-  call(call: Call): Ended {
+  /** Answers one call the prelude hands over as JSON. */
+  call(payload: string): Ended {
+    if (payload.length > MAX_PAYLOAD) {
+      this.failed = undefined;
+      return { rejected: `A connection call is larger than ${size(MAX_BODY_BYTES)}` };
+    }
+    const call = JSON.parse(payload) as Call;
     const { connection } = call;
     if (this.violation) return { refused: {} };
     this.#calls++;

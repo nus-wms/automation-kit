@@ -125,6 +125,18 @@ test("a run cut off by its time limit throws, though nobody knows the place", (c
   assert.ok(error.message.endsWith(`\n  at ${file}`), error.message);
 });
 
+test("an error WMS gives no places for still names the line of the subscription", (context) => {
+  const file = "subscriptions/catalog.barcode/broken/index.js";
+  const error = thrown(() =>
+    loadProject(copy(context, { [file]: '\nJSON.parse("{");' }))
+      .subscription("broken")
+      .run(),
+  );
+  assert.deepEqual([error.kind, error.line, error.frames], ["SYNTAX_ERROR", 2, []]);
+  assert.ok(error.message.endsWith(`${file}:2`), error.message);
+  assert.match(error.stack ?? "", /index\.js:2$/m);
+});
+
 test("the kit fills in what the test does not say about the event", () => {
   const alarm = loadProject(FIXTURE).subscription("alarm");
   const seen = (event?: object) => JSON.parse(alarm.run(event && { event }).logs[0]?.text ?? "") as object;

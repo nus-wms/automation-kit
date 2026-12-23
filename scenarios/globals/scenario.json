@@ -1,0 +1,11 @@
+{
+  "about": "The language is all there, and nothing of a browser, of Node or of the host is",
+  "entry": { "event": {} },
+  "expect": {
+    "logs": [
+      { "level": "INFO", "text": "[]" },
+      { "level": "INFO", "text": "[]" },
+      { "level": "INFO", "text": "false false false" }
+    ]
+  }
+}

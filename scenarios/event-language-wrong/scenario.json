@@ -1,0 +1,61 @@
+{
+  "about": "A language is a text of 1 to 35 characters",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    },
+    "paths": ["data.productId.name"]
+  },
+  "fieldsIn": {
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": {
+      "data.productId.name": "Film"
+    }
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "TypeError: event.language takes a language code: a string of 1 to 35 characters",
+      "line": 10,
+      "frames": [
+        {
+          "line": 10
+        }
+      ]
+    },
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "TypeError"
+      },
+      {
+        "level": "INFO",
+        "text": "TypeError"
+      },
+      {
+        "level": "INFO",
+        "text": "TypeError"
+      },
+      {
+        "level": "INFO",
+        "text": "TypeError"
+      },
+      {
+        "level": "INFO",
+        "text": "Film"
+      }
+    ],
+    "language": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  }
+}

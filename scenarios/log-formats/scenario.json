@@ -1,0 +1,44 @@
+{
+  "about": "The log writes a value as JSON, and as a text what JSON cannot hold",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "a 1 0 1.5 1e+21 true null undefined null null"
+      },
+      {
+        "level": "INFO",
+        "text": "{\"a\":[1,\"b\",null],\"d\":{\"e\":1}} [null] []"
+      },
+      {
+        "level": "INFO",
+        "text": "10 [object Object] Symbol(s) {} \"1970-01-01T00:00:00.000Z\""
+      },
+      {
+        "level": "INFO",
+        "text": "{} {}"
+      },
+      {
+        "level": "INFO",
+        "text": "two\nlines Їжак 😀"
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "about": "A line of the log names the shared snippet that wrote it",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "snippets": {
+    "outer": [],
+    "inner": []
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "a"
+      },
+      {
+        "level": "WARN",
+        "text": "b",
+        "source": "outer"
+      },
+      {
+        "level": "INFO",
+        "text": "c",
+        "source": "inner"
+      },
+      {
+        "level": "INFO",
+        "text": "d",
+        "source": "outer"
+      },
+      {
+        "level": "INFO",
+        "text": "e"
+      }
+    ]
+  }
+}

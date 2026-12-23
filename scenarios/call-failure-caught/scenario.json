@@ -1,0 +1,49 @@
+{
+  "about": "A failed call the code caught does not name a later error",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "connections": {
+    "printer": [
+      {
+        "unreachable": "DNS"
+      }
+    ]
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: own",
+      "line": 4,
+      "frames": [
+        {
+          "line": 4
+        }
+      ]
+    },
+    "requests": [
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/a",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 import { inspect } from "node:util";
 import { promiseHooks } from "node:v8";
 import vm from "node:vm";
-import { EXTRA_GLOBALS } from "./surroundings.js";
+import { removeExtras } from "./surroundings.js";
 
 const HOOK = "\u0000run";
 const DRIVER = new vm.Script(
@@ -20,12 +20,14 @@ export class TimeLimitError extends Error {}
 export class Realm {
   readonly context: vm.Context = vm.createContext(vm.constants.DONT_CONTEXTIFY, { microtaskMode: "afterEvaluate" });
   readonly #promise: object = vm.runInContext("Promise.prototype", this.context) as object;
+  /** Taken before the code runs, which may replace any global. */
+  readonly syntaxError: object = vm.runInContext("SyntaxError.prototype", this.context) as object;
   readonly #deadline: number;
   #settled: Promise<unknown>[] = [];
 
   constructor(limitMs: number) {
     this.#deadline = performance.now() + limitMs;
-    for (const name of EXTRA_GLOBALS) delete this.context[name];
+    removeExtras(this.context);
   }
 
   /** Calls `action`, then settles the promises of the code, all within what is left of the time limit. */

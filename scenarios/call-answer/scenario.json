@@ -1,0 +1,54 @@
+{
+  "about": "The answer has its status, headers in lower case, text and value",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "connections": {
+    "printer": [
+      {
+        "status": 201,
+        "headers": {
+          "Content-Type": "text/json",
+          "X-Id": "7"
+        },
+        "body": "[1]"
+      }
+    ]
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "201 Created {\"content-type\":\"text/json\",\"x-id\":\"7\"} [1] [1]"
+      },
+      {
+        "level": "INFO",
+        "text": "201"
+      }
+    ],
+    "requests": [
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/a",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      }
+    ]
+  }
+}

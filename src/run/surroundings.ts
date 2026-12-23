@@ -1,7 +1,21 @@
+import vm from "node:vm";
 import { KitError } from "../errors.js";
 
-/** What Node's global object has and the sandbox's lacks. */
-export const EXTRA_GLOBALS = ["Temporal"];
+/** What Node's engine has and the sandbox's lacks. */
+const REMOVE_EXTRAS = new vm.Script(
+  `for (const name of ["AsyncDisposableStack", "DisposableStack", "SuppressedError", "Temporal", "WebAssembly"]) {
+    delete globalThis[name];
+  }
+  delete Atomics.pause;
+  delete Date.prototype.toTemporalInstant;
+  delete Error.captureStackTrace;`,
+  { filename: "automation-kit" },
+);
+
+/** Leaves a new global object with what the code finds in the sandbox. */
+export function removeExtras(context: vm.Context): void {
+  REMOVE_EXTRAS.runInContext(context);
+}
 
 /** Calls `run` in the time zone of the sandbox and puts the test's own back. */
 export function inUtc<T>(run: () => T): T {

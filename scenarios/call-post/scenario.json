@@ -1,0 +1,51 @@
+{
+  "about": "A body that is an object goes as JSON",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "connections": {
+    "printer": [
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"job\":\"J-1\"}"
+      }
+    ]
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "200 J-1"
+      }
+    ],
+    "requests": [
+      {
+        "connection": "printer",
+        "method": "POST",
+        "path": "/labels",
+        "headers": {
+          "content-type": "application/json",
+          "user-agent": "wms-automation"
+        },
+        "body": "{\"code\":\"4820001234567\",\"copies\":[1,null]}"
+      }
+    ]
+  }
+}

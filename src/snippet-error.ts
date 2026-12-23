@@ -25,7 +25,7 @@ export class SnippetError extends Error implements Failure {
   constructor(failure: Failure, { requests, logs }: Outcome, places: Places) {
     const { message, kind, frames, file: _, ...details } = failure;
     const file = places.fileOf(frames[0]);
-    super(`${message}\n  at ${withLine(file, frames[0])}`);
+    super(`${message}\n  at ${withLine(file, frames[0] ?? failure)}`);
     this.reason = message;
     this.kind = kind;
     this.frames = frames;
@@ -36,7 +36,9 @@ export class SnippetError extends Error implements Failure {
     // The kit's own frames tell the author nothing; these open in an editor.
     const absolute = (frame?: Frame) =>
       withLine(`${places.root}${sep}${places.fileOf(frame).replaceAll("/", sep)}`, frame);
-    const stack = (frames.length === 0 ? [undefined] : frames).map((frame) => `    at ${absolute(frame)}`);
+    const stack = (frames.length === 0 ? [{ ...(failure.line !== undefined && { line: failure.line }) }] : frames).map(
+      (frame) => `    at ${absolute(frame)}`,
+    );
     const caller = (this.stack ?? "").slice(`${this.name}: ${this.message}`.length).split("\n");
     this.stack = [`${this.name}: ${message}`, ...stack, ...caller.filter((line) => !line.includes(KIT) && line)].join(
       "\n",

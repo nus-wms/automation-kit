@@ -1,0 +1,154 @@
+{
+  "about": "Every method reaches the server, with its query and headers",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "connections": {
+    "printer": [
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      }
+    ]
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "printer"
+      }
+    ],
+    "requests": [
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/a?page=2",
+        "headers": {
+          "x-key": "k",
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "DELETE",
+        "path": "/a?page=2",
+        "headers": {
+          "x-key": "k",
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "HEAD",
+        "path": "/a?page=2",
+        "headers": {
+          "x-key": "k",
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "POST",
+        "path": "/a?page=2",
+        "headers": {
+          "x-key": "k",
+          "content-type": "application/json",
+          "user-agent": "wms-automation"
+        },
+        "body": "{}"
+      },
+      {
+        "connection": "printer",
+        "method": "PUT",
+        "path": "/a?page=2",
+        "headers": {
+          "x-key": "k",
+          "content-type": "application/json",
+          "user-agent": "wms-automation"
+        },
+        "body": "[]"
+      },
+      {
+        "connection": "printer",
+        "method": "PATCH",
+        "path": "/a?page=2",
+        "headers": {
+          "x-key": "k",
+          "content-type": "text/plain; charset=utf-8",
+          "user-agent": "wms-automation"
+        },
+        "body": "text"
+      },
+      {
+        "connection": "printer",
+        "method": "OPTIONS",
+        "path": "/a?page=2",
+        "headers": {
+          "x-key": "k",
+          "content-type": "application/json",
+          "user-agent": "wms-automation"
+        },
+        "body": "{\"b\":1}"
+      }
+    ]
+  }
+}

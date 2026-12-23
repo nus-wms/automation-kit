@@ -60,7 +60,7 @@ export class Session {
       case "language":
         return this.#reads().choose(payload);
       case "call":
-        return JSON.stringify(this.calls.call(JSON.parse(payload) as Parameters<Calls["call"]>[0]));
+        return JSON.stringify(this.calls.call(payload));
       case "param":
         this.evidence.parameter = JSON.parse(payload) as NonNullable<Evidence["parameter"]>;
         return "";

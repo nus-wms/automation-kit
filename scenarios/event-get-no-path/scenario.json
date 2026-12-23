@@ -1,0 +1,50 @@
+{
+  "about": "A path that is not a text is not in the event",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: Field \"undefined\" is not in this event",
+      "line": 8,
+      "frames": [
+        {
+          "line": 8
+        }
+      ]
+    },
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "Error Field \"\" is not in this event"
+      },
+      {
+        "level": "INFO",
+        "text": "Error Field \"undefined\" is not in this event"
+      },
+      {
+        "level": "INFO",
+        "text": "Error Field \"5\" is not in this event"
+      },
+      {
+        "level": "INFO",
+        "text": "Error Field \"[object Object]\" is not in this event"
+      }
+    ]
+  }
+}

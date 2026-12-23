@@ -1,0 +1,30 @@
+{
+  "about": "A shared snippet runs by itself and gives its value",
+  "entry": {
+    "snippet": "total",
+    "input": {
+      "list": [1, 2, 3]
+    }
+  },
+  "snippets": {
+    "total": [
+      {
+        "name": "list",
+        "type": "ARRAY",
+        "required": true
+      }
+    ]
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "sum",
+        "source": "total"
+      }
+    ],
+    "result": {
+      "total": 6
+    }
+  }
+}
