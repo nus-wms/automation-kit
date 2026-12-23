@@ -12,7 +12,9 @@ export const KIT = fileURLToPath(new URL("../../", import.meta.url));
 export function installed(context: TestContext, folder?: string): string {
   const project = mkdtempSync(join(tmpdir(), "kit-types-"));
   context.after(() => rmSync(project, { recursive: true }));
-  if (folder !== undefined) cpSync(join(KIT, folder), project, { recursive: true });
+  // What a run of the example leaves in its folder stays there.
+  const isSource = (path: string): boolean => !/[\\/](node_modules|\.wms[\\/]types)$/.test(path);
+  if (folder !== undefined) cpSync(join(KIT, folder), project, { recursive: true, filter: isSource });
   mkdirSync(join(project, "node_modules/@nus-wms"), { recursive: true });
   // A junction needs no privilege on Windows.
   symlinkSync(KIT, join(project, "node_modules/@nus-wms/automation-kit"), "junction");

@@ -1,4 +1,4 @@
 node_modules/
 dist/
-.wms/types/
+**/.wms/types/
 *.tgz
