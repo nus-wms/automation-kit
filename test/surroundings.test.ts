@@ -54,3 +54,49 @@ test("what Node has and WMS does not is not there", () => {
     wms.log("captureStackTrace" in Error, "pause" in Atomics, "toTemporalInstant" in Date.prototype);`;
   assert.deepEqual(texts(run(code)), ["[]", "false false false"]);
 });
+
+test("a runner that gives tests an environment of their own is told what to do", () => {
+  const { env } = process;
+  const before = env.TZ;
+  env.TZ = "Europe/Kyiv";
+  new Date().getHours();
+  try {
+    // Jest does so.
+    process.env = { ...env };
+    assert.throws(() => run("wms.log(1)"), {
+      name: "KitError",
+      message: /^(?!.*worker).*environment.*TZ=UTC/s,
+    });
+  } finally {
+    process.env = env;
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+  }
+});
+
+test("a syntax error is one in a runner that gives tests global objects of their own", () => {
+  const own = globalThis.SyntaxError;
+  try {
+    globalThis.SyntaxError = class extends Error {} as unknown as SyntaxErrorConstructor;
+    const { error } = run("\nconst b = ;");
+    assert.deepEqual([error?.kind, error?.line], ["SYNTAX_ERROR", 2]);
+  } finally {
+    globalThis.SyntaxError = own;
+  }
+});
+
+test("a rejected promise of the code's own class ends neither the run nor the test runner", async () => {
+  const stray: unknown[] = [];
+  const hear = (reason: unknown) => stray.push(reason);
+  process.on("unhandledRejection", hear);
+  try {
+    const code = `
+      class Job extends Promise { constructor(start) { super(start); wms.log("made"); } }
+      Job.reject(new Error("aside"));`;
+    assert.deepEqual(texts(run(code)), ["made"]);
+    await new Promise((settle) => setImmediate(settle));
+  } finally {
+    process.off("unhandledRejection", hear);
+  }
+  assert.deepEqual(stray, []);
+});

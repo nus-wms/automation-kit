@@ -27,17 +27,6 @@ const WORD = /[\p{L}_$][\p{L}\p{Nd}_$]*/uy;
 const TEXT = /"((?:[^"\\\n\r\u2028\u2029]|\\[\s\S])*)"|'((?:[^'\\\n\r\u2028\u2029]|\\[\s\S])*)'/y;
 const END = /[ \t]*;/y;
 
-/** The global function a call of `import()` becomes: Node answers such a call only after the run. */
-export const RUN_TIME_IMPORT = "__wmsImport";
-
-// Texts and comments are matched only to be left alone; a method called `import` is not a call of import().
-const IMPORT_CALL =
-  /\/\/.*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|`(?:[^`\\]|\\[\s\S])*`|(?<![\w$.])import(?=\s*\(\s*[^\s)])/g;
-
-export function withoutRunTimeImports(code: string): string {
-  return code.replace(IMPORT_CALL, (found) => (found === "import" ? RUN_TIME_IMPORT : found));
-}
-
 /** The import declarations the code opens with; undefined when its first statement is something else. */
 export function readHeader(code: string): Header | undefined {
   const reader = new Reader(code);

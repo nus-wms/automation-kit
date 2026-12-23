@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
@@ -211,4 +211,26 @@ test("one key under two entities is refused, as WMS refuses it", (context) => {
     "subscriptions/catalog.barcode/alarm",
     "subscriptions/pdt.discrepancy/alarm",
   );
+});
+
+test("a folder without the files of the format is nobody's snippet or subscription, as for WMS", (context) => {
+  const root = copy(context, {});
+  for (const folder of ["shared/fixtures", "subscriptions/catalog.barcode/alarm"]) {
+    mkdirSync(join(root, folder), { recursive: true });
+    writeFileSync(join(root, folder, "label.json"), "{}");
+  }
+  const project = loadProject(root);
+  assert.deepEqual(project.check(), []);
+  assert.equal(project.subscription("alarm").run().logs.length, 1);
+  mistake(() => project.snippet("fixtures"), "it has printLabel, rounded");
+});
+
+test("a run may have no time limit, for a debugger", () => {
+  const { logs } = loadProject(FIXTURE).subscription("alarm").run({ limitMs: Number.POSITIVE_INFINITY });
+  assert.equal(logs.length, 1);
+});
+
+test("fields that are neither an object nor a function are the test's mistake", () => {
+  const label = loadProject(FIXTURE).subscription("barcode-label");
+  for (const fields of [null, "x", 5, []]) mistake(() => label.run({ ...LABEL, fields } as object), "fields");
 });

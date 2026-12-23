@@ -1,0 +1,5 @@
+{
+  "about": "A rejection of the code's own promise class ends nothing either",
+  "entry": { "event": {} },
+  "expect": { "logs": [{ "level": "INFO", "text": "on" }] }
+}

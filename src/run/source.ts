@@ -1,7 +1,9 @@
+import { types } from "node:util";
 import vm from "node:vm";
-import { type Binding, type Header, readHeader, withoutRunTimeImports } from "./imports.js";
+import { type Binding, type Header, readHeader } from "./imports.js";
 import type { Source } from "./model.js";
 import { linkProblem } from "./modules.js";
+import { withoutRunTimeImports } from "./run-time-imports.js";
 
 /** Why code could not be read, at the author's line. */
 export interface SyntaxProblem {
@@ -66,7 +68,8 @@ function compileScript({ file, code }: Source, start: number, opening: string, c
     });
     return { script };
   } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
+    // A test runner may give the kit global objects of its own, and Node throws its own SyntaxError.
+    if (!types.isNativeError(error) || error.name !== "SyntaxError") throw error;
     return { problem: problemOf(error, file) };
   }
 }

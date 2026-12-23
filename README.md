@@ -63,8 +63,8 @@ test("a new barcode gets a label", () => {
 });
 ```
 
-[examples/project](examples/project) is a whole project. Any test runner will do; with Vitest use `pool: "forks"`, since a
-worker thread cannot change its time zone and WMS runs code in UTC.
+[examples/project](examples/project) is a whole project. Any test runner will do. WMS runs code in UTC, and
+two runners keep the kit from setting it: with Vitest use `pool: "forks"`, and start Jest with `TZ=UTC`.
 
 ## Running code
 
@@ -90,7 +90,7 @@ The options, each of them optional:
 | `input`       | what a shared snippet is called with                                                                             |
 | `variables`   | the values of `wms.variables`                                                                                    |
 | `connections` | what each connection answers                                                                                     |
-| `limitMs`     | how long the code may run; 5000 by default                                                                       |
+| `limitMs`     | how long the code may run in milliseconds: 5000 by default, `Infinity` for a debugger                            |
 
 A connection or a variable you do not name is unknown to the code, as one missing from WMS is. All shared snippets of the
 project are there.

@@ -1,0 +1,5 @@
+{
+  "about": "The words import and quotes inside texts, templates and expressions stay as they are",
+  "entry": { "event": {} },
+  "expect": { "logs": [{ "level": "INFO", "text": "a b import(c) 1 import(e) import -2) goods" }] }
+}

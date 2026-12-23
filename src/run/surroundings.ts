@@ -1,4 +1,5 @@
 import vm from "node:vm";
+import { isMainThread } from "node:worker_threads";
 import { KitError } from "../errors.js";
 
 /** What Node's engine has and the sandbox's lacks. */
@@ -26,8 +27,11 @@ export function inUtc<T>(run: () => T): T {
   try {
     if (timeZone() !== "UTC") {
       throw new KitError(
-        "WMS runs code in UTC, and a worker thread cannot change its time zone: run the tests in processes " +
-          '(in Vitest, pool: "forks"), or start the test runner with TZ=UTC',
+        isMainThread
+          ? "WMS runs code in UTC, and this test runner gives tests an environment of their own, where the time zone " +
+              "cannot be changed: start the runner with TZ=UTC"
+          : "WMS runs code in UTC, and a worker thread cannot change its time zone: run the tests in processes " +
+              '(in Vitest, pool: "forks"), or start the test runner with TZ=UTC',
       );
     }
     return run();

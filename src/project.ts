@@ -2,7 +2,15 @@ import { type Dirent, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { checkFiles, type Problem } from "./check/check.js";
 import { type DescriptorKind, readDescriptor } from "./check/descriptor.js";
-import { MARKER, nameOf, SHARED, SUBSCRIPTIONS } from "./check/layout.js";
+import {
+  MARKER,
+  nameOf,
+  SHARED,
+  SNIPPET_DESCRIPTOR,
+  SOURCE,
+  SUBSCRIPTION_DESCRIPTOR,
+  SUBSCRIPTIONS,
+} from "./check/layout.js";
 import { placeOf } from "./check/problem.js";
 import { readTree } from "./check/read-tree.js";
 import { KitError } from "./errors.js";
@@ -25,7 +33,7 @@ export interface Setup {
   variables?: Record<string, string>;
   /** What each connection answers; a connection that is not here does not exist. */
   connections?: Record<string, Stub>;
-  /** How long the code may run, 5000 by default. */
+  /** How long the code may run, 5000 by default; `Infinity` for a debugger. */
   limitMs?: number;
 }
 
@@ -89,7 +97,9 @@ class Folder implements Project {
   }
 
   subscription(key: string): RunnableSubscription {
-    const found = this.#folders(SUBSCRIPTIONS).flatMap((entity) => this.#folders(`${SUBSCRIPTIONS}/${entity}`, entity));
+    const found = this.#folders(SUBSCRIPTIONS).flatMap((entity) =>
+      this.#folders(`${SUBSCRIPTIONS}/${entity}`, SUBSCRIPTION_DESCRIPTOR).map((name) => `${entity}/${name}`),
+    );
     const alike = found.filter((path) => nameOf(path) === key);
     const [folder] = alike;
     if (folder === undefined) throw unknown("subscription", key, found.map(nameOf));
@@ -100,6 +110,7 @@ class Folder implements Project {
     return {
       run: (options = {}) => {
         const { event = {}, fields = {}, ...setup } = known(options, ["event", "fields"]);
+        if (typeof fields !== "function") object("fields", fields);
         const entry = { kind: "subscription", source, event: completed(event, type), fields } as const;
         return this.#run(entry, setup, file);
       },
@@ -147,7 +158,7 @@ class Folder implements Project {
 
   /** Every shared snippet of the working tree: the code may call any of them. */
   #shared(): SharedSource[] {
-    this.#snippets ??= this.#folders(SHARED).map((snippet) => {
+    this.#snippets ??= this.#folders(SHARED, SNIPPET_DESCRIPTOR).map((snippet) => {
       const { params = [] } = this.#descriptor(`${SHARED}/${snippet}/snippet.json`, "snippet", "params");
       const file = sharedFile(snippet);
       return { snippet, params: params as SharedSource["params"], file: join(this.root, file), code: this.#text(file) };
@@ -155,17 +166,25 @@ class Folder implements Project {
     return this.#snippets;
   }
 
-  /** The folders in `path` in the order of their names, each with `prefix` before it. */
-  #folders(path: string, prefix?: string): string[] {
-    let entries: Dirent[];
+  /** The names of the folders in `path`; with a `descriptor`, of those WMS reads: they hold it or the code. */
+  #folders(path: string, descriptor?: string): string[] {
+    const names = this.#entries(path)
+      .filter((entry) => entry.isDirectory())
+      .map(({ name }) => name)
+      .sort();
+    if (descriptor === undefined) return names;
+    return names.filter((name) =>
+      this.#entries(`${path}/${name}`).some((entry) => [descriptor, SOURCE].includes(entry.name)),
+    );
+  }
+
+  #entries(path: string): Dirent[] {
     try {
-      entries = readdirSync(join(this.root, path), { withFileTypes: true });
+      return readdirSync(join(this.root, path), { withFileTypes: true });
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
       throw error;
     }
-    const names = entries.filter((entry) => entry.isDirectory()).map(({ name }) => name);
-    return names.sort().map((name) => (prefix === undefined ? name : `${prefix}/${name}`));
   }
 
   /** The descriptor, once `key`, the one the run needs, is in order; the rest is for the check to judge. */

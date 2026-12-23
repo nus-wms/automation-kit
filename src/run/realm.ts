@@ -1,4 +1,4 @@
-import { inspect } from "node:util";
+import { inspect, types } from "node:util";
 import { promiseHooks } from "node:v8";
 import vm from "node:vm";
 import { removeExtras } from "./surroundings.js";
@@ -37,11 +37,11 @@ export class Realm {
       result = { value: action() };
     };
     Object.defineProperty(this.context, HOOK, { configurable: true, value: run });
-    const timeout = Math.ceil(this.#deadline - performance.now());
-    if (timeout <= 0) throw new TimeLimitError();
+    const left = Math.ceil(this.#deadline - performance.now());
+    if (left <= 0) throw new TimeLimitError();
     const stop = promiseHooks.onSettled((promise) => this.#settling(promise));
     try {
-      DRIVER.runInContext(this.context, { timeout });
+      DRIVER.runInContext(this.context, Number.isFinite(left) ? { timeout: left } : {});
     } catch (error) {
       // Node makes this error in the realm that ran out of time, so it is not an instance of this realm's Error.
       if ((error as { code?: unknown } | null)?.code === "ERR_SCRIPT_EXECUTION_TIMEOUT") {
@@ -57,7 +57,7 @@ export class Realm {
   }
 
   #settling(promise: Promise<unknown>): void {
-    if (Object.getPrototypeOf(promise) !== this.#promise) return;
+    if (!Object.prototype.isPrototypeOf.call(this.#promise, promise)) return;
     this.#settled.push(promise);
     if (this.#settled.length >= SWEEP_AT) this.#ignoreRejected();
   }
@@ -69,7 +69,18 @@ export class Realm {
     for (const promise of settled) {
       const state = inspect(promise, STATE_ONLY);
       if (state.includes("<pending>")) this.#settled.push(promise);
-      if (state.includes("<rejected>")) Promise.prototype.then.call(promise, undefined, () => {});
+      if (state.includes("<rejected>")) handled(promise);
     }
   }
+}
+
+/** Marks the rejected promise as handled without a call of the code: `then` would ask the promise for its class. */
+function handled(promise: Promise<unknown>): void {
+  if (!types.isPromise(promise)) return;
+  const own = Object.getOwnPropertyDescriptor(promise, "constructor");
+  const hidden = Reflect.defineProperty(promise, "constructor", { configurable: true, value: undefined });
+  Promise.prototype.then.call(promise, undefined, () => {});
+  if (!hidden) return;
+  if (own) Reflect.defineProperty(promise, "constructor", own);
+  else Reflect.deleteProperty(promise, "constructor");
 }

@@ -160,3 +160,23 @@ test("code that only looks like an import has none", () => {
     assert.equal(readHeader(code), undefined, code);
   }
 });
+
+test("only a call of import() is taken for one", () => {
+  for (const code of [
+    "const o = { import(x) { return x } }; wms.log(o.import(2))",
+    "class A { static async import (x, y = (1)) /* it */ { return x } } wms.log(await A.import(2))",
+    "const n = 2; wms.log(n)",
+  ]) {
+    assert.deepEqual(texts(run(code)), ["2"], code);
+  }
+  assert.deepEqual(texts(run("wms.log(`a ${`b import(c) ${{ d: 1 }.d}`} import(e)`)")), ["a b import(c) 1 import(e)"]);
+  assert.deepEqual(texts(run(`wms.log("a\\"b".replace(/["'\`]/g, "import(x)"), 4 / 2 / 1)`)), ["aimport(x)b 2"]);
+  for (const code of [
+    `const quote = /"/; import("wms");`,
+    "`${import(`wms`)}`",
+    "wms.log(...[import(`wms`)])",
+    "for (const m of [1]) { } import('wms')",
+  ]) {
+    assert.throws(() => run(code), KitError, code);
+  }
+});
