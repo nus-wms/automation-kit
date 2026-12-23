@@ -1,0 +1,31 @@
+{
+  "about": "A shared snippet answers what its exported function returns, and keeps nothing between calls",
+  "entry": {
+    "snippet": "twice",
+    "input": {
+      "n": 2
+    }
+  },
+  "snippets": {
+    "twice": [
+      {
+        "name": "n",
+        "type": "NUMBER",
+        "required": true
+      }
+    ],
+    "count": [
+      {
+        "name": "n",
+        "type": "NUMBER",
+        "required": true
+      }
+    ]
+  },
+  "expect": {
+    "result": [
+      [2, 1],
+      [2, 1]
+    ]
+  }
+}

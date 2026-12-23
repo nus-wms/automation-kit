@@ -1,4 +1,8 @@
 import type { Frame } from "./model.js";
+import { WRAPPER_NAME } from "./source.js";
+
+/** The function around the code: a place in it is none of the code's. */
+const WRAPPER = new RegExp(`^    at (?:async )?${WRAPPER_NAME} `);
 
 /** Which code a file of the run holds: a shared snippet's, or the entry's when `snippet` is absent. */
 export type Files = ReadonlyMap<string, { snippet?: string }>;
@@ -15,7 +19,7 @@ export function framesOf(stack: string, message: string, files: Files): Frame[] 
     for (const [file, { snippet }] of files) {
       const line = lineIn(text, file);
       if (line === undefined) continue;
-      frames.push(snippet === undefined ? { line } : { snippet, line });
+      if (!WRAPPER.test(text)) frames.push(snippet === undefined ? { line } : { snippet, line });
       if (snippet === undefined) return frames;
       break;
     }

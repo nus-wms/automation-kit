@@ -14,7 +14,7 @@ export type * from "./model.js";
 
 /** What the prelude hands the host. */
 interface Prelude {
-  register(snippet: string, body: unknown): void;
+  register(snippet: string, body: unknown, exports: boolean): void;
   call(snippet: string, input: string): string | null;
 }
 
@@ -106,6 +106,7 @@ class Run {
         prelude.register(
           source.snippet,
           this.#realm.within(() => this.#load(code)),
+          code.exports,
         );
     }
     return prelude;
