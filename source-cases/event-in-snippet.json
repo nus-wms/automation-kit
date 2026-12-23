@@ -1,0 +1,22 @@
+{
+  "about": "A shared snippet has no event, and one line is told once",
+  "snippet": "printLabel",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "printLabel": {
+      "params": [],
+      "code": "export default function () {\n  wms.log(event.data.barcode, event.data.code);\n  return event.get(\"data.barcode\");\n}\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "EventInSnippet",
+      "line": 2
+    },
+    {
+      "code": "EventInSnippet",
+      "line": 3
+    }
+  ]
+}

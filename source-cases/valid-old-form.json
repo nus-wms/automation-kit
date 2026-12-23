@@ -1,0 +1,8 @@
+{
+  "about": "Code that returns outside a function is judged as well",
+  "code": "const article = event.get(\"data.productId.article\");\nif (!article) return;\nwms.connections.chat.post(\"/messages\", { text: article });\n",
+  "connections": ["chat"],
+  "variables": [],
+  "snippets": {},
+  "problems": []
+}

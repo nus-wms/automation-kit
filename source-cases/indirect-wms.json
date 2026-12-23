@@ -1,0 +1,21 @@
+{
+  "about": "wms itself is not handed on",
+  "code": "export default function () {\n  const api = wms;\n  wms.log(\"a\");\n  const { connections = {} } = wms;\n  const { wms: other } = globalThis;\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "IndirectWms",
+      "line": 2
+    },
+    {
+      "code": "IndirectWms",
+      "line": 4
+    },
+    {
+      "code": "IndirectWms",
+      "line": 5
+    }
+  ]
+}

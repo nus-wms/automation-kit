@@ -1,0 +1,8 @@
+{
+  "about": "WMS reads a quote in a regular expression as the start of a text",
+  "code": "export default function () {\n  const clean = \"a\".replace(/\"/g, wms.variables.NONE);\n  wms.log(clean);\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": []
+}

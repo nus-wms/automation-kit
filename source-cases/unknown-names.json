@@ -1,0 +1,41 @@
+{
+  "about": "Each unknown name is told once, at its first place",
+  "code": "export default function () {\n  wms.connections[\"print-srv\"].post(\"/\");\n  wms.connections[\"print-srv\"].get(\"/\");\n  wms.connections.Chat.post(\"/\");\n  wms.log(wms.variables.PRINTR);\n  wms.snippets.printlabel({});\n}\n",
+  "connections": ["chat", "print-server"],
+  "variables": ["PRINTER"],
+  "snippets": {
+    "printLabel": {
+      "params": [
+        {
+          "name": "code",
+          "type": "STRING",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "STRING",
+          "required": false
+        }
+      ],
+      "code": "export default function () {\n  wms.connections[\"print-server\"].post(\"/labels\", { code: input.code });\n}\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "UnknownConnection",
+      "line": 2
+    },
+    {
+      "code": "UnknownConnection",
+      "line": 4
+    },
+    {
+      "code": "UnknownVariable",
+      "line": 5
+    },
+    {
+      "code": "UnknownSnippet",
+      "line": 6
+    }
+  ]
+}

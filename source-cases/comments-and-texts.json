@@ -1,0 +1,8 @@
+{
+  "about": "Comments and texts name nothing",
+  "code": "export default function () {\n  // wms.connections.fax\n  /* event.get(\"stock.code\") */\n  wms.log(\"wms.variables.NONE\", `wms.snippets.none`);\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": []
+}

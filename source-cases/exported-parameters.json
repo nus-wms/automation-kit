@@ -1,0 +1,13 @@
+{
+  "about": "The exported function takes no parameters",
+  "code": "export default function (event) {\n  wms.log(event);\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "ExportedFunctionParameters",
+      "line": 1
+    }
+  ]
+}

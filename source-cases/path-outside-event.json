@@ -1,0 +1,21 @@
+{
+  "about": "A path starts with data or context and names a field",
+  "code": "export default function () {\n  event.get(\"warehouse.code\");\n  event.get(\"data\");\n  event.get(\"data..code\");\n  event.get(\"context.userId\");\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "PathOutsideEvent",
+      "line": 2
+    },
+    {
+      "code": "PathOutsideEvent",
+      "line": 3
+    },
+    {
+      "code": "PathOutsideEvent",
+      "line": 4
+    }
+  ]
+}

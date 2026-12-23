@@ -1,0 +1,13 @@
+{
+  "about": "Imports open the code",
+  "code": "const rate = 2;\nimport Decimal from \"decimal.js\";\n\nexport default function () {\n  wms.log(new Decimal(rate));\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "ImportAfterCode",
+      "line": 2
+    }
+  ]
+}

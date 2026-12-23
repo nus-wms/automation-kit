@@ -1,0 +1,13 @@
+{
+  "about": "A bracket too few is a syntax error",
+  "code": "export default function () {\n  wms.log(\"a\"));\n  wms.log(\"b\");\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "Syntax",
+      "line": 2
+    }
+  ]
+}

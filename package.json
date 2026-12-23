@@ -35,6 +35,7 @@
     "runtime",
     "schemas",
     "scenarios",
+    "source-cases",
     "structure-cases",
     "types"
   ],

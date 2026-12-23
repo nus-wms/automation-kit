@@ -1,0 +1,24 @@
+{
+  "about": "Names an import or a destructuring gives to parts of wms are followed",
+  "code": "import Decimal from \"decimal.js\";\nimport { connections as servers, snippets } from \"wms\";\n\nexport default function () {\n  const { variables } = wms;\n  servers[\"print-server\"].post(\"/labels\", { rate: new Decimal(variables.RATE) });\n  snippets.printLabel({ code: \"A\" });\n}\n",
+  "connections": ["print-server"],
+  "variables": ["RATE"],
+  "snippets": {
+    "printLabel": {
+      "params": [
+        {
+          "name": "code",
+          "type": "STRING",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "STRING",
+          "required": false
+        }
+      ],
+      "code": "export default function () {\n  wms.connections[\"print-server\"].post(\"/labels\", { code: input.code });\n}\n"
+    }
+  },
+  "problems": []
+}
