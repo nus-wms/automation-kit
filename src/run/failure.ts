@@ -1,4 +1,5 @@
 import { isNativeError } from "node:util/types";
+import type { Calls } from "./calls.js";
 import { type Files, framesOf } from "./frames.js";
 import type { Failure, Frame, ParameterFailure } from "./model.js";
 import type { SyntaxProblem } from "./source.js";
@@ -12,6 +13,8 @@ export interface Evidence {
   parameter?: { message: string; failure: ParameterFailure } | undefined;
   /** The last shared snippet called while its code could not be read, and why. */
   unreadable?: { snippet: string; problem: SyntaxProblem } | undefined;
+  /** The last connection call that got no answer. */
+  failed?: { connection: string; message: string } | undefined;
 }
 
 export function scriptError(message: string, frames: Frame[] = []): Failure {
@@ -19,12 +22,16 @@ export function scriptError(message: string, frames: Frame[] = []): Failure {
 }
 
 /** The failure an uncaught value of the code is. Reads the value, so it belongs inside the run's time limit. */
-export function thrownFailure(thrown: unknown, files: Files): Failure {
+export function thrownFailure(thrown: unknown, files: Files, calls: Pick<Calls, "answered">): Failure {
   if (!isNativeError(thrown)) return scriptError(`Uncaught ${described(thrown)}`);
   const name = read(thrown, "name") ?? "Error";
   const message = read(thrown, "message") ?? "";
   const text = name === "" ? message : message === "" ? name : `${name}: ${message}`;
-  return scriptError(text, framesOf(read(thrown, "stack") ?? "", message, files));
+  const failure = scriptError(text, framesOf(read(thrown, "stack") ?? "", message, files));
+  const connection = read(thrown, "connection");
+  const httpStatus = Number(read(thrown, "status", "number"));
+  if (name !== "HttpError" || connection === undefined || !calls.answered(connection, httpStatus)) return failure;
+  return { ...failure, message: read(thrown, "statusText") ?? "", connection, httpStatus };
 }
 
 export function syntaxFailure(problem: SyntaxProblem): Failure {
@@ -36,7 +43,7 @@ export function syntaxFailure(problem: SyntaxProblem): Failure {
 }
 
 /** An uncaught error is named by the evidence only while it still carries the evidence's words. */
-export function named(failure: Failure, { parameter, unreadable }: Evidence): Failure {
+export function named(failure: Failure, { parameter, unreadable, failed }: Evidence): Failure {
   if (failure.kind !== "SCRIPT_ERROR") return failure;
   if (unreadable && failure.message.includes(`${unreadable.snippet} could not be read`)) {
     const { snippet, problem } = unreadable;
@@ -46,6 +53,7 @@ export function named(failure: Failure, { parameter, unreadable }: Evidence): Fa
   if (parameter && failure.message.includes(parameter.message)) {
     return { ...failure, kind: "PARAMETER", message: parameter.message, parameter: parameter.failure };
   }
+  if (failed && failure.message.includes(failed.message)) return { connection: failed.connection, ...failure };
   return failure;
 }
 
@@ -57,10 +65,10 @@ export function placed(failure: Failure, files: Files): Failure {
   return { ...failure, ...(line !== undefined && { line }), ...(file !== undefined && { file }) };
 }
 
-function read(thrown: Error, key: "name" | "message" | "stack"): string | undefined {
+function read(thrown: object, key: string, type: "string" | "number" = "string"): string | undefined {
   try {
-    const value: unknown = thrown[key];
-    return typeof value === "string" ? value : undefined;
+    const value = (thrown as Record<string, unknown>)[key];
+    return typeof value === type ? String(value) : undefined;
   } catch {
     return undefined;
   }

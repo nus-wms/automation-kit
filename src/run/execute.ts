@@ -45,14 +45,21 @@ export function execute(job: Job): Outcome {
   const files = filesOf(job);
   const ending = new Run(job, session, files).end();
   if (session.mistake) throw session.mistake;
-  const error = ending.error && placed(named(ending.error, session.evidence), files);
+  const error = decided(ending.error, session);
   return {
-    ...(error && { error }),
+    ...(error && { error: placed(error, files) }),
     logs: session.logs,
-    requests: session.requests,
+    requests: session.calls.requests,
     ...(ending.result !== undefined && { result: JSON.parse(ending.result) as unknown }),
     ...(session.language !== undefined && { language: session.language }),
   };
+}
+
+/** What decides the run: a call that left its connection's address before anything the code did next. */
+function decided(error: Failure | undefined, { calls, evidence }: Session): Failure | undefined {
+  const { violation, failed } = calls;
+  if (!violation) return error && named(error, { ...evidence, failed });
+  return error && error.frames.length > 0 ? { ...violation, frames: error.frames } : violation;
 }
 
 class Run {
@@ -110,7 +117,7 @@ class Run {
       (WATCH.runInContext(this.#realm.context) as Watch)(
         promise,
         () => (ending = {}),
-        (reason) => (ending = { error: thrownFailure(reason, this.#files) }),
+        (reason) => (ending = { error: this.#thrown(reason) }),
       ),
     );
     return ending;
@@ -122,13 +129,17 @@ class Run {
     return called.value === null ? {} : { result: called.value };
   }
 
+  #thrown(thrown: unknown): Failure {
+    return thrownFailure(thrown, this.#files, this.#session.calls);
+  }
+
   /** The value of `action`, or the failure of what the code threw. */
   #attempt<T>(action: () => T): { value: T } | { error: Failure } {
     return this.#realm.within(() => {
       try {
         return { value: action() };
       } catch (thrown) {
-        return { error: thrownFailure(thrown, this.#files) };
+        return { error: this.#thrown(thrown) };
       }
     });
   }

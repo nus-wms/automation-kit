@@ -1,7 +1,8 @@
 import { KitError } from "../errors.js";
+import { Calls } from "./calls.js";
 import { EventFields } from "./event-fields.js";
 import type { Evidence } from "./failure.js";
-import type { Job, LogLine, SentRequest } from "./model.js";
+import type { Job, LogLine } from "./model.js";
 import type { SyntaxProblem } from "./source.js";
 
 const MAX_LANGUAGE_LENGTH = 35;
@@ -9,17 +10,18 @@ const MAX_LANGUAGE_LENGTH = 35;
 /** The host side of one run: answers the prelude's requests and keeps what the run did. */
 export class Session {
   readonly logs: LogLine[] = [];
-  readonly requests: SentRequest[] = [];
   /** The first mistake of the test; it decides the run whatever the code did after it. */
   mistake: KitError | undefined;
   /** The shared snippets whose code could not be read. */
   readonly unreadable = new Map<string, SyntaxProblem>();
   readonly evidence: Evidence = {};
+  readonly calls: Calls;
   readonly #job: Job;
   readonly #fields: EventFields | undefined;
 
   constructor(job: Job) {
     this.#job = job;
+    this.calls = new Calls(job.connections);
     this.#fields = job.entry.kind === "subscription" ? new EventFields(job.entry.event, job.entry.fields) : undefined;
   }
 
@@ -49,6 +51,8 @@ export class Session {
         return JSON.stringify(this.#reads().get(payload));
       case "language":
         return this.#reads().choose(payload);
+      case "call":
+        return JSON.stringify(this.calls.call(JSON.parse(payload) as Parameters<Calls["call"]>[0]));
       case "param":
         this.evidence.parameter = JSON.parse(payload) as NonNullable<Evidence["parameter"]>;
         return "";
