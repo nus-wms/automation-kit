@@ -115,7 +115,8 @@ function folder(context: TestContext, files: Record<string, string>): string {
 test("the example has the schemas of the format", () => {
   const schemas = new URL("../../schemas/", import.meta.url);
   const copies = new URL("../../examples/project/.wms/schemas/", import.meta.url);
-  assert.deepEqual(readdirSync(copies), readdirSync(schemas));
+  // The kit reads the description by its own code, so it ships no schema of it.
+  assert.deepEqual(readdirSync(copies), ["company.schema.json", ...readdirSync(schemas)]);
   for (const file of readdirSync(schemas)) {
     assert.equal(readFileSync(new URL(file, copies), "utf8"), readFileSync(new URL(file, schemas), "utf8"), file);
   }

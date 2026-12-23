@@ -1,12 +1,1 @@
-{
-  "compilerOptions": {
-    "checkJs": true,
-    "strict": false,
-    "target": "esnext",
-    "module": "esnext",
-    "moduleDetection": "force",
-    "lib": ["esnext"],
-    "types": ["@nus-wms/automation-kit/types"]
-  },
-  "include": ["shared", "subscriptions"]
-}
+{ "files": [], "references": [{ "path": ".wms/types" }] }

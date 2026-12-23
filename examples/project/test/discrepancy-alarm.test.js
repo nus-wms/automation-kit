@@ -4,10 +4,10 @@ import { loadProject } from "@nus-wms/automation-kit";
 
 const subscription = loadProject().subscription("discrepancy-alarm");
 
-const messages = (expectedQuantity, actualQuantity) =>
+const messages = (planned, executed) =>
   subscription
     .run({
-      event: { data: { expectedQuantity, actualQuantity } },
+      event: { data: { planned, executed } },
       variables: { CHAT_CHANNEL: "shift" },
       connections: { chat: {} },
     })

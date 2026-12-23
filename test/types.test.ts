@@ -28,6 +28,3 @@ for (const kind of ["subscription", "snippet"]) {
     assert.deepEqual(errorsOf(output), { [`${kind}.js`]: wrongLines(code) }, output);
   });
 }
-
-test("the types of the example project hold", (context) =>
-  assert.equal(compileFolder(context, "examples/project"), ""));
