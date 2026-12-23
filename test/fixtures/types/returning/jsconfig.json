@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "strict": true,
+    "noEmit": true,
+    "target": "esnext",
+    "module": "esnext",
+    "moduleDetection": "force",
+    "lib": ["esnext"],
+    "types": ["@nus-wms/automation-kit/types"]
+  },
+  "include": ["*.js"]
+}

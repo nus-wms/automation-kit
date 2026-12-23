@@ -1,0 +1,32 @@
+{
+  "about": "Code that exports its function has no return outside a function, and nothing of it runs",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "expect": {
+    "error": {
+      "kind": "SYNTAX_ERROR",
+      "message": null,
+      "line": 3,
+      "frames": [
+        {
+          "line": 3
+        }
+      ]
+    }
+  }
+}

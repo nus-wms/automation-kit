@@ -25,9 +25,27 @@ The check WMS makes when it takes your code is the final judge. The kit does not
   would refuse beside it.
 - **The event of your company.** Which fields it has is not known here: a misspelt path below an absent field reads
   `null`, as an empty field does.
-- **The checks of a save**: computed names of connections and snippets, field paths, unknown connections.
+- **The checks of a save**: computed names of connections and snippets, field paths, unknown connections, parameters of
+  the exported function.
 
 The kit is no sandbox either: it runs your code with your rights.
+
+## The code
+
+```js
+export default function () {
+  const article = event.get("data.productId.article");
+  if (!article) return;
+  wms.snippets.printLabel({ article, barcode: event.data.barcode });
+}
+```
+
+WMS runs the function the code exports by default, and a shared snippet answers what it returns. The function may be
+`async`, though the caller of a shared snippet does not wait for it. It takes no parameters: `event`, `input` and `wms`
+are around it. Imports open the code; constants and functions of your own may stand before and after the exported one,
+and run anew on every call.
+
+Code without an `export default`, whose `return` stands outside a function, works too.
 
 ## The first test
 
@@ -38,7 +56,7 @@ The project is the folder with `wms-automation.json`. Its `package.json`:
   "private": true,
   "type": "module",
   "scripts": { "test": "wms-automation check && node --test" },
-  "devDependencies": { "@nus-wms/automation-kit": "^1.0.0" }
+  "devDependencies": { "@nus-wms/automation-kit": "^1.1.0" }
 }
 ```
 
@@ -153,7 +171,9 @@ the list with `file`, `code`, `key`, `line` and `message`.
 { "compilerOptions": { "types": ["@nus-wms/automation-kit/types"] } }
 ```
 
-Add `"checkJs": true` for errors in the editor, though a `return` outside a function, which WMS allows, is one of them.
+Add `"checkJs": true` for errors in the editor. It suits code that exports its function: a `return` outside a function,
+which WMS allows, is an error of the types. `"strict": false` beside it leaves out errors plain JavaScript cannot mend
+without type comments, such as the unknown type of a caught error.
 
 ## Versions
 

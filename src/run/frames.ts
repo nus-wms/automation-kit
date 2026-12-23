@@ -15,11 +15,11 @@ export function framesOf(stack: string, message: string, files: Files): Frame[] 
   const frames: Frame[] = [];
   // The stack opens with the message, whose lines may look like places.
   for (const text of stack.split("\n").slice(message.split("\n").length)) {
-    if (!text.startsWith("    at ") || WRAPPER.test(text)) continue;
+    if (!text.startsWith("    at ")) continue;
     for (const [file, { snippet }] of files) {
       const line = lineIn(text, file);
       if (line === undefined) continue;
-      frames.push(snippet === undefined ? { line } : { snippet, line });
+      if (!WRAPPER.test(text)) frames.push(snippet === undefined ? { line } : { snippet, line });
       if (snippet === undefined) return frames;
       break;
     }
