@@ -1,0 +1,96 @@
+{
+  "about": "A reference to several kinds of objects is followed by the kind in brackets",
+  "dataLanguages": ["en"],
+  "root": "container",
+  "objects": {
+    "container": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "code",
+          "title": "code",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "documentId",
+          "title": "documentId",
+          "type": "REFERENCE",
+          "nullable": true,
+          "discriminator": "documentIdType",
+          "targets": [
+            {
+              "when": "RECEIPT",
+              "object": "receipt"
+            },
+            {
+              "when": "ORDER",
+              "object": "order"
+            }
+          ]
+        },
+        {
+          "code": "productId",
+          "title": "productId",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "product"
+        }
+      ]
+    },
+    "receipt": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "number",
+          "title": "number",
+          "type": "TEXT",
+          "nullable": true
+        }
+      ]
+    },
+    "order": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "priority",
+          "title": "priority",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "code": "containerId",
+          "title": "containerId",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "container"
+        }
+      ]
+    },
+    "product": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "article",
+          "title": "article",
+          "type": "TEXT",
+          "nullable": true
+        }
+      ]
+    }
+  },
+  "paths": {
+    "documentId": "ok",
+    "documentId[RECEIPT].number": "ok",
+    "documentId[ORDER].priority": "ok",
+    "documentId[ORDER].containerId.documentId[RECEIPT].number": "ok",
+    "documentId.number": "TargetNotNamed",
+    "documentId[INVOICE].number": "UnknownTarget",
+    "documentId[receipt].number": "UnknownTarget",
+    "documentId[RECEIPT].priority": "UnknownField",
+    "documentId[RECEIPT]": "UnknownField",
+    "productId[PRODUCT].article": "UnknownField",
+    "code[RECEIPT].number": "UnknownField",
+    "documentId[].number": "UnknownField"
+  }
+}
