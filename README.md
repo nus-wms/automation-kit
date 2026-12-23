@@ -23,10 +23,10 @@ The check WMS makes when it takes your code is the final judge. The kit does not
 - **A field WMS refuses to read**, or does not answer.
 - **Secrets.** Their masking in the log, and the sign-in of a connection: its address, and an `Authorization` header WMS
   would refuse beside it.
-- **The event of your company.** Which fields it has is not known here: a misspelt path below an absent field reads
-  `null`, as an empty field does.
-- **The checks of a save**: computed names of connections and snippets, field paths, unknown connections, parameters of
-  the exported function.
+- **A path in a run.** A misspelt path below an absent field reads `null`, as an empty field does:
+  [the check](#checking-the-project) finds it, a run does not.
+- **Some checks of a save.** WMS also warns of what looks like a secret in the code, and refuses syntax its engine does
+  not know. It judges the files that changed, the kit all of them.
 
 The kit is no sandbox either: it runs your code with your rights.
 
@@ -55,8 +55,12 @@ The project is the folder with `wms-automation.json`. Its `package.json`:
 {
   "private": true,
   "type": "module",
-  "scripts": { "test": "wms-automation check && node --test" },
-  "devDependencies": { "@nus-wms/automation-kit": "^1.1.0" }
+  "scripts": {
+    "prepare": "wms-automation types",
+    "pretest": "wms-automation types",
+    "test": "wms-automation check && node --test"
+  },
+  "devDependencies": { "@nus-wms/automation-kit": "^1.2.0" }
 }
 ```
 
@@ -159,21 +163,64 @@ $ npx wms-automation check
 shared/printLabel/snippet.json:5  "params[1].type" must be one of STRING, NUMBER, BOOLEAN, DATE, OBJECT, ARRAY
 ```
 
-It tells what WMS would refuse the folder for: a misplaced or misspelt descriptor, a name WMS does not take, a file too
-large. The exit code is 1 when there are problems, and 2 when there is no project. In a test: `project.check()` answers
-the list with `file`, `code`, `key`, `line` and `message`.
+It tells what WMS would refuse the folder for. First comes the structure: a misplaced or misspelt descriptor, a name WMS
+does not take, a file too large. Once that is in order, the code:
+
+- a field path of `event.get` that leads nowhere, or is not written as a plain text;
+- a connection, a variable or a shared snippet that is not there, or is named by a computed value;
+- a missing or unknown parameter in a call of a shared snippet, and one the snippet reads but does not declare;
+- an import of an unknown library, parameters of the exported function, snippets that call one another in a circle, too
+  many paths, snippets, connections or variables.
+
+The fields of events and the names of connections and variables come from `.wms/company.json`, the description of your
+company that an export from WMS puts into the project. Shared snippets are read from `shared/`. **After a change in WMS,
+such as a new connection or attribute, export the project again**: until then the check takes the new name for a mistake.
+
+What it could not judge stands apart and is no problem:
+
+```console
+$ npx wms-automation check
+No problems found.
+
+Not checked:
+subscriptions/catalog.barcode/label/index.js:3  context.userId.name: the description of the company does not show what "context.userId" leads to
+```
+
+That happens without the description, for an event it does not have, and for a path into an object that the user who
+exported the project may not read.
+
+The exit code is 1 when there are problems, and 2 when there is no project. In a test, `project.check()` answers the list
+of problems with `file`, `code`, `key`, `line` and `message`, and `project.review()` answers `{ problems, unchecked }`.
 
 ## Types
 
-`jsconfig.json` with these `types` gives the editor `wms`, `event`, `input` and `console`:
-
-```json
-{ "compilerOptions": { "types": ["@nus-wms/automation-kit/types"] } }
+```bash
+npx wms-automation types
 ```
 
-Add `"checkJs": true` for errors in the editor. It suits code that exports its function: a `return` outside a function,
-which WMS allows, is an error of the types. `"strict": false` beside it leaves out errors plain JavaScript cannot mend
-without type comments, such as the unknown type of a caught error.
+It writes the types of your company into `.wms/types`, by the same description and the shared snippets of the project. The
+editor then suggests a field path step by step, the names of connections and variables, the parameters of snippets, and
+marks what is wrong as you type. The project's `jsconfig.json`:
+
+```json
+{ "files": [], "references": [{ "path": ".wms/types" }] }
+```
+
+The folder keeps itself out of git. Run the command again after an export, a new folder or a change of parameters; the
+scripts `prepare` and `pretest` above do it with `npm install` and `npm test`. What it cannot read it names and leaves
+open: any name is taken there.
+
+A `return` outside a function, which WMS allows in code without an `export default`, is an error in the editor and not in
+the check.
+
+Without a description, these types give the editor `wms`, `event`, `input` and `console`, and take any name:
+
+```json
+{ "compilerOptions": { "checkJs": true, "strict": false, "types": ["@nus-wms/automation-kit/types"] } }
+```
+
+`"strict": false` leaves out errors plain JavaScript cannot mend without type comments, such as the unknown type of a
+caught error.
 
 ## Versions
 

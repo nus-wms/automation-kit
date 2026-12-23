@@ -2,7 +2,7 @@
 
 ```bash
 npm ci
-npm test          # builds and runs the tests, the scenarios and the structure cases among them
+npm test          # builds and runs the tests, the shared suites among them
 npm run format
 ```
 
@@ -17,16 +17,22 @@ with the originals and fail on a difference.
 
 ## The shared suites
 
-WMS runs [scenarios](scenarios/README.md) and [structure cases](structure-cases/README.md) in its own tests, at a version
-of the kit it pins. So a change of what the code may do goes in this order:
+WMS runs these in its own tests, at a version of the kit it pins:
 
-1. here: the scenario that states the behaviour, the copies if they change, and the code of the kit;
+- [scenarios](scenarios/README.md): what a run of the code does;
+- [structure cases](structure-cases/README.md): what is wrong with the folders and descriptors of a project;
+- [source cases](source-cases/README.md): what is wrong with the code;
+- [path cases](path-cases/README.md): where a field path leads.
+
+So a change of what the code may do goes in this order:
+
+1. here: the case that states the behaviour, the copies if they change, and the code of the kit;
 2. a release of the kit;
 3. WMS: the change itself, with the pinned version moved.
 
 Before the release, the tests of WMS can run against a checkout of the kit, so both sides are seen green first.
 
-A behaviour the kit cannot share with WMS has no scenario. It is named in the README, under "What the kit does not
+A behaviour the kit cannot share with WMS has no case. It is named in the README, under "What the kit does not
 imitate".
 
 ## Content
