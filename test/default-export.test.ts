@@ -90,6 +90,7 @@ test("words that are no export leave the code in the old form", () => {
     `// export default function () {}\nwms.log(1); return;`,
     `const o = { export: 1 };\nswitch (2) { case 1: o.export\ndefault: wms.log(1); }\nreturn;`,
     `const r = /export default/;\nwms.log(1); return;`,
+    `const s = "a\\\r\nexport default 1;";\nwms.log(s.length); return;`,
   ]) {
     const outcome = run(code);
     assert.deepEqual([outcome.logs.length, outcome.error], [1, undefined], code);

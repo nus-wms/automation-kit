@@ -6,7 +6,7 @@ export interface Token {
 }
 
 const SKIPPED = /(?:\s|\/\/.*|\/\*[\s\S]*?\*\/)+/y;
-const VALUE = /"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|\.?\d[\w.]*/y;
+const VALUE = /"(?:[^"\\\n]|\\(?:\r\n|[\s\S]))*"|'(?:[^'\\\n]|\\(?:\r\n|[\s\S]))*'|\.?\d[\w.]*/y;
 const REGEXP = /\/(?:[^/\\[\n]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/\w*/y;
 const WORD = /[#\p{L}_$][\p{L}\p{Nd}_$]*/uy;
 const MARK = /\.{3}|\?\.|\+\+|--|[\s\S]/y;
