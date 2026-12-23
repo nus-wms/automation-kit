@@ -1,0 +1,22 @@
+{
+  "about": "A descriptor and a source are texts",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{\n  \"name\": \"Print a label\",\n  \"description\": \"Sends a label\",\n  \"params\": [\n    { \"name\": \"printer\", \"type\": \"STRING\", \"required\": true, \"description\": \"Its code\" },\n    { \"name\": \"copies\", \"type\": \"NUMBER\", \"required\": false }\n  ]\n}\n",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": {
+      "base64": "e8Mo"
+    },
+    "subscriptions/catalog.barcode/barcode-label/index.js": "wms.log(1);\u0000"
+  },
+  "problems": [
+    {
+      "code": "NotText",
+      "file": "subscriptions/catalog.barcode/barcode-label/index.js"
+    },
+    {
+      "code": "NotText",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json"
+    }
+  ]
+}

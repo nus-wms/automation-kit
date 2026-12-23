@@ -1,0 +1,26 @@
+{
+  "about": "A file has at most 65,536 bytes",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": {
+      "text": " ",
+      "times": 65537
+    },
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",
+    "subscriptions/catalog.barcode/barcode-label/index.js": {
+      "text": "x",
+      "times": 65537
+    }
+  },
+  "problems": [
+    {
+      "code": "FileTooLarge",
+      "file": "shared/printLabel/snippet.json"
+    },
+    {
+      "code": "FileTooLarge",
+      "file": "subscriptions/catalog.barcode/barcode-label/index.js"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "about": "A key the format does not have, at every level",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{ \"name\": \"A\", \"parms\": [], \"params\": [{ \"name\": \"a\", \"type\": \"DATE\", \"required\": true, \"default\": 1 }] }",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"A\", \"event\": \"catalog.barcode.created\", \"enabled\": true }",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": [
+    {
+      "code": "UnknownKey",
+      "file": "shared/printLabel/snippet.json",
+      "key": "parms"
+    },
+    {
+      "code": "UnknownKey",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[0].default"
+    },
+    {
+      "code": "UnknownKey",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "enabled"
+    }
+  ]
+}

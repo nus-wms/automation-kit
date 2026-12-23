@@ -7,6 +7,7 @@ const manifest = JSON.parse(readFileSync(new URL("../../package.json", import.me
 /** The kit's own version. */
 export const VERSION: string = manifest.version;
 
+export type { Problem } from "./check/problem.js";
 export { KitError } from "./errors.js";
 export * from "./project.js";
 export { unreachable } from "./run/calls.js";

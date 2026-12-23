@@ -1,0 +1,22 @@
+{
+  "about": "A key written twice in one object, though a parser keeps the last",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{\n  \"name\": \"\\\"name\\\": [{,\",\n  \"params\": [\n    { \"name\": \"a\", \"type\": \"DATE\", \"required\": true },\n    { \"name\": \"b\", \"type\": \"DATE\", \"required\": true, \"type\": \"STRING\" }\n  ]\n}",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"A\", \"event\": \"catalog.barcode.created\", \"na\\u006de\": \"B\" }",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": [
+    {
+      "code": "RepeatedKey",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[1].type"
+    },
+    {
+      "code": "RepeatedKey",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "name"
+    }
+  ]
+}

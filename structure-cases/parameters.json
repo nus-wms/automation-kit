@@ -1,0 +1,37 @@
+{
+  "about": "A parameter has a name of its own and a known type",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{\"name\": \"A\", \"params\": [{\"name\": \"a-b\", \"type\": \"DATE\", \"required\": true}, {\"name\": \"a\", \"type\": \"DATE\", \"required\": true}, {\"name\": \"a\", \"type\": \"DATE\", \"required\": true}, {\"name\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"type\": \"DATE\", \"required\": true}, {\"name\": \"\", \"type\": \"DATE\", \"required\": true}, {\"name\": \"b\", \"type\": \"Text\", \"required\": true}]}",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": [
+    {
+      "code": "InvalidValue",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[0].name"
+    },
+    {
+      "code": "InvalidValue",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[2].name"
+    },
+    {
+      "code": "InvalidValue",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[3].name"
+    },
+    {
+      "code": "InvalidValue",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[4].name"
+    },
+    {
+      "code": "InvalidValue",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[5].type"
+    }
+  ]
+}

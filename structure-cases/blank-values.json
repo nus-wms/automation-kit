@@ -1,0 +1,22 @@
+{
+  "about": "A name and an event are not blank",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{\n  \"name\": \"Print a label\",\n  \"description\": \"Sends a label\",\n  \"params\": [\n    { \"name\": \"printer\", \"type\": \"STRING\", \"required\": true, \"description\": \"Its code\" },\n    { \"name\": \"copies\", \"type\": \"NUMBER\", \"required\": false }\n  ]\n}\n",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \" \", \"event\": \"\" }",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": [
+    {
+      "code": "InvalidValue",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "name"
+    },
+    {
+      "code": "InvalidValue",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "event"
+    }
+  ]
+}

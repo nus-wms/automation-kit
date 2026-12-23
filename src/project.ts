@@ -1,5 +1,10 @@
 import { type Dirent, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { checkFiles, type Problem } from "./check/check.js";
+import { type DescriptorKind, readDescriptor } from "./check/descriptor.js";
+import { MARKER, nameOf, SHARED, SUBSCRIPTIONS } from "./check/layout.js";
+import { placeOf } from "./check/problem.js";
+import { readTree } from "./check/read-tree.js";
 import { KitError } from "./errors.js";
 import {
   execute,
@@ -12,9 +17,6 @@ import {
 } from "./run/execute.js";
 import { type Places, SnippetError } from "./snippet-error.js";
 
-const MARKER = "wms-automation.json";
-const SHARED = "shared";
-const SUBSCRIPTIONS = "subscriptions";
 const TIME_LIMIT_MS = 5000;
 
 /** What the code finds around it. */
@@ -62,6 +64,8 @@ export interface Project {
   readonly root: string;
   subscription(key: string): RunnableSubscription;
   snippet(code: string): RunnableSnippet;
+  /** What WMS would refuse the folder for; nothing when it is in order. */
+  check(): Problem[];
 }
 
 /** The project `directory` lies in: the nearest folder with `wms-automation.json`, from it up. */
@@ -92,7 +96,7 @@ class Folder implements Project {
     if (alike.length > 1) throw new KitError(`Subscription "${key}" is there twice: ${alike.map(under).join(", ")}`);
     const file = `${under(folder)}/index.js`;
     const source = { file: join(this.root, file), code: this.#text(file) };
-    const { event: type } = this.#json(`${under(folder)}/subscription.json`);
+    const { event: type } = this.#descriptor(`${under(folder)}/subscription.json`, "subscription", "event");
     return {
       run: (options = {}) => {
         const { event = {}, fields = {}, ...setup } = known(options, ["event", "fields"]);
@@ -120,6 +124,11 @@ class Folder implements Project {
     };
   }
 
+  check(): Problem[] {
+    const { files, links } = readTree(this.root);
+    return checkFiles(files, links);
+  }
+
   #run(entry: Job["entry"], { variables = {}, connections = {}, limitMs = TIME_LIMIT_MS }: Setup, file: string): Run {
     object("connections", connections);
     for (const [name, value] of Object.entries(object("variables", variables))) {
@@ -139,8 +148,7 @@ class Folder implements Project {
   /** Every shared snippet of the working tree: the code may call any of them. */
   #shared(): SharedSource[] {
     this.#snippets ??= this.#folders(SHARED).map((snippet) => {
-      const { params = [] } = this.#json(`${SHARED}/${snippet}/snippet.json`);
-      if (!Array.isArray(params)) throw new KitError(`"params" in ${SHARED}/${snippet}/snippet.json is not a list`);
+      const { params = [] } = this.#descriptor(`${SHARED}/${snippet}/snippet.json`, "snippet", "params");
       const file = sharedFile(snippet);
       return { snippet, params: params as SharedSource["params"], file: join(this.root, file), code: this.#text(file) };
     });
@@ -160,27 +168,28 @@ class Folder implements Project {
     return names.sort().map((name) => (prefix === undefined ? name : `${prefix}/${name}`));
   }
 
-  #json(file: string): Record<string, unknown> {
-    try {
-      const value = JSON.parse(this.#text(file).replace(/^\uFEFF/, "")) as unknown;
-      return object(file, value) as Record<string, unknown>;
-    } catch (cause) {
-      if (cause instanceof KitError) throw cause;
-      throw new KitError(`${file} is not JSON: ${(cause as Error).message}`, { cause });
-    }
+  /** The descriptor, once `key`, the one the run needs, is in order; the rest is for the check to judge. */
+  #descriptor(file: string, kind: DescriptorKind, key: string): Record<string, unknown> {
+    const { value, problems } = readDescriptor(file, this.#bytes(file), kind);
+    const problem = problems.find((found) => found.key === undefined || new RegExp(`^${key}\\b`).test(found.key));
+    if (!value || problem) throw new KitError(problem ? `${placeOf(problem)}  ${problem.message}` : file);
+    return value;
   }
 
   /** The text as WMS keeps it: with line feeds alone. */
   #text(file: string): string {
+    return this.#bytes(file).toString("utf8").replace(/\r\n?/g, "\n");
+  }
+
+  #bytes(file: string): Buffer {
     try {
-      return readFileSync(join(this.root, file), "utf8").replace(/\r\n?/g, "\n");
+      return readFileSync(join(this.root, file));
     } catch (cause) {
       throw new KitError(`${file} cannot be read: ${(cause as Error).message}`, { cause });
     }
   }
 }
 
-const nameOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
 const under = (path: string): string => `${SUBSCRIPTIONS}/${path}`;
 const sharedFile = (snippet: string): string => `${SHARED}/${snippet}/index.js`;
 

@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WMS automation repository",
+  "description": "Marks the root of a folder with WMS automation code.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": {
+      "description": "The version of the folder's format.",
+      "const": 1
+    }
+  },
+  "required": ["format"],
+  "additionalProperties": false
+}

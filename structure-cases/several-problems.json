@@ -1,0 +1,29 @@
+{
+  "about": "Every problem of the folder is reported",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{\n  \"name\": \"Print a label\",\n  \"description\": \"Sends a label\",\n  \"params\": [\n    { \"name\": \"printer\", \"type\": \"STRING\", \"required\": true, \"description\": \"Its code\" },\n    { \"name\": \"copies\", \"type\": \"NUMBER\", \"required\": false }\n  ]\n}\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"A\" }",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n",
+    "shared/a-b/index.js": ""
+  },
+  "problems": [
+    {
+      "code": "InvalidFolderName",
+      "file": "shared/a-b"
+    },
+    {
+      "code": "DescriptorMissing",
+      "file": "shared/a-b/snippet.json"
+    },
+    {
+      "code": "SourceMissing",
+      "file": "shared/printLabel/index.js"
+    },
+    {
+      "code": "RequiredKeyMissing",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "event"
+    }
+  ]
+}
