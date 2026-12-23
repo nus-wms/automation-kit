@@ -62,7 +62,7 @@ function syntaxProblems(syntax: { message: string; line?: number }, extraction: 
 }
 
 function nameProblems(extraction: Extraction, own: string | undefined, around: Surroundings): Judgement {
-  const { problems: paths, unchecked, count } = own === undefined ? pathProblems(extraction, around) : noPaths;
+  const { problems: paths, unchecked } = own === undefined ? pathProblems(extraction, around) : noPaths;
   const problems: SourceProblem[] = [
     ...paths,
     ...(own === undefined ? [] : eventProblems(extraction)),
@@ -72,6 +72,8 @@ function nameProblems(extraction: Extraction, own: string | undefined, around: S
     ...extraction.snippetCalls.flatMap((call) => callProblems(call, around)),
     ...(own === undefined ? [] : inputProblems(extraction, own, around)),
   ].sort(byLine);
+  // WMS counts them in a shared snippet too, where a parameter of its own may be named event.
+  const count = pathsOf(extraction).length;
   if (count > MAX_PATHS) {
     const message = `The code reads ${count} fields of the event, and WMS takes at most ${MAX_PATHS}`;
     problems.push({ code: "TooManyFields", message });
@@ -81,13 +83,14 @@ function nameProblems(extraction: Extraction, own: string | undefined, around: S
 
 const byLine = (a: LineProblem, b: LineProblem): number => a.line - b.line;
 
-const noPaths = { problems: [], unchecked: [], count: 0 };
+const noPaths = { problems: [], unchecked: [] };
+
+const pathsOf = ({ calls }: Extraction) => distinct(calls, ({ path }) => path);
 
 function pathProblems(extraction: Extraction, around: Surroundings) {
   const problems: LineProblem[] = [];
   const unchecked: Judgement["unchecked"] = [];
-  const calls = distinct(extraction.calls, ({ path }) => path);
-  for (const { line, path } of calls) {
+  for (const { line, path } of pathsOf(extraction)) {
     const verdict = EVENT_PATH.test(path) ? around.path(path) : outsideEvent(path);
     if ("code" in verdict) problems.push({ line, ...verdict });
     if ("unchecked" in verdict) unchecked.push({ line, path, reason: verdict.unchecked });
@@ -96,7 +99,7 @@ function pathProblems(extraction: Extraction, around: Surroundings) {
     const message = `WMS collects the fields before the run, so a path is a text in quotes, such as "data.lotId.name", and not event.get(${argument})`;
     problems.push({ code: "DynamicPath", line, message });
   }
-  return { problems, unchecked, count: calls.length };
+  return { problems, unchecked };
 }
 
 function outsideEvent(path: string): { code: string; message: string } {

@@ -210,17 +210,31 @@ The folder keeps itself out of git. Run the command again after an export, a new
 scripts `prepare` and `pretest` above do it with `npm install` and `npm test`. What it cannot read it names and leaves
 open: any name is taken there.
 
-A `return` outside a function, which WMS allows in code without an `export default`, is an error in the editor and not in
-the check.
+The check has the last word where the two differ:
+
+- a `return` outside a function, which WMS allows in code without an `export default`, is an error in the editor only;
+- a data language in capitals, `name[EN]`, is an error in the editor only;
+- a path over more than four references is an error in the check only.
 
 Without a description, these types give the editor `wms`, `event`, `input` and `console`, and take any name:
 
 ```json
-{ "compilerOptions": { "checkJs": true, "strict": false, "types": ["@nus-wms/automation-kit/types"] } }
+{
+  "compilerOptions": {
+    "checkJs": true,
+    "strict": false,
+    "target": "esnext",
+    "module": "esnext",
+    "moduleDetection": "force",
+    "lib": ["esnext"],
+    "types": ["@nus-wms/automation-kit/types"]
+  }
+}
 ```
 
 `"strict": false` leaves out errors plain JavaScript cannot mend without type comments, such as the unknown type of a
-caught error.
+caught error. `"lib"` keeps the types of a browser out, whose own `event` would take the place of this one, and
+`"moduleDetection"` keeps the names of one file out of another.
 
 ## Versions
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { compile, errorsOf, installed, KIT, wrongLines } from "./compile.js";
@@ -28,3 +28,16 @@ for (const kind of ["subscription", "snippet"]) {
     assert.deepEqual(errorsOf(output), { [`${kind}.js`]: wrongLines(code) }, output);
   });
 }
+
+test("the settings the README gives a project without a description take code in order", (context) => {
+  const blocks = readFileSync(join(KIT, "README.md"), "utf8").matchAll(/```json\n([\s\S]*?)```/g);
+  const settings = [...blocks].map(([, text = ""]) => text).filter((text) => text.includes("checkJs"));
+  assert.equal(settings.length, 1);
+  const project = installed(context);
+  writeFileSync(join(project, "jsconfig.json"), settings[0] ?? "");
+  const code = 'const code = event.data.barcode;\nwms.log(code, event.get("data.barcode"), event.eventId);\n';
+  writeFileSync(join(project, "a.js"), code);
+  writeFileSync(join(project, "b.js"), `export default function () {\n${code}}\n`);
+  writeFileSync(join(project, "c.js"), code);
+  assert.equal(compile(project, "-p", "jsconfig.json"), "");
+});

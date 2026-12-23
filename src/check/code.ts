@@ -24,7 +24,7 @@ export interface Review {
 
 export const reasonNoDescription = "there is no such file: export the project from WMS again";
 export const reasonNoEvent =
-  "the description has no such event: it is misspelt, or the user who exported the project may not read it";
+  "the description has no such event: it is misspelt, or the user who exported the project may not read it, or it is newer than the description: then export the project again";
 
 /**
  * Judges the code of a folder whose structure is in order, by the `description` of the company and by the shared snippets

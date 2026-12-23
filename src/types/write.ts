@@ -1,5 +1,6 @@
 import { lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
+import { symbolicLink } from "../check/check.js";
 import { reasonNoDescription, reasonNoEvent } from "../check/code.js";
 import { type DescriptorKind, readDescriptor } from "../check/descriptor.js";
 import {
@@ -11,7 +12,7 @@ import {
   SOURCE,
   SUBSCRIPTION_DESCRIPTOR,
 } from "../check/layout.js";
-import { readTree } from "../check/read-tree.js";
+import { readTree, type Tree } from "../check/read-tree.js";
 import { type CompanyFile, DESCRIPTION, readCompany } from "../company/description.js";
 import { KitError } from "../errors.js";
 import { isFileName, type TypedProject, type TypedSnippet, typeFiles } from "./generate.js";
@@ -32,7 +33,9 @@ export interface LeftOpen {
 /** Writes the types of the project in `root` anew and answers what they leave open. */
 export function generateTypes(root: string): LeftOpen[] {
   const left: LeftOpen[] = [];
-  const { snippets, subscriptions } = layoutOf(readTree(root).files);
+  const { files, links } = readFolder(root, left);
+  left.push(...links.map(symbolicLink));
+  const { snippets, subscriptions } = layoutOf(files);
   const read = readDescription(root);
   const company = "company" in read ? read.company : undefined;
   if ("problem" in read) left.push(read.problem);
@@ -73,6 +76,19 @@ export function generateTypes(root: string): LeftOpen[] {
   return left;
 }
 
+/** The files of the format; when one cannot be read, none is judged, or its absence would look like a mistake. */
+function readFolder(root: string, left: LeftOpen[]): Tree {
+  try {
+    return readTree(root);
+  } catch (error) {
+    const { path, message } = error as NodeJS.ErrnoException;
+    if (path === undefined) throw error;
+    const file = relative(root, path).split(sep).join("/");
+    left.push({ file, message: `It cannot be read, so the code has no types: ${message}` });
+    return { files: new Map(), links: [] };
+  }
+}
+
 function readDescription(root: string): CompanyFile {
   try {
     return readCompany(readFileSync(join(root, DESCRIPTION)));
@@ -104,7 +120,8 @@ export function writeTypes(root: string, files: Map<string, string>): void {
     mkdirSync(folder, { recursive: true });
     // The mark comes first and goes last: a run that was broken off leaves a folder the next one takes.
     writeFileSync(join(folder, IGNORE), IGNORED);
-    for (const name of readdirSync(folder)) if (name !== IGNORE) rmSync(join(folder, name), { recursive: true });
+    for (const name of readdirSync(folder))
+      if (name !== IGNORE) rmSync(join(folder, name), { recursive: true, force: true });
     for (const [name, text] of files) writeFileSync(join(folder, name), text);
   } catch (cause) {
     if (cause instanceof KitError) throw cause;

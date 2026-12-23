@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -304,4 +313,24 @@ test("a project with no code has types too", (context) => {
   const root = project(context, { ...none, "wms-automation.json": '{ "format": 1 }' });
   assert.equal(types(root).status, 0);
   assert.equal(compile(root, "-b", ".wms/types"), "");
+});
+
+// Windows has no such rights, and root reads everything.
+const canForbid = process.platform !== "win32" && process.getuid?.() !== 0;
+
+test("a file the user may not read is told and does not fail an install", { skip: !canForbid }, (context) => {
+  const root = project(context);
+  chmodSync(join(root, `${PRINT}/snippet.json`), 0);
+  const { status, out, err } = types(root);
+  assert.deepEqual([status, err], [0, ""]);
+  assert.match(out, new RegExp(`Left open:\n${PRINT}/snippet\\.json {2}.*cannot be read`));
+  assert.equal(compile(root, "-b", ".wms/types"), "");
+});
+
+test("a linked folder, which WMS does not read, is told", (context) => {
+  const root = project(context, { "elsewhere/snippet.json": '{ "name": "Elsewhere" }', "elsewhere/index.js": right });
+  symlinkSync(join(root, "elsewhere"), join(root, "shared/linked"), "junction");
+  const { status, out } = types(root);
+  assert.equal(status, 0);
+  assert.match(out, /Left open:\nshared\/linked {2}\S/);
 });

@@ -110,6 +110,7 @@ test("an event the description does not have is told at the descriptor, once for
   const [{ file, line, reason } = { file: "", line: 0, reason: "" }, ...more] = review.unchecked;
   assert.deepEqual([file, line, more], [`${LABEL}/subscription.json`, 3, []]);
   assert.match(reason, /misspelt/);
+  assert.match(reason, /export the project again/);
 });
 
 test("a path into an object the description does not show is told with its line", (context) => {

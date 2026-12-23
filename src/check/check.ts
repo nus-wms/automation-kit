@@ -171,7 +171,7 @@ function alike(folders: ObjectFolder[], group: (folder: ObjectFolder) => string)
   );
 }
 
-function symbolicLink(file: string): Problem {
+export function symbolicLink(file: string): Problem {
   const message = "This is a symbolic link, and WMS does not follow links: put the file or the folder itself here";
   return { file, code: "SymbolicLink", message };
 }
