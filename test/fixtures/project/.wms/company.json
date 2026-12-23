@@ -334,13 +334,13 @@
           "code": "planned",
           "title": "Planned",
           "type": "DECIMAL",
-          "nullable": false
+          "nullable": true
         },
         {
           "code": "executed",
           "title": "Executed",
           "type": "DECIMAL",
-          "nullable": false
+          "nullable": true
         }
       ]
     },

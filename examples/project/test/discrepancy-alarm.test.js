@@ -16,3 +16,5 @@ const messages = (planned, executed) =>
 test("a difference is told exactly", () => assert.deepEqual(messages("0.1", "0.3"), ["Discrepancy: 0.2"]));
 
 test("equal quantities are not told", () => assert.deepEqual(messages("5", "5.0"), []));
+
+test("a discrepancy without quantities is not told", () => assert.deepEqual(messages(null, "3"), []));
