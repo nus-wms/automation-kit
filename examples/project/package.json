@@ -1,0 +1,11 @@
+{
+  "name": "automations",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "wms-automation check && node --test"
+  },
+  "devDependencies": {
+    "@nus-wms/automation-kit": "^1.0.0"
+  }
+}

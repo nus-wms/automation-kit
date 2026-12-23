@@ -1,4 +1,163 @@
 # WMS automation kit
 
-Runs the code of WMS automations (event subscriptions and shared snippets) on your machine, so that a project with
-automations can have ordinary tests. The first version is in preparation.
+Runs the code of WMS automations, event subscriptions and shared snippets, on your machine. A project exported from WMS
+gets ordinary tests: `npm test` in the terminal, in the editor, in CI, or in the loop of a coding agent.
+
+```bash
+npm install --save-dev @nus-wms/automation-kit
+```
+
+Node 26 or later. The code runs around the same script WMS itself puts around it, and both sides run one set of
+[scenarios](scenarios), so what passes here behaves the same there, with these exceptions.
+
+## What the kit does not imitate
+
+The check WMS makes when it takes your code is the final judge. The kit does not imitate:
+
+- **The engine.** Node's V8 runs the code, not GraalJS: the texts of the engine's own errors differ, `Math.sumPrecise` is
+  missing in Node 26, syntax newer than WMS takes, such as `using`, is accepted, and dates and numbers formatted without
+  a named locale follow your machine's.
+- **Some places of an error.** For an error of your own class WMS may name the line in the class, the kit the line with
+  `new`. WMS leaves the outer places of a long chain of shared snippets without lines, the kit has them all.
+- **Limits** of memory, stack, the log and the size of a result, and the 30 seconds a run may wait for connections.
+- **A field WMS refuses to read**, or does not answer.
+- **Secrets.** Their masking in the log, and the sign-in of a connection: its address, and an `Authorization` header WMS
+  would refuse beside it.
+- **The event of your company.** Which fields it has is not known here: a misspelt path below an absent field reads
+  `null`, as an empty field does.
+- **The checks of a save**: computed names of connections and snippets, field paths, unknown connections.
+
+The kit is no sandbox either: it runs your code with your rights.
+
+## The first test
+
+The project is the folder with `wms-automation.json`. Its `package.json`:
+
+```json
+{
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "wms-automation check && node --test" },
+  "devDependencies": { "@nus-wms/automation-kit": "^1.0.0" }
+}
+```
+
+`test/barcode-label.test.js`:
+
+```js
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { loadProject } from "@nus-wms/automation-kit";
+
+const project = loadProject();
+
+test("a new barcode gets a label", () => {
+  const run = project.subscription("barcode-label").run({
+    event: { data: { barcode: "4820001234567", productId: "p1" } },
+    fields: { "data.productId.article": "MP-60" },
+    variables: { PRINTER: "P-7" },
+    connections: { "print-server": { json: { jobId: "J-1" } } },
+  });
+  assert.equal(run.requests[0].json.article, "MP-60");
+  assert.equal(run.logs[0].text, "Sent to the printer J-1");
+});
+```
+
+[examples/project](examples/project) is a whole project. Any test runner will do; with Vitest use `pool: "forks"`, since a
+worker thread cannot change its time zone and WMS runs code in UTC.
+
+## Running code
+
+`loadProject(directory?)` finds the nearest folder with `wms-automation.json`, from the working directory up.
+
+- `project.subscription(key).run(options)` runs a subscription by the name of its folder.
+- `project.snippet(code).run({ input, … })` runs a shared snippet as a call with `input` does: its parameters are checked.
+
+A run is synchronous, and nothing leaks from one to the next. It answers:
+
+|            |                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `requests` | what the code sent: `connection`, `method`, `path` with the query, `headers` in lower case, `body`, and `json` when the body is JSON |
+| `logs`     | `level`, `text` and, for a line of a shared snippet, its code in `source`                                                            |
+| `result`   | what a shared snippet returned                                                                                                       |
+
+The options, each of them optional:
+
+|               |                                                                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `event`       | the parts of the event that matter; the kit fills in `eventId`, `type`, `schemaVersion`, `occurredAt`, `context` |
+| `fields`      | what `event.get` answers for paths the event does not hold: an object by path, or `(path, language) => value`    |
+| `input`       | what a shared snippet is called with                                                                             |
+| `variables`   | the values of `wms.variables`                                                                                    |
+| `connections` | what each connection answers                                                                                     |
+| `limitMs`     | how long the code may run; 5000 by default                                                                       |
+
+A connection or a variable you do not name is unknown to the code, as one missing from WMS is. All shared snippets of the
+project are there.
+
+### Answers of a connection
+
+```js
+import { unreachable } from "@nus-wms/automation-kit";
+
+const connections = {
+  // To every call: 200 with {} unless it says otherwise.
+  chat: { status: 201, headers: { "x-id": "7" }, json: { ok: true } },
+  // To the first call, then to the second; a third one is a mistake of the test.
+  erp: [{ status: 500, body: "busy" }, { json: { id: 1 } }],
+  // Decided by the request.
+  "print-server": (request) => (request.path === "/status" ? { json: { ready: true } } : unreachable("TIMEOUT")),
+};
+```
+
+`unreachable` takes `DNS`, `REFUSED`, `TIMEOUT` or `TLS`. The rules of a call are those of WMS: at most 20 calls in a run,
+1 MB in a request or an answer, no full address, no way out of the connection's address.
+
+### Errors
+
+An error the code does not catch is thrown from `run` as a `SnippetError`, so a test that forgets about it is red. Its
+message ends with the file and the line. It carries what WMS would show:
+
+```js
+assert.throws(() => run({ connections: { "print-server": { status: 503 } } }), {
+  kind: "SCRIPT_ERROR",
+  reason: "Service Unavailable",
+  connection: "print-server",
+  httpStatus: 503,
+});
+```
+
+`kind` is `SCRIPT_ERROR`, `SYNTAX_ERROR`, `PARAMETER`, `LIMIT_EXCEEDED` or `POLICY_VIOLATION`. Beside it are `reason`,
+`file`, `line`, `frames`, `connection`, `httpStatus`, `parameter`, `refusal` with `target`, and the `requests` and `logs`
+until the error.
+
+A mistake of the test itself is a `KitError`, and `run` throws it even if the code caught it: a field neither the event nor
+`fields` answers, an exception inside your stub, more calls than answers.
+
+## Checking the project
+
+```console
+$ npx wms-automation check
+shared/printLabel/snippet.json:5  "params[1].type" must be one of STRING, NUMBER, BOOLEAN, DATE, OBJECT, ARRAY
+```
+
+It tells what WMS would refuse the folder for: a misplaced or misspelt descriptor, a name WMS does not take, a file too
+large. The exit code is 1 when there are problems, and 2 when there is no project. In a test: `project.check()` answers
+the list with `file`, `code`, `key`, `line` and `message`.
+
+## Types
+
+`jsconfig.json` with these `types` gives the editor `wms`, `event`, `input` and `console`:
+
+```json
+{ "compilerOptions": { "types": ["@nus-wms/automation-kit/types"] } }
+```
+
+Add `"checkJs": true` for errors in the editor, though a `return` outside a function, which WMS allows, is one of them.
+
+## Versions
+
+A change that breaks tests written for the kit is a new major version.
+
+[MIT](LICENSE). `runtime/decimal.mjs` is [decimal.js](https://github.com/MikeMcl/decimal.js), under its
+[own licence](runtime/decimal.LICENCE.md).

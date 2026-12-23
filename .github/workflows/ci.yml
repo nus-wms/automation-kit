@@ -25,4 +25,10 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
-      - run: npm pack --dry-run
+      - name: The example passes with the packed kit
+        shell: bash
+        run: |
+          npm pack
+          cd examples/project
+          npm install --no-save ../../nus-wms-automation-kit-*.tgz
+          npm test

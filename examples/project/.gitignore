@@ -1,0 +1,12 @@
+# Secrets
+.env
+.env.*
+
+# Dependencies and logs
+node_modules/
+*.log
+
+# Editors and operating systems
+.idea/
+.DS_Store
+Thumbs.db

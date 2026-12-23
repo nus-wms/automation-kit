@@ -1,0 +1,40 @@
+# Contributing
+
+```bash
+npm ci
+npm test          # builds and runs the tests, the scenarios and the structure cases among them
+npm run format
+```
+
+## What is copied
+
+These files are byte copies of the ones WMS runs or reads by. They are never edited here: the tests of WMS compare them
+with the originals and fail on a difference.
+
+- `runtime/prelude.js`: the script around every run, which makes `wms`, `event` and `console`;
+- `runtime/wms.mjs` and `runtime/decimal.mjs`: the modules the code may import;
+- `schemas/`: the JSON Schemas of the format of a project.
+
+## The shared suites
+
+WMS runs [scenarios](scenarios/README.md) and [structure cases](structure-cases/README.md) in its own tests, at a version
+of the kit it pins. So a change of what the code may do goes in this order:
+
+1. here: the scenario that states the behaviour, the copies if they change, and the code of the kit;
+2. a release of the kit;
+3. WMS: the change itself, with the pinned version moved.
+
+Before the release, the tests of WMS can run against a checkout of the kit, so both sides are seen green first.
+
+A behaviour the kit cannot share with WMS has no scenario. It is named in the README, under "What the kit does not
+imitate".
+
+## Content
+
+The repository is public. Names, addresses and data in code, tests and examples are invented.
+
+## Release
+
+Move `version` in `package.json` (`npm version --no-git-tag-version <version>`), merge it, and push the tag `v<version>`
+of that commit on `main`. The workflow publishes it to npm after a maintainer approves the `npm` environment. A version
+with a hyphen, such as `1.1.0-rc.1`, goes under the tag `next`.
