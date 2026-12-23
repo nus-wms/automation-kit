@@ -5,11 +5,12 @@ export const EXTRA_GLOBALS = ["Temporal"];
 
 /** Calls `run` in the time zone of the sandbox and puts the test's own back. */
 export function inUtc<T>(run: () => T): T {
-  if (isUtc()) return run();
+  const zone = timeZone();
+  if (zone === "UTC") return run();
   const own = process.env.TZ;
   process.env.TZ = "UTC";
   try {
-    if (!isUtc()) {
+    if (timeZone() !== "UTC") {
       throw new KitError(
         "WMS runs code in UTC, and a worker thread cannot change its time zone: run the tests in processes " +
           '(in Vitest, pool: "forks"), or start the test runner with TZ=UTC',
@@ -17,11 +18,12 @@ export function inUtc<T>(run: () => T): T {
     }
     return run();
   } finally {
+    // On Windows removing the variable does not bring the zone back, only setting one does.
+    process.env.TZ = own ?? zone;
     if (own === undefined) delete process.env.TZ;
-    else process.env.TZ = own;
   }
 }
 
-function isUtc(): boolean {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone === "UTC";
+function timeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
