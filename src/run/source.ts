@@ -1,5 +1,6 @@
 import { types } from "node:util";
 import vm from "node:vm";
+import { EXPORTED, readDefaultExport } from "./default-export.js";
 import { type Binding, type Header, readHeader } from "./imports.js";
 import type { Source } from "./model.js";
 import { linkProblem } from "./modules.js";
@@ -11,15 +12,36 @@ export interface SyntaxProblem {
   line?: number;
 }
 
-/** A script of the code; with `imports` its value is a function that takes their values and gives what the code gives. */
-export type Compiled = { script: vm.Script; imports?: Binding[] } | { problem: SyntaxProblem };
+/**
+ * A script of the code; with `imports` its value is a function that takes their values and gives what the code gives.
+ * With `exports` a shared snippet's function gives the function the code exports.
+ */
+export type Compiled = { script: vm.Script; exports: boolean; imports?: Binding[] } | { problem: SyntaxProblem };
 
 export type Wrapper = keyof typeof WRAPPERS;
+
+/** The function around code that exports its own; a place in it is none of the code's. */
+export const WRAPPER_NAME = "__wmsCode";
+
+const NOT_A_FUNCTION = "What the code exports by default is not a function";
 
 // The sandbox's own wrappers: they decide what `return`, `await` and `this` mean in the code.
 const WRAPPERS = {
   entry: { opening: "(async function () {", closing: "\n})()" },
   shared: { opening: "(function (input, wms, event) {'use strict';", closing: "\n})" },
+};
+
+// A static block takes no `return` and no `await`, as the top level of a module does not.
+const EXPORTING = `'use strict';let ${EXPORTED};class __wmsHolder {static {`;
+const EXPORTING_WRAPPERS = {
+  entry: {
+    opening: `(async function ${WRAPPER_NAME}() {${EXPORTING}`,
+    closing: `}}if (typeof ${EXPORTED} !== 'function') throw new TypeError('${NOT_A_FUNCTION}');return ${EXPORTED}();})()`,
+  },
+  shared: {
+    opening: `(function ${WRAPPER_NAME}(input, wms, event) {${EXPORTING}`,
+    closing: `}}return ${EXPORTED};})`,
+  },
 };
 
 const compiled = new Map<string, Compiled>();
@@ -34,22 +56,26 @@ export function compile(source: Source, wrapper: Wrapper): Compiled {
 }
 
 function compileNew(source: Source, wrapper: Wrapper): Compiled {
-  const { opening, closing } = WRAPPERS[wrapper];
   const header = readHeader(source.code);
-  if (!header) return compileScript(source, 0, opening, closing);
+  const start = header?.end ?? 0;
+  const exported = readDefaultExport(source.code.slice(start));
+  const code = exported?.code ?? source.code.slice(start);
+  const { opening, closing } = exported ? EXPORTING_WRAPPERS[wrapper] : WRAPPERS[wrapper];
+  const part: Part = { source, start, code, exports: exported !== undefined };
+  const end = exported ? `\n;${exported.assign}${closing}` : closing;
+  if (!header) return compileScript(part, opening, end);
   const linked = linkProblem(header);
   if (linked && "missing" in linked) return { problem: linked.missing };
   if (header.problem) return { problem: header.problem };
   // The code of a module is strict, and an imported name is a constant around it.
-  const code = compileScript(
-    source,
-    header.end,
+  const script = compileScript(
+    part,
     `(function () {'use strict'; ${constants(header)}return ${opening}`,
-    `${closing};\n})`,
+    `${end};\n})`,
   );
   // The engine links a module only once it has read all of it.
-  if (linked && "script" in code) return { problem: linked.unlinked };
-  return "script" in code ? { ...code, imports: header.bindings } : code;
+  if (linked && "script" in script) return { problem: linked.unlinked };
+  return "script" in script ? { ...script, imports: header.bindings } : script;
 }
 
 function constants({ bindings }: Header): string {
@@ -57,16 +83,25 @@ function constants({ bindings }: Header): string {
   return `const ${bindings.map(({ local }, index) => `${local} = arguments[${index}]`).join(", ")}; `;
 }
 
-/** Compiles the code from `start` on between `opening` and `closing`, at the lines and columns its author wrote. */
-function compileScript({ file, code }: Source, start: number, opening: string, closing: string): Compiled {
-  const before = code.slice(0, start).split("\n");
+/** What the wrapper holds: the code of `source` from `start` on, each of its characters in its own place. */
+interface Part {
+  source: Source;
+  start: number;
+  code: string;
+  exports: boolean;
+}
+
+/** Compiles the part between `opening` and `closing`, at the lines and columns its author wrote. */
+function compileScript({ source, start, code, exports }: Part, opening: string, closing: string): Compiled {
+  const { file } = source;
+  const before = source.code.slice(0, start).split("\n");
   try {
-    const script = new vm.Script(opening + withoutRunTimeImports(code.slice(start)) + closing, {
+    const script = new vm.Script(opening + withoutRunTimeImports(code) + closing, {
       filename: file,
       lineOffset: before.length - 1,
       columnOffset: (before.at(-1) ?? "").length - opening.length,
     });
-    return { script };
+    return { script, exports };
   } catch (error) {
     // A test runner may give the kit global objects of its own, and Node throws its own SyntaxError.
     if (!types.isNativeError(error) || error.name !== "SyntaxError") throw error;

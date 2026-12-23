@@ -336,8 +336,8 @@
           );
         }
       }
-      const body = compiled[code];
-      if (typeof body !== 'function') {
+      const loaded = compiled[code];
+      if (loaded === undefined || typeof loaded.body !== 'function') {
         host('syntax', code);
         throw new NativeError(named(code) + ' could not be read');
       }
@@ -346,7 +346,15 @@
       running[running.length] = code;
       let finished = false;
       try {
-        const text = stringify(body(input, api, undefined));
+        // Not a method of anything: the code would find the holder in `this`.
+        const body = loaded.body;
+        let value = body(input, api, undefined);
+        if (loaded.exports) {
+          const main = value;
+          if (typeof main !== 'function') throw new NativeTypeError(named(code) + ': what it exports by default is not a function');
+          value = main();
+        }
+        const text = stringify(value);
         finished = true;
         return text === undefined ? undefined : parse(text);
       } finally {
@@ -420,8 +428,9 @@
       handed = undefined;
       return body;
     },
-    register(code, body) {
-      compiled[code] = body;
+    // With `exports` the body gives the function to call: the one the code exports.
+    register(code, body, exports) {
+      compiled[code] = { body, exports };
     },
     call(code, input) {
       if (!hasOwn(snippets, code)) throw new NativeError('Unknown snippet "' + toText(code) + '"');
