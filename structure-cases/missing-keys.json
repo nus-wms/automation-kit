@@ -1,0 +1,42 @@
+{
+  "about": "A key the format needs, at every level",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{ \"params\": [{}] }",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{}",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": [
+    {
+      "code": "RequiredKeyMissing",
+      "file": "shared/printLabel/snippet.json",
+      "key": "name"
+    },
+    {
+      "code": "RequiredKeyMissing",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[0].name"
+    },
+    {
+      "code": "RequiredKeyMissing",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[0].type"
+    },
+    {
+      "code": "RequiredKeyMissing",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[0].required"
+    },
+    {
+      "code": "RequiredKeyMissing",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "name"
+    },
+    {
+      "code": "RequiredKeyMissing",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "event"
+    }
+  ]
+}

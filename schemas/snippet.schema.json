@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Shared snippet",
+  "description": "Describes the shared snippet whose code is the name of this folder; index.js beside it holds the source.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": {
+      "description": "The name shown in WMS.",
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 255
+    },
+    "description": {
+      "description": "What the snippet does, for those who call it.",
+      "type": "string"
+    },
+    "params": {
+      "description": "The parameters a call passes, read in the source as input.<name>.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Latin letters, digits and underscores, not starting with a digit; unique in the list.",
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "maxLength": 64
+          },
+          "type": {
+            "description": "The type of the value a call must pass; DATE is a string such as 2026-12-17.",
+            "enum": ["STRING", "NUMBER", "BOOLEAN", "DATE", "OBJECT", "ARRAY"]
+          },
+          "required": {
+            "description": "Whether every call must pass the parameter.",
+            "type": "boolean"
+          },
+          "description": {
+            "description": "What the parameter means.",
+            "type": "string"
+          }
+        },
+        "required": ["name", "type", "required"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["name"],
+  "additionalProperties": false
+}

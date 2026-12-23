@@ -1,0 +1,11 @@
+{
+  "about": "A descriptor may name its schema",
+  "files": {
+    "wms-automation.json": "{ \"$schema\": \"a\", \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{ \"$schema\": \"a\", \"name\": \"A\" }",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"$schema\": \"a\", \"name\": \"A\", \"event\": \"catalog.barcode.created\" }",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": []
+}

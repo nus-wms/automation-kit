@@ -1,0 +1,16 @@
+{
+  "about": "A root file that cannot be read is refused alone",
+  "files": {
+    "wms-automation.json": "{",
+    "shared/printLabel/snippet.json": "{",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": [
+    {
+      "code": "InvalidJson",
+      "file": "wms-automation.json"
+    }
+  ]
+}

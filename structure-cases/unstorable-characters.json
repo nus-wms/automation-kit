@@ -1,0 +1,27 @@
+{
+  "about": "Characters WMS cannot store",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{ \"name\": \"A\", \"description\": \"a\\ud83d\", \"params\": [{ \"name\": \"a\", \"type\": \"DATE\", \"required\": true, \"description\": \"\\u0000\" }] }",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"a\\u0000\", \"event\": \"catalog.barcode.created\" }",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": [
+    {
+      "code": "InvalidValue",
+      "file": "shared/printLabel/snippet.json",
+      "key": "description"
+    },
+    {
+      "code": "InvalidValue",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[0].description"
+    },
+    {
+      "code": "InvalidValue",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "name"
+    }
+  ]
+}

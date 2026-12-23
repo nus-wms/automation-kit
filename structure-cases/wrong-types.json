@@ -1,0 +1,62 @@
+{
+  "about": "A value of another type",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{ \"name\": true, \"description\": [], \"params\": [\"a\", { \"name\": \"b\", \"type\": 7, \"required\": \"true\" }, { \"name\": \"c\", \"type\": \"DATE\", \"required\": null, \"description\": 1 }] }",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"$schema\": 1, \"name\": 5, \"event\": null }",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": [
+    {
+      "code": "WrongType",
+      "file": "shared/printLabel/snippet.json",
+      "key": "name"
+    },
+    {
+      "code": "WrongType",
+      "file": "shared/printLabel/snippet.json",
+      "key": "description"
+    },
+    {
+      "code": "WrongType",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[0]"
+    },
+    {
+      "code": "WrongType",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[1].type"
+    },
+    {
+      "code": "WrongType",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[1].required"
+    },
+    {
+      "code": "WrongType",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[2].required"
+    },
+    {
+      "code": "WrongType",
+      "file": "shared/printLabel/snippet.json",
+      "key": "params[2].description"
+    },
+    {
+      "code": "WrongType",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "$schema"
+    },
+    {
+      "code": "WrongType",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "name"
+    },
+    {
+      "code": "WrongType",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json",
+      "key": "event"
+    }
+  ]
+}

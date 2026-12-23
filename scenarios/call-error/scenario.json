@@ -1,0 +1,27 @@
+{
+  "about": "An error of a shared snippet that runs by itself has its place alone",
+  "entry": {
+    "snippet": "fail",
+    "input": {}
+  },
+  "snippets": {
+    "fail": [],
+    "inner": []
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: lost",
+      "frames": [
+        {
+          "snippet": "inner",
+          "line": 1
+        },
+        {
+          "snippet": "fail",
+          "line": 2
+        }
+      ]
+    }
+  }
+}

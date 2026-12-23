@@ -1,0 +1,51 @@
+{
+  "about": "A caught error of an answer carries the answer",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "connections": {
+    "printer": [
+      {
+        "status": 422,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{\"why\":\"paper\"}"
+      }
+    ]
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "HttpError Unprocessable Content printer 422 Unprocessable Content {\"why\":\"paper\"} true"
+      }
+    ],
+    "requests": [
+      {
+        "connection": "printer",
+        "method": "POST",
+        "path": "/a",
+        "headers": {
+          "content-type": "application/json",
+          "user-agent": "wms-automation"
+        },
+        "body": "{}"
+      }
+    ]
+  }
+}

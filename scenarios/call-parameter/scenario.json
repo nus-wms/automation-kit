@@ -1,0 +1,38 @@
+{
+  "about": "The input of a shared snippet that runs by itself is checked",
+  "entry": {
+    "snippet": "label",
+    "input": {
+      "code": 7
+    }
+  },
+  "snippets": {
+    "label": [
+      {
+        "name": "code",
+        "type": "STRING",
+        "required": true
+      },
+      {
+        "name": "copies",
+        "type": "NUMBER",
+        "required": false
+      }
+    ]
+  },
+  "expect": {
+    "error": {
+      "kind": "PARAMETER",
+      "message": "Shared snippet label: parameter code is not of type STRING",
+      "frames": [],
+      "parameter": {
+        "code": "WRONG_TYPE",
+        "snippet": "label",
+        "parameter": "code",
+        "expected": "STRING",
+        "received": "number",
+        "preview": "7"
+      }
+    }
+  }
+}

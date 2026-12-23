@@ -1,0 +1,18 @@
+{
+  "about": "A root file that is not text",
+  "files": {
+    "wms-automation.json": {
+      "base64": "e8Mo"
+    },
+    "shared/printLabel/snippet.json": "{\n  \"name\": \"Print a label\",\n  \"description\": \"Sends a label\",\n  \"params\": [\n    { \"name\": \"printer\", \"type\": \"STRING\", \"required\": true, \"description\": \"Its code\" },\n    { \"name\": \"copies\", \"type\": \"NUMBER\", \"required\": false }\n  ]\n}\n",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": [
+    {
+      "code": "NotText",
+      "file": "wms-automation.json"
+    }
+  ]
+}

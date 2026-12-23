@@ -1,0 +1,92 @@
+{
+  "about": "A body that is a text goes as it is, an empty one too",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "connections": {
+    "printer": [
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      },
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      }
+    ]
+  },
+  "expect": {
+    "requests": [
+      {
+        "connection": "printer",
+        "method": "POST",
+        "path": "/zpl",
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "user-agent": "wms-automation"
+        },
+        "body": "^XA Їжак ^XZ"
+      },
+      {
+        "connection": "printer",
+        "method": "POST",
+        "path": "/zpl",
+        "headers": {
+          "content-type": "text/plain; charset=utf-8",
+          "user-agent": "wms-automation"
+        },
+        "body": ""
+      },
+      {
+        "connection": "printer",
+        "method": "POST",
+        "path": "/zpl",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      },
+      {
+        "connection": "printer",
+        "method": "POST",
+        "path": "/zpl",
+        "headers": {
+          "user-agent": "wms-automation"
+        }
+      }
+    ]
+  }
+}

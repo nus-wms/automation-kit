@@ -1,0 +1,20 @@
+{
+  "about": "A descriptor is an object",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "[]",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n"
+  },
+  "problems": [
+    {
+      "code": "InvalidJson",
+      "file": "shared/printLabel/snippet.json"
+    },
+    {
+      "code": "InvalidJson",
+      "file": "subscriptions/catalog.barcode/barcode-label/subscription.json"
+    }
+  ]
+}

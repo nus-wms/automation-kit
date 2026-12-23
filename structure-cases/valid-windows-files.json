@@ -1,0 +1,11 @@
+{
+  "about": "Windows line ends and a byte order mark change nothing",
+  "files": {
+    "wms-automation.json": "﻿{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "﻿{\r\n  \"name\": \"Print a label\",\r\n  \"description\": \"Sends a label\",\r\n  \"params\": [\r\n    { \"name\": \"printer\", \"type\": \"STRING\", \"required\": true, \"description\": \"Its code\" },\r\n    { \"name\": \"copies\", \"type\": \"NUMBER\", \"required\": false }\r\n  ]\r\n}\r\n",
+    "shared/printLabel/index.js": "﻿return input.printer;\r\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "﻿{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\r\n",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "﻿const barcode = event.get(\"data.barcode\");\r\nwms.log(barcode);\r\n"
+  },
+  "problems": []
+}

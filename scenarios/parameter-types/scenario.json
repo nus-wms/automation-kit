@@ -1,0 +1,81 @@
+{
+  "about": "Every type takes the values of its JSON kind",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "snippets": {
+    "text": [
+      {
+        "name": "value",
+        "type": "STRING",
+        "required": true
+      }
+    ],
+    "number": [
+      {
+        "name": "value",
+        "type": "NUMBER",
+        "required": true
+      }
+    ],
+    "flag": [
+      {
+        "name": "value",
+        "type": "BOOLEAN",
+        "required": true
+      }
+    ],
+    "object": [
+      {
+        "name": "value",
+        "type": "OBJECT",
+        "required": true
+      }
+    ],
+    "list": [
+      {
+        "name": "value",
+        "type": "ARRAY",
+        "required": true
+      }
+    ]
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "text [0,1]"
+      },
+      {
+        "level": "INFO",
+        "text": "number [2,3]"
+      },
+      {
+        "level": "INFO",
+        "text": "flag [6]"
+      },
+      {
+        "level": "INFO",
+        "text": "object [7,9]"
+      },
+      {
+        "level": "INFO",
+        "text": "list [8]"
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "about": "Code that replaces the engine's own methods breaks only itself",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    },
+    "paths": ["data.barcode"]
+  },
+  "snippets": {
+    "add": [
+      {
+        "name": "a",
+        "type": "NUMBER",
+        "required": true
+      },
+      {
+        "name": "b",
+        "type": "NUMBER",
+        "required": false
+      }
+    ]
+  },
+  "connections": {
+    "printer": [
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      }
+    ]
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "200 1 4820001234567"
+      }
+    ],
+    "requests": [
+      {
+        "connection": "printer",
+        "method": "POST",
+        "path": "/a?b=1&b=2",
+        "headers": {
+          "content-type": "application/json",
+          "user-agent": "wms-automation"
+        },
+        "body": "{\"list\":[1]}"
+      }
+    ]
+  }
+}

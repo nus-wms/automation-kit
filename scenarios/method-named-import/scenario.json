@@ -1,0 +1,5 @@
+{
+  "about": "A method may be named import",
+  "entry": { "event": {} },
+  "expect": { "logs": [{ "level": "INFO", "text": "1 2" }] }
+}

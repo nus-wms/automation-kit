@@ -1,0 +1,13 @@
+{
+  "about": "A shared snippet may give null",
+  "entry": {
+    "snippet": "none",
+    "input": {}
+  },
+  "snippets": {
+    "none": []
+  },
+  "expect": {
+    "result": null
+  }
+}

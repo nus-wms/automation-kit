@@ -1,0 +1,89 @@
+{
+  "about": "A header the code may not set, or that HTTP cannot carry, is refused",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "connections": {
+    "printer": [
+      {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": "{}"
+      }
+    ]
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: Header \"host\" is set by the HTTP client",
+      "line": 11,
+      "frames": [
+        {
+          "line": 11
+        }
+      ],
+      "connection": "printer"
+    },
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "Error Header \"Host\" is set by the HTTP client"
+      },
+      {
+        "level": "INFO",
+        "text": "Error Header \"Content-Length\" is set by the HTTP client"
+      },
+      {
+        "level": "INFO",
+        "text": "Error Header \"proxy-x\" is set by the HTTP client"
+      },
+      {
+        "level": "INFO",
+        "text": "Error Header \"TE\" is set by the HTTP client"
+      },
+      {
+        "level": "INFO",
+        "text": "Error \"a b\" is not a valid header name"
+      },
+      {
+        "level": "INFO",
+        "text": "Error \"\" is not a valid header name"
+      },
+      {
+        "level": "INFO",
+        "text": "Error Header \"X-A\" holds a character an HTTP header cannot carry"
+      },
+      {
+        "level": "INFO",
+        "text": "Error Header \"X-B\" holds a character an HTTP header cannot carry"
+      }
+    ],
+    "requests": [
+      {
+        "connection": "printer",
+        "method": "GET",
+        "path": "/a",
+        "headers": {
+          "x-ok": "\ta~ é",
+          "user-agent": "wms-automation"
+        }
+      }
+    ]
+  }
+}

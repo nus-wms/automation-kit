@@ -1,0 +1,10 @@
+{
+  "name": "Print a label",
+  "description": "Sends a label to a printer and returns the number of the job.",
+  "params": [
+    { "name": "printer", "type": "STRING", "required": true, "description": "The code of the printer." },
+    { "name": "article", "type": "STRING", "required": true },
+    { "name": "barcode", "type": "STRING", "required": true },
+    { "name": "copies", "type": "NUMBER", "required": false, "description": "One when it is absent." }
+  ]
+}

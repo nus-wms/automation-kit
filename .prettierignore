@@ -1,0 +1,5 @@
+dist/
+runtime/
+schemas/
+scenarios/**/*.js
+package-lock.json

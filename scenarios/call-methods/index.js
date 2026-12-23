@@ -1,0 +1,10 @@
+const { printer } = wms.connections;
+const options = { query: { page: 2 }, headers: { "X-Key": "k" } };
+printer.get("/a", options);
+printer.delete("/a", options);
+printer.head("/a", options);
+printer.post("/a", {}, options);
+printer.put("/a", [], options);
+printer.patch("/a", "text", options);
+printer.request("OPTIONS", "/a", { body: { b: 1 }, ...options });
+wms.log(printer.code);

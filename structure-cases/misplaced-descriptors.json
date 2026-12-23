@@ -1,0 +1,57 @@
+{
+  "about": "A descriptor where WMS would not look, in other letter case too",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{\n  \"name\": \"Print a label\",\n  \"description\": \"Sends a label\",\n  \"params\": [\n    { \"name\": \"printer\", \"type\": \"STRING\", \"required\": true, \"description\": \"Its code\" },\n    { \"name\": \"copies\", \"type\": \"NUMBER\", \"required\": false }\n  ]\n}\n",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n",
+    "shared/snippet.json": "{}",
+    "shared/labels/printLabel/snippet.json": "{}",
+    "Shared/other/snippet.json": "{}",
+    "shared/other/Snippet.json": "{}",
+    "shared/more/subscription.json": "{}",
+    "subscriptions/subscription.json": "{}",
+    "subscriptions/catalog.barcode/snippet.json": "{}",
+    "subscriptions/catalog/barcode/label/subscription.json": "{}",
+    "SUBSCRIPTIONS/catalog.barcode/label/subscription.json": "{}"
+  },
+  "problems": [
+    {
+      "code": "MisplacedDescriptor",
+      "file": "shared/snippet.json"
+    },
+    {
+      "code": "MisplacedDescriptor",
+      "file": "shared/labels/printLabel/snippet.json"
+    },
+    {
+      "code": "MisplacedDescriptor",
+      "file": "Shared/other/snippet.json"
+    },
+    {
+      "code": "MisplacedDescriptor",
+      "file": "shared/other/Snippet.json"
+    },
+    {
+      "code": "MisplacedDescriptor",
+      "file": "shared/more/subscription.json"
+    },
+    {
+      "code": "MisplacedDescriptor",
+      "file": "subscriptions/subscription.json"
+    },
+    {
+      "code": "MisplacedDescriptor",
+      "file": "subscriptions/catalog.barcode/snippet.json"
+    },
+    {
+      "code": "MisplacedDescriptor",
+      "file": "subscriptions/catalog/barcode/label/subscription.json"
+    },
+    {
+      "code": "MisplacedDescriptor",
+      "file": "SUBSCRIPTIONS/catalog.barcode/label/subscription.json"
+    }
+  ]
+}

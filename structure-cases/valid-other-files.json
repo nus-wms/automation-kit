@@ -1,0 +1,24 @@
+{
+  "about": "Files outside the format are nobody's business",
+  "files": {
+    "wms-automation.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{\n  \"name\": \"Print a label\",\n  \"description\": \"Sends a label\",\n  \"params\": [\n    { \"name\": \"printer\", \"type\": \"STRING\", \"required\": true, \"description\": \"Its code\" },\n    { \"name\": \"copies\", \"type\": \"NUMBER\", \"required\": false }\n  ]\n}\n",
+    "shared/printLabel/index.js": "return input.printer;\n",
+    "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",
+    "subscriptions/catalog.barcode/barcode-label/index.js": "const barcode = event.get(\"data.barcode\");\nwms.log(barcode);\n",
+    "README.md": "not { json",
+    "package.json": "not { json",
+    "index.js": "not { json",
+    "shared/index.js": "not { json",
+    "shared/README.md": "not { json",
+    "shared/printLabel/README.md": "not { json",
+    "shared/printLabel/test/snippet.json": "not { json",
+    "subscriptions/index.js": "not { json",
+    "subscriptions/catalog.barcode/README.md": "not { json",
+    "subscriptions/catalog.barcode/barcode-label/label.test.js": "not { json",
+    "subscriptions/catalog.barcode/empty/README.md": "not { json",
+    "tests/subscriptions/catalog.barcode/x/index.js": "not { json",
+    "Shared/other/index.js": "not { json"
+  },
+  "problems": []
+}

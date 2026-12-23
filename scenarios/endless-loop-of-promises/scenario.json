@@ -1,0 +1,34 @@
+{
+  "about": "A chain of promises without an end is stopped",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "expect": {
+    "error": {
+      "kind": "LIMIT_EXCEEDED",
+      "message": null,
+      "frames": [],
+      "limit": "CPU"
+    },
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "before"
+      }
+    ]
+  }
+}

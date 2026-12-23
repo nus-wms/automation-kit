@@ -1,0 +1,17 @@
+{
+  "files.eol": "\n",
+  "json.schemas": [
+    {
+      "fileMatch": ["/wms-automation.json"],
+      "url": "./.wms/schemas/wms-automation.schema.json"
+    },
+    {
+      "fileMatch": ["/shared/*/snippet.json"],
+      "url": "./.wms/schemas/snippet.schema.json"
+    },
+    {
+      "fileMatch": ["/subscriptions/*/*/subscription.json"],
+      "url": "./.wms/schemas/subscription.schema.json"
+    }
+  ]
+}

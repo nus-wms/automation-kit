@@ -1,0 +1,49 @@
+{
+  "about": "An error names every place out to the subscription",
+  "entry": {
+    "event": {
+      "eventId": "0193f6af-0000-7000-8000-00000000000e",
+      "type": "catalog.barcode.created",
+      "schemaVersion": 1,
+      "occurredAt": "2026-10-30T10:00:00Z",
+      "context": {
+        "offline": false,
+        "dataLanguage": "uk"
+      },
+      "data": {
+        "barcode": "4820001234567",
+        "productId": "p-1",
+        "quantity": 3
+      }
+    }
+  },
+  "snippets": {
+    "one": [],
+    "two": [],
+    "three": []
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: deep",
+      "line": 2,
+      "frames": [
+        {
+          "snippet": "three",
+          "line": 3
+        },
+        {
+          "snippet": "two",
+          "line": 2
+        },
+        {
+          "snippet": "one",
+          "line": 1
+        },
+        {
+          "line": 2
+        }
+      ]
+    }
+  }
+}

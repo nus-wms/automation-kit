@@ -1,0 +1,5 @@
+{
+  "name": "Send a message",
+  "description": "Writes to the shift's chat.",
+  "params": [{ "name": "text", "type": "STRING", "required": true }]
+}
