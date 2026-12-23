@@ -1,9 +1,11 @@
-import { type Token, tokensOf } from "./tokens.js";
+import { isProperty, type Token, tokensOf } from "./tokens.js";
 
 /** The variable of the wrapper that receives what the code exports. */
 export const EXPORTED = "__wmsMain";
 /** The name a function declared without one gets; as long as the word `function`. */
 const UNNAMED = "__wmsRun";
+
+const LINE_BREAK = /[\n\r\u2028\u2029]/;
 
 /** Code whose `export default` is turned into code a function may hold, every line and column kept. */
 export interface DefaultExport {
@@ -16,13 +18,13 @@ export interface DefaultExport {
 export function readDefaultExport(code: string): DefaultExport | undefined {
   if (!code.includes("export")) return undefined;
   const tokens = tokensOf(code);
-  const index = exportIn(tokens);
+  const index = exportIn(code, tokens);
   const start = tokens[index]?.at;
   const word = tokens[index + 1];
   if (start === undefined || !word) return undefined;
   const end = word.at + word.text.length;
-  // Anything but spaces between the two words stays as it is, and the engine refuses it.
-  if (!/^export +default$/.test(code.slice(start, end))) return undefined;
+  // A line break or a comment between the two words stays as it is, and the engine refuses it.
+  if (!/^export[^\S\n\r\u2028\u2029]+default$/.test(code.slice(start, end))) return undefined;
   const width = end - start;
   const replaced = (...edits: [at: number, text: string][]) => {
     let changed = "";
@@ -45,22 +47,26 @@ export function readDefaultExport(code: string): DefaultExport | undefined {
   return { code: replaced(opening, ...words, [keyword.at, UNNAMED]), assign: `${EXPORTED} = ${UNNAMED};` };
 }
 
-/** Where `export default` stands outside any brackets, or -1; a property may be named `export` too. */
-function exportIn(tokens: Token[]): number {
+/** Where a statement `export default` stands outside any brackets, or -1. */
+function exportIn(code: string, tokens: Token[]): number {
   let depth = 0;
   return tokens.findIndex(({ text }, index) => {
     if (["(", "[", "{"].includes(text)) depth++;
     if ([")", "]", "}"].includes(text)) depth--;
-    const before = tokens[index - 1]?.text;
-    return (
-      depth === 0 && text === "export" && tokens[index + 1]?.text === "default" && before !== "." && before !== "?."
-    );
+    const isExport = text === "export" && tokens[index + 1]?.text === "default";
+    return depth === 0 && isExport && opensStatement(code, tokens, index);
   });
+}
+
+/** A property may be named `export` too, and a regular expression taken for a division may hold the words. */
+function opensStatement(code: string, tokens: Token[], index: number): boolean {
+  const [before, token] = [tokens[index - 1], tokens[index]];
+  if (!before || !token) return true;
+  if (isProperty(tokens, index)) return false;
+  return [";", "}"].includes(before.text) || LINE_BREAK.test(code.slice(before.end, token.at));
 }
 
 function isAsyncFunction(code: string, tokens: Token[], index: number): boolean {
   const [word, next] = [tokens[index], tokens[index + 1]];
-  return (
-    word?.text === "async" && next?.text === "function" && !/[\n\r\u2028\u2029]/.test(code.slice(word.at, next.at))
-  );
+  return word?.text === "async" && next?.text === "function" && !LINE_BREAK.test(code.slice(word.at, next.at));
 }

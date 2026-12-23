@@ -19,6 +19,13 @@ test("each way to export a function runs it", () => {
     `export default function () { wms.log("ran"); }\n(function () {})();`,
     `const say = () => wms.log(word);\nexport default function () { say(); }\nconst word = "ran";`,
     `const r = /[/"'\`(]/;\nexport default function () { wms.log("ran"); }`,
+    `const d = { in: 6, all: 4 };\nconst r = Math.round(d.in / d.all) / 100;\nexport default function () { wms.log("ran"); }`,
+    `const d = { of: 6 };\nconst r = Math.round(d?.of / 2) / 3;\nexport default function () { wms.log("ran"); }`,
+    `const s = "";\nif (s) /[(]/.exec(s);\nexport default function () { wms.log("ran"); }`,
+    "const s = `${/[`}]/.test('a')}`;\nexport default function () { wms.log(\"ran\"); }",
+    `export\tdefault\u00a0function () { wms.log("ran"); }`,
+    `export\u00a0default function пи\u0306() { wms.log("ran"); }`,
+    `const text = \`\n\`; export default function () { wms.log("ran"); }`,
   ]) {
     const outcome = run(code);
     assert.deepEqual([texts(outcome), outcome.error], [["ran"], undefined], code);
@@ -66,10 +73,16 @@ test("an export that is no function is named", () => {
     run(`export default { a: 1 };`).error?.message,
     "TypeError: What the code exports by default is not a function",
   );
-  const bad = shared("bad", `export default 1;`);
-  const { error } = run(`\nwms.snippets.bad()`, { snippets: [bad] });
-  assert.equal(error?.message, "TypeError: Shared snippet bad: what it exports by default is not a function");
-  assert.equal(error?.line, 2);
+  const { error: made } = run(`\nexport default class A {}`);
+  assert.deepEqual(
+    [made?.message, made?.line],
+    ["TypeError: What the code exports by default is not a function", undefined],
+  );
+  for (const code of [`export default 1;`, `export default class {}`]) {
+    const { error } = run(`\nwms.snippets.bad()`, { snippets: [shared("bad", code)] });
+    assert.equal(error?.message, "TypeError: Shared snippet bad: what it exports by default is not a function");
+    assert.equal(error?.line, 2);
+  }
 });
 
 test("places are the author's and never the wrapper's", () => {
@@ -90,9 +103,24 @@ test("words that are no export leave the code in the old form", () => {
     `// export default function () {}\nwms.log(1); return;`,
     `const o = { export: 1 };\nswitch (2) { case 1: o.export\ndefault: wms.log(1); }\nreturn;`,
     `const r = /export default/;\nwms.log(1); return;`,
+    `if ("a") /export default/.test("a");\nwms.log(1); return;`,
+    `if ("a") {}\n/export default/.test("a");\nwms.log(1); return;`,
     `const s = "a\\\r\nexport default 1;";\nwms.log(s.length); return;`,
   ]) {
     const outcome = run(code);
     assert.deepEqual([outcome.logs.length, outcome.error], [1, undefined], code);
+  }
+});
+
+test("a bracket too few or too many is no error about the wrapper", () => {
+  for (const code of [
+    `export default function () {\n  if (input) {\n    return 1;\n}\n`,
+    `export default function () {\n  return 1;\n}}\n`,
+    `export default () => {`,
+  ]) {
+    for (const { error } of [run(code), call("own", {}, { snippets: [shared("own", code)] })]) {
+      assert.equal(error?.kind, "SYNTAX_ERROR", code);
+      assert.doesNotMatch(error?.message ?? "", /__wms|typeof|Expected \(|Binding/, code);
+    }
   }
 });

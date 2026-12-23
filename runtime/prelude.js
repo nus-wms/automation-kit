@@ -9,6 +9,7 @@
   const freeze = Object.freeze;
   const createObject = Object.create;
   const defineProperty = Object.defineProperty;
+  const describe = Object.getOwnPropertyDescriptor;
   const isArray = Array.isArray;
   const toText = String;
   const NativeError = Error;
@@ -351,7 +352,11 @@
         let value = body(input, api, undefined);
         if (loaded.exports) {
           const main = value;
-          if (typeof main !== 'function') throw new NativeTypeError(named(code) + ': what it exports by default is not a function');
+          // A class cannot be called; no other function has a `prototype` that takes no value.
+          const prototype = typeof main === 'function' ? describe(main, 'prototype') : undefined;
+          if (typeof main !== 'function' || (prototype !== undefined && prototype.writable === false)) {
+            throw new NativeTypeError(named(code) + ': what it exports by default is not a function');
+          }
           value = main();
         }
         const text = stringify(value);

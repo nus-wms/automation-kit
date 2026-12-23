@@ -31,16 +31,20 @@ const WRAPPERS = {
   shared: { opening: "(function (input, wms, event) {'use strict';", closing: "\n})" },
 };
 
+/** A class counts as no function: it cannot be called. No other function has a `prototype` that takes no value. */
+const NO_FUNCTION = `typeof ${EXPORTED} !== 'function' || Object.getOwnPropertyDescriptor(${EXPORTED}, 'prototype')?.writable === false`;
+
+// The class is an expression, so that code with a bracket too few ends in an error about the bracket.
 // A static block takes no `return` and no `await`, as the top level of a module does not.
-const EXPORTING = `'use strict';let ${EXPORTED};class __wmsHolder {static {`;
+const EXPORTING = `'use strict';let ${EXPORTED};(class {static {`;
 const EXPORTING_WRAPPERS = {
   entry: {
     opening: `(async function ${WRAPPER_NAME}() {${EXPORTING}`,
-    closing: `}}if (typeof ${EXPORTED} !== 'function') throw new TypeError('${NOT_A_FUNCTION}');return ${EXPORTED}();})()`,
+    closing: `}});if (${NO_FUNCTION}) throw new TypeError('${NOT_A_FUNCTION}');return ${EXPORTED}();})()`,
   },
   shared: {
     opening: `(function ${WRAPPER_NAME}(input, wms, event) {${EXPORTING}`,
-    closing: `}}return ${EXPORTED};})`,
+    closing: `}});return ${EXPORTED};})`,
   },
 };
 
