@@ -10,7 +10,6 @@ export default function () {
   event.get("data.productId.attributes.color");
   event.get("data.productId.attributes.color.name");
   event.get("data.productId.attributes.color.name[en]");
-  event.get("data.productId.attributes.grade.name");
   event.get("data.containerId.documentId");
   event.get("data.containerId.documentId[RECEIPT].number");
   event.get("data.containerId.documentId[ORDER].any.thing");
@@ -28,7 +27,6 @@ export default function () {
   event.get("data.productId.name[fr]"); // error
   event.get("data.productId.article[en]"); // error
   event.get("data.productId.attributes.mass.name"); // error
-  event.get("data.productId.attributes.grade.name[en]"); // error
   event.get("data.containerId.documentId.number"); // error
   event.get("data.containerId.documentId[ORDERS].number"); // error
   event.get("data.containerId.documentId[RECEIPT]"); // error

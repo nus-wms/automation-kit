@@ -22,6 +22,10 @@ export interface Review {
   unchecked: Unchecked[];
 }
 
+export const reasonNoDescription = "there is no such file: export the project from WMS again";
+export const reasonNoEvent =
+  "the description has no such event: it is misspelt, or the user who exported the project may not read it";
+
 /**
  * Judges the code of a folder whose structure is in order, by the `description` of the company and by the shared snippets
  * of the folder itself. Without a description the names of the company and the paths are left out.
@@ -62,12 +66,12 @@ export function reviewCode(files: Map<string, Uint8Array>, description: Uint8Arr
       file: `${folder.path}/${SUBSCRIPTION_DESCRIPTOR}`,
       ...(line !== undefined && { line }),
       what: `the field paths of ${event}`,
-      reason: "the description has no such event: it is misspelt, or the user who exported the project may not read it",
+      reason: reasonNoEvent,
     });
   }
   if ("absent" in read && layout.snippets.length + layout.subscriptions.length > 0) {
     const what = "field paths and the names of connections and variables";
-    unchecked.push({ file: DESCRIPTION, what, reason: "there is no such file: export the project from WMS again" });
+    unchecked.push({ file: DESCRIPTION, what, reason: reasonNoDescription });
   }
   return { problems: problems.sort(byPlace).slice(0, MAX_PROBLEMS), unchecked: unchecked.sort(byPlace) };
 }

@@ -41,13 +41,16 @@ test("what was not checked is printed under its own heading and gives 0", (conte
 });
 
 test("a wrong command or a folder without a project gives 2", () => {
-  for (const args of [[], ["chek"], ["check", "a", "b"], ["check", "--fix"]]) {
+  for (const args of [[], ["chek"], ["check", "a", "b"], ["check", "--fix"], ["types", "a", "b"]]) {
     const { status, out, err } = cli(args);
     assert.deepEqual([status, out], [2, ""], args.join(" "));
-    assert.match(err, /Usage: wms-automation check \[directory\]/);
+    assert.match(err, /wms-automation check \[directory\]/);
+    assert.match(err, /wms-automation types \[directory\]/);
   }
-  const { status, err } = cli(["check", tmpdir()]);
-  assert.equal(status, 2);
-  assert.match(err, /wms-automation\.json/);
-  assert.doesNotMatch(err, /\n\s+at /);
+  for (const command of ["check", "types"]) {
+    const { status, err } = cli([command, tmpdir()]);
+    assert.equal(status, 2);
+    assert.match(err, /wms-automation\.json/);
+    assert.doesNotMatch(err, /\n\s+at /);
+  }
 });

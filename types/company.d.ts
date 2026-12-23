@@ -51,10 +51,8 @@ interface WmsEventOf<K extends keyof WmsObjects> {
 type WmsValue = { kind: "value" };
 /** Ends the path, also with a data language: `name[en]`. */
 type WmsLocalized = { kind: "localized" };
-/** Ends the path, also with the name of its value: `color.name`. */
-type WmsNamed = { kind: "named" };
-/** The same with a data language after the name: `color.name[en]`. */
-type WmsNamedLocalized = { kind: "named localized" };
+/** Ends the path, also with the name of the chosen option, in a data language too: `color.name[en]`. */
+type WmsOption = { kind: "option" };
 /** Ends the path or leads to the object. */
 type WmsRef<K> = { kind: "reference"; to: K };
 /** Ends the path or leads to one of the objects, named in brackets: `documentId[RECEIPT].number`. */
@@ -76,13 +74,11 @@ type WmsInLanguage<C extends string> = `${C}[${WmsCompany["language"]}]`;
 /** The ways to end a path with the field `F` of the code `C`. */
 type WmsEnds<C extends string, F> = F extends WmsLocalized
   ? C | WmsInLanguage<C>
-  : F extends WmsNamed
-    ? C | `${C}.name`
-    : F extends WmsNamedLocalized
-      ? C | `${C}.name` | WmsInLanguage<`${C}.name`>
-      : F extends WmsPart<any> | WmsGroup
-        ? never
-        : C;
+  : F extends WmsOption
+    ? C | `${C}.name` | WmsInLanguage<`${C}.name`>
+    : F extends WmsPart<any> | WmsGroup
+      ? never
+      : C;
 
 /** The ways to go on through it. */
 type WmsSteps<C extends string, F> = F extends WmsPart<any> | WmsRef<any>

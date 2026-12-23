@@ -17,8 +17,7 @@ interface WmsObjects {
     article: WmsValue;
     name: WmsLocalized;
     parentId: WmsRef<"product">;
-    "attributes.color": WmsNamedLocalized;
-    "attributes.grade": WmsNamed;
+    "attributes.color": WmsOption;
     "attributes.mass": WmsValue;
   };
   container: {
