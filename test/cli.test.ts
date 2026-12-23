@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -26,6 +26,18 @@ test("problems are printed with their places and give 1", (context) => {
   const { status, out } = cli(["check", root]);
   assert.equal(status, 1);
   assert.match(out, /^wms-automation\.json:3 {2}\S.*\n$/);
+});
+
+test("what was not checked is printed under its own heading and gives 0", (context) => {
+  const root = mkdtempSync(join(tmpdir(), "kit-cli-"));
+  context.after(() => rmSync(root, { recursive: true }));
+  cpSync(FIXTURE, root, { recursive: true });
+  rmSync(join(root, ".wms"), { recursive: true });
+  const { status, out } = cli(["check", root]);
+  assert.equal(status, 0);
+  assert.match(out, /^No problems found\.\n\nNot checked:\n\.wms\/company\.json {2}\S.*\n$/);
+  rmSync(join(root, "shared/rounded/snippet.json"));
+  assert.equal(cli(["check", root]).status, 1);
 });
 
 test("a wrong command or a folder without a project gives 2", () => {

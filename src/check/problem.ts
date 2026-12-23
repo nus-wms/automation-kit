@@ -1,3 +1,8 @@
+import { compare } from "./layout.js";
+
+/** How many problems of one project are told. */
+export const MAX_PROBLEMS = 1000;
+
 /** What WMS would refuse the folder for. */
 export interface Problem {
   /** The path from the root of the project: of a file, or of the folder of a subscription or a shared snippet. */
@@ -10,5 +15,10 @@ export interface Problem {
   message: string;
 }
 
+/** By the file, then by the line. */
+export const byPlace = (a: Place, b: Place): number => compare(a.file, b.file) || (a.line ?? 0) - (b.line ?? 0);
+
+type Place = Pick<Problem, "file" | "line">;
+
 /** `file:line`, which an editor's terminal opens. */
-export const placeOf = ({ file, line }: Problem): string => (line === undefined ? file : `${file}:${line}`);
+export const placeOf = ({ file, line }: Place): string => (line === undefined ? file : `${file}:${line}`);
