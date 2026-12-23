@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "target": "esnext",
+    "module": "esnext",
+    "moduleDetection": "force",
+    "lib": ["esnext"],
+    "types": ["@nus-wms/automation-kit/types/company"]
+  },
+  "files": ["company.d.ts", "snippet.d.ts", "snippet.js"]
+}

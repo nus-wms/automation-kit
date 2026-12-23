@@ -1,0 +1,24 @@
+{
+  "about": "A shared snippet reads its own parameters",
+  "snippet": "printLabel",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "printLabel": {
+      "params": [
+        {
+          "name": "code",
+          "type": "STRING",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "STRING",
+          "required": false
+        }
+      ],
+      "code": "export default function () {\n  return { code: input.code, title: input?.title, isEmpty: input.hasOwnProperty(\"title\") };\n}\n"
+    }
+  },
+  "problems": []
+}

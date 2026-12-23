@@ -1,6 +1,5 @@
 import { type Descriptor, isStorable, notText, readDescriptor, textOf, tooLarge } from "./descriptor.js";
 import {
-  compare,
   entityOf,
   FORMAT,
   isIdentifier,
@@ -20,11 +19,9 @@ import {
   SUBSCRIPTION_DESCRIPTOR,
   SUBSCRIPTIONS,
 } from "./layout.js";
-import type { Problem } from "./problem.js";
+import { byPlace, MAX_PROBLEMS, type Problem } from "./problem.js";
 
 export type { Problem } from "./problem.js";
-
-const MAX_PROBLEMS = 1000;
 
 /**
  * What WMS would refuse the folder for, in the order of the paths, no more than a thousand. A problem of the root file or
@@ -55,8 +52,7 @@ export function checkFiles(files: Map<string, Uint8Array>, links: string[] = [])
         "subscriptions/<entity>/<key>/subscription.json, in lower case",
     })),
   ];
-  const ordered = (a: Problem, b: Problem) => compare(a.file, b.file) || (a.line ?? 0) - (b.line ?? 0);
-  return problems.slice(0, MAX_PROBLEMS).sort(ordered);
+  return problems.slice(0, MAX_PROBLEMS).sort(byPlace);
 }
 
 function markerProblem(content: Uint8Array | undefined): Problem | undefined {
@@ -175,7 +171,7 @@ function alike(folders: ObjectFolder[], group: (folder: ObjectFolder) => string)
   );
 }
 
-function symbolicLink(file: string): Problem {
+export function symbolicLink(file: string): Problem {
   const message = "This is a symbolic link, and WMS does not follow links: put the file or the folder itself here";
   return { file, code: "SymbolicLink", message };
 }

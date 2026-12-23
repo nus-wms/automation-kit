@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prepare": "wms-automation types",
+    "pretest": "wms-automation types",
     "test": "wms-automation check && node --test"
   },
   "devDependencies": {
-    "@nus-wms/automation-kit": "^1.1.0"
+    "@nus-wms/automation-kit": "^1.2.0"
   }
 }

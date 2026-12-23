@@ -1,0 +1,26 @@
+{
+  "about": "A shared snippet that reaches itself",
+  "snippet": "a",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "a": {
+      "params": [],
+      "code": "export default function () {\n  return wms.snippets.b({});\n}\n"
+    },
+    "b": {
+      "params": [],
+      "code": "export default function () {\n  return wms.snippets.c({});\n}\n"
+    },
+    "c": {
+      "params": [],
+      "code": "export default function () {\n  return wms.snippets.a({});\n}\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "Cycle",
+      "line": 2
+    }
+  ]
+}

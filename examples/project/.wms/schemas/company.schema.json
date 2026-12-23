@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Description of a company",
+  "description": "What WMS exports for checks and types outside it, as far as the exporting user may read. Written by WMS, never read by it. A reader ignores the keys it does not know.",
+  "type": "object",
+  "properties": {
+    "format": { "const": 1 },
+    "dataLanguages": {
+      "description": "The company's data languages: what a path may name in brackets after a localized text, name[en].",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "events": { "type": "array", "items": { "$ref": "#/definitions/event" } },
+    "objects": {
+      "description": "The objects a field path can enter, by key: from an event's object over at most four references.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/object" }
+    },
+    "connections": {
+      "description": "The names of the connections.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "variables": {
+      "description": "The names of the variables.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "snippets": {
+      "description": "The shared snippets at the time of the export.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/snippet" }
+    }
+  },
+  "required": ["format", "dataLanguages", "events", "objects", "connections", "variables", "snippets"],
+  "definitions": {
+    "event": {
+      "type": "object",
+      "properties": {
+        "key": { "type": "string" },
+        "title": { "type": "string" },
+        "schemaVersion": { "type": "integer" },
+        "object": {
+          "description": "The key of the object a field path starts from; its fields are context and data.",
+          "type": "string"
+        }
+      },
+      "required": ["key", "title", "schemaVersion", "object"]
+    },
+    "object": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "fields": { "type": "array", "items": { "$ref": "#/definitions/field" } }
+      },
+      "required": ["title", "fields"]
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "The segment of a path that reads the field; attributes.<identifier> for an attribute the company added.",
+          "type": "string"
+        },
+        "title": { "type": "string" },
+        "type": {
+          "description": "An OBJECT is entered and never read as a value; entering it follows no reference.",
+          "enum": ["TEXT", "INTEGER", "DECIMAL", "BOOLEAN", "DATE", "DATE_TIME", "ENUM", "REFERENCE", "OBJECT"]
+        },
+        "nullable": { "type": "boolean" },
+        "values": {
+          "description": "The values of an ENUM.",
+          "type": "array",
+          "items": { "$ref": "#/definitions/value" }
+        },
+        "target": {
+          "description": "The key of the object the field leads to. An object missing from objects is one the exporting user may not read, or one too far to enter.",
+          "type": "string"
+        },
+        "discriminator": {
+          "description": "The field whose value chooses among targets.",
+          "type": "string"
+        },
+        "targets": {
+          "description": "The objects a reference may lead to; a path names one in brackets, documentId[RECEIPT].",
+          "type": "array",
+          "items": { "$ref": "#/definitions/target" }
+        },
+        "attribute": {
+          "description": "True for an attribute the company added.",
+          "type": "boolean"
+        },
+        "label": {
+          "description": "The segment after the field that reads the name of its value instead of the value.",
+          "type": "string"
+        },
+        "localized": {
+          "description": "True when the text is kept per data language: after the field, or after its label when it has one.",
+          "type": "boolean"
+        }
+      },
+      "required": ["code", "title", "type", "nullable"]
+    },
+    "value": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "title": { "type": "string" }
+      },
+      "required": ["code", "title"]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "when": {
+          "description": "The value of the discriminator.",
+          "type": "string"
+        },
+        "object": {
+          "description": "The key of the object.",
+          "type": "string"
+        }
+      },
+      "required": ["when", "object"]
+    },
+    "snippet": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "params": { "type": "array", "items": { "$ref": "#/definitions/param" } }
+      },
+      "required": ["code", "name", "params"]
+    },
+    "param": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "enum": ["STRING", "NUMBER", "BOOLEAN", "DATE", "OBJECT", "ARRAY"] },
+        "required": { "type": "boolean" },
+        "description": { "type": "string" }
+      },
+      "required": ["name", "type", "required"]
+    }
+  }
+}

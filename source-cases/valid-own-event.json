@@ -1,0 +1,19 @@
+{
+  "about": "A name of the code hides the event of the subscription",
+  "snippet": "total",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "total": {
+      "params": [
+        {
+          "name": "events",
+          "type": "STRING",
+          "required": true
+        }
+      ],
+      "code": "export default function () {\n  return input.events.map((event) => event.count).length;\n}\n"
+    }
+  },
+  "problems": []
+}

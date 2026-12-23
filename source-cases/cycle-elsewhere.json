@@ -1,0 +1,17 @@
+{
+  "about": "A circle of others is their problem and not of the code that calls them",
+  "code": "export default function () {\n  return wms.snippets.a({});\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "a": {
+      "params": [],
+      "code": "export default function () {\n  return wms.snippets.b({});\n}\n"
+    },
+    "b": {
+      "params": [],
+      "code": "export default function () {\n  return wms.snippets.a({});\n}\n"
+    }
+  },
+  "problems": []
+}

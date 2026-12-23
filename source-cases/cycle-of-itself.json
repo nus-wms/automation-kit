@@ -1,0 +1,18 @@
+{
+  "about": "A shared snippet that calls itself",
+  "snippet": "a",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "a": {
+      "params": [],
+      "code": "export default function () {\n  wms.log(\"a\");\n  return wms.snippets.a({});\n}\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "Cycle",
+      "line": 3
+    }
+  ]
+}

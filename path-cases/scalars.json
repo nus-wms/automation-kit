@@ -1,0 +1,79 @@
+{
+  "about": "A value ends the path",
+  "dataLanguages": ["en"],
+  "root": "place",
+  "objects": {
+    "place": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "code",
+          "title": "code",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "count",
+          "title": "count",
+          "type": "INTEGER",
+          "nullable": true
+        },
+        {
+          "code": "weight",
+          "title": "weight",
+          "type": "DECIMAL",
+          "nullable": true
+        },
+        {
+          "code": "isOpen",
+          "title": "isOpen",
+          "type": "BOOLEAN",
+          "nullable": true
+        },
+        {
+          "code": "day",
+          "title": "day",
+          "type": "DATE",
+          "nullable": true
+        },
+        {
+          "code": "openedAt",
+          "title": "openedAt",
+          "type": "DATE_TIME",
+          "nullable": true
+        },
+        {
+          "code": "kind",
+          "title": "kind",
+          "type": "ENUM",
+          "nullable": true,
+          "values": [
+            {
+              "code": "DOCK",
+              "title": "Dock"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "paths": {
+    "code": "ok",
+    "count": "ok",
+    "weight": "ok",
+    "isOpen": "ok",
+    "day": "ok",
+    "openedAt": "ok",
+    "kind": "ok",
+    "cod": "UnknownField",
+    "Code": "UnknownField",
+    "code.length": "PastScalar",
+    "kind.name": "PastScalar",
+    "code.a.b": "PastScalar",
+    "cod.a": "UnknownField",
+    "attributes": "UnknownField",
+    "attributes.color": "UnknownField",
+    "constructor": "UnknownField",
+    "__proto__": "UnknownField"
+  }
+}

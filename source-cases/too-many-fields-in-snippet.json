@@ -1,0 +1,17 @@
+{
+  "about": "The paths of a function whose own parameter is named event count too, in a shared snippet as well",
+  "snippet": "a",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "a": {
+      "params": [],
+      "code": "export default function () {\n  const read = (event) => [event.get(\"data.field0\"), event.get(\"data.field1\"), event.get(\"data.field2\"), event.get(\"data.field3\"), event.get(\"data.field4\"), event.get(\"data.field5\"), event.get(\"data.field6\"), event.get(\"data.field7\"), event.get(\"data.field8\"), event.get(\"data.field9\"), event.get(\"data.field10\"), event.get(\"data.field11\"), event.get(\"data.field12\"), event.get(\"data.field13\"), event.get(\"data.field14\"), event.get(\"data.field15\"), event.get(\"data.field16\"), event.get(\"data.field17\"), event.get(\"data.field18\"), event.get(\"data.field19\"), event.get(\"data.field20\"), event.get(\"data.field21\"), event.get(\"data.field22\"), event.get(\"data.field23\"), event.get(\"data.field24\"), event.get(\"data.field25\"), event.get(\"data.field26\"), event.get(\"data.field27\"), event.get(\"data.field28\"), event.get(\"data.field29\"), event.get(\"data.field30\"), event.get(\"data.field31\"), event.get(\"data.field32\"), event.get(\"data.field33\"), event.get(\"data.field34\"), event.get(\"data.field35\"), event.get(\"data.field36\"), event.get(\"data.field37\"), event.get(\"data.field38\"), event.get(\"data.field39\"), event.get(\"data.field40\"), event.get(\"data.field41\"), event.get(\"data.field42\"), event.get(\"data.field43\"), event.get(\"data.field44\"), event.get(\"data.field45\"), event.get(\"data.field46\"), event.get(\"data.field47\"), event.get(\"data.field48\"), event.get(\"data.field49\"), event.get(\"data.field50\"), event.get(\"data.field51\"), event.get(\"data.field52\"), event.get(\"data.field53\"), event.get(\"data.field54\"), event.get(\"data.field55\"), event.get(\"data.field56\"), event.get(\"data.field57\"), event.get(\"data.field58\"), event.get(\"data.field59\"), event.get(\"data.field60\"), event.get(\"data.field61\"), event.get(\"data.field62\"), event.get(\"data.field63\"), event.get(\"data.field64\"), event.get(\"data.field65\"), event.get(\"data.field66\"), event.get(\"data.field67\"), event.get(\"data.field68\"), event.get(\"data.field69\"), event.get(\"data.field70\"), event.get(\"data.field71\"), event.get(\"data.field72\"), event.get(\"data.field73\"), event.get(\"data.field74\"), event.get(\"data.field75\"), event.get(\"data.field76\"), event.get(\"data.field77\"), event.get(\"data.field78\"), event.get(\"data.field79\"), event.get(\"data.field80\"), event.get(\"data.field81\"), event.get(\"data.field82\"), event.get(\"data.field83\"), event.get(\"data.field84\"), event.get(\"data.field85\"), event.get(\"data.field86\"), event.get(\"data.field87\"), event.get(\"data.field88\"), event.get(\"data.field89\"), event.get(\"data.field90\"), event.get(\"data.field91\"), event.get(\"data.field92\"), event.get(\"data.field93\"), event.get(\"data.field94\"), event.get(\"data.field95\"), event.get(\"data.field96\"), event.get(\"data.field97\"), event.get(\"data.field98\"), event.get(\"data.field99\"), event.get(\"data.field100\")];\n  return read;\n}\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "TooManyFields"
+    }
+  ]
+}

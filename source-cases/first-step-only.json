@@ -1,0 +1,13 @@
+{
+  "about": "Behind a syntax error nothing else is judged",
+  "code": "export default function () {\n  wms.connections.fax.post(\"/\");\n  const = 1;\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "Syntax",
+      "line": 3
+    }
+  ]
+}

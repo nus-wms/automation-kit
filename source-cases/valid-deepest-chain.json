@@ -1,0 +1,29 @@
+{
+  "about": "A chain of five shared snippets",
+  "code": "export default function () {\n  return wms.snippets.s1({});\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "s1": {
+      "params": [],
+      "code": "export default function () {\n  return wms.snippets.s2({});\n}\n"
+    },
+    "s2": {
+      "params": [],
+      "code": "export default function () {\n  return wms.snippets.s3({});\n}\n"
+    },
+    "s3": {
+      "params": [],
+      "code": "export default function () {\n  return wms.snippets.s4({});\n}\n"
+    },
+    "s4": {
+      "params": [],
+      "code": "export default function () {\n  return wms.snippets.s5({});\n}\n"
+    },
+    "s5": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    }
+  },
+  "problems": []
+}

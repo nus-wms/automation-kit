@@ -1,0 +1,39 @@
+{
+  "about": "At most 20 connections, those of the shared snippets among them",
+  "code": "export default function () {\n  wms.connections[\"server-0\"].get(\"/\");\n  wms.connections[\"server-1\"].get(\"/\");\n  wms.connections[\"server-2\"].get(\"/\");\n  wms.connections[\"server-3\"].get(\"/\");\n  wms.connections[\"server-4\"].get(\"/\");\n  wms.connections[\"server-5\"].get(\"/\");\n  wms.connections[\"server-6\"].get(\"/\");\n  wms.connections[\"server-7\"].get(\"/\");\n  wms.connections[\"server-8\"].get(\"/\");\n  wms.connections[\"server-9\"].get(\"/\");\n  wms.connections[\"server-10\"].get(\"/\");\n  wms.snippets.rest({});\n}\n",
+  "connections": [
+    "server-0",
+    "server-1",
+    "server-2",
+    "server-3",
+    "server-4",
+    "server-5",
+    "server-6",
+    "server-7",
+    "server-8",
+    "server-9",
+    "server-10",
+    "server-11",
+    "server-12",
+    "server-13",
+    "server-14",
+    "server-15",
+    "server-16",
+    "server-17",
+    "server-18",
+    "server-19",
+    "server-20"
+  ],
+  "variables": [],
+  "snippets": {
+    "rest": {
+      "params": [],
+      "code": "export default function () {\n  wms.connections[\"server-10\"].get(\"/\");\n  wms.connections[\"server-11\"].get(\"/\");\n  wms.connections[\"server-12\"].get(\"/\");\n  wms.connections[\"server-13\"].get(\"/\");\n  wms.connections[\"server-14\"].get(\"/\");\n  wms.connections[\"server-15\"].get(\"/\");\n  wms.connections[\"server-16\"].get(\"/\");\n  wms.connections[\"server-17\"].get(\"/\");\n  wms.connections[\"server-18\"].get(\"/\");\n  wms.connections[\"server-19\"].get(\"/\");\n  wms.connections[\"server-20\"].get(\"/\");\n}\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "TooManyConnections"
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+{
+  "format": 1,
+  "dataLanguages": ["de", "en"],
+  "events": [
+    {
+      "key": "catalog.barcode.created",
+      "title": "Barcode created",
+      "schemaVersion": 1,
+      "object": "automation.event-catalog-barcode-created"
+    },
+    {
+      "key": "pdt.discrepancy.changed",
+      "title": "Offline discrepancy changed",
+      "schemaVersion": 1,
+      "object": "automation.event-pdt-discrepancy-changed"
+    }
+  ],
+  "objects": {
+    "automation.event-catalog-barcode-created": {
+      "title": "Barcode created",
+      "fields": [
+        {
+          "code": "context",
+          "title": "Context",
+          "type": "OBJECT",
+          "nullable": false,
+          "target": "automation.event-context"
+        },
+        {
+          "code": "data",
+          "title": "Event data",
+          "type": "OBJECT",
+          "nullable": false,
+          "target": "catalog.barcode-created"
+        }
+      ]
+    },
+    "automation.event-context": {
+      "title": "Event context",
+      "fields": [
+        {
+          "code": "userId",
+          "title": "User",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "iam.user"
+        },
+        {
+          "code": "warehouseId",
+          "title": "Warehouse",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "topology.warehouse"
+        },
+        {
+          "code": "deviceId",
+          "title": "Device",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "offline",
+          "title": "Sent offline",
+          "type": "BOOLEAN",
+          "nullable": false
+        },
+        {
+          "code": "dataLanguage",
+          "title": "Data language",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ]
+    },
+    "automation.event-pdt-discrepancy-changed": {
+      "title": "Offline discrepancy changed",
+      "fields": [
+        {
+          "code": "context",
+          "title": "Context",
+          "type": "OBJECT",
+          "nullable": false,
+          "target": "automation.event-context"
+        },
+        {
+          "code": "data",
+          "title": "Event data",
+          "type": "OBJECT",
+          "nullable": false,
+          "target": "pdt.discrepancy-changed"
+        }
+      ]
+    },
+    "catalog.barcode-created": {
+      "title": "Barcode created",
+      "fields": [
+        {
+          "code": "barcode",
+          "title": "Barcode",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "code": "productId",
+          "title": "Product",
+          "type": "REFERENCE",
+          "nullable": false,
+          "target": "catalog.product"
+        },
+        {
+          "code": "lotId",
+          "title": "Lot",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "inventory.lot"
+        },
+        {
+          "code": "ownerType",
+          "title": "Owner type",
+          "type": "ENUM",
+          "nullable": false,
+          "values": [
+            {
+              "code": "PRODUCT",
+              "title": "Product"
+            },
+            {
+              "code": "LOT",
+              "title": "Lot"
+            }
+          ]
+        }
+      ]
+    },
+    "catalog.product": {
+      "title": "Product",
+      "fields": [
+        {
+          "code": "article",
+          "title": "Article",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "name",
+          "title": "Name",
+          "type": "TEXT",
+          "nullable": false,
+          "localized": true
+        },
+        {
+          "code": "uomId",
+          "title": "Unit",
+          "type": "REFERENCE",
+          "nullable": false,
+          "target": "catalog.uom"
+        },
+        {
+          "code": "categoryId",
+          "title": "Category",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "catalog.productcategory"
+        },
+        {
+          "code": "attributes.color",
+          "title": "Color",
+          "type": "ENUM",
+          "nullable": true,
+          "attribute": true,
+          "label": "name",
+          "localized": true,
+          "values": [
+            {
+              "code": "red",
+              "title": "Red"
+            },
+            {
+              "code": "blue",
+              "title": "Blue"
+            }
+          ]
+        },
+        {
+          "code": "attributes.alcohol",
+          "title": "Alcohol, %",
+          "type": "DECIMAL",
+          "nullable": true,
+          "attribute": true
+        }
+      ]
+    },
+    "catalog.productcategory": {
+      "title": "Product category",
+      "fields": [
+        {
+          "code": "number",
+          "title": "Number",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "name",
+          "title": "Name",
+          "type": "TEXT",
+          "nullable": false,
+          "localized": true
+        },
+        {
+          "code": "parentId",
+          "title": "Parent",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "catalog.productcategory"
+        }
+      ]
+    },
+    "catalog.uom": {
+      "title": "Unit of measure",
+      "fields": [
+        {
+          "code": "name",
+          "title": "Name",
+          "type": "TEXT",
+          "nullable": false,
+          "localized": true
+        }
+      ]
+    },
+    "inbound.receipt": {
+      "title": "Receipt",
+      "fields": [
+        {
+          "code": "number",
+          "title": "Number",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "receivedAt",
+          "title": "Received at",
+          "type": "DATE_TIME",
+          "nullable": true
+        }
+      ]
+    },
+    "inventory.container": {
+      "title": "Container",
+      "fields": [
+        {
+          "code": "code",
+          "title": "Code",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "code": "documentId",
+          "title": "Document",
+          "type": "REFERENCE",
+          "nullable": true,
+          "discriminator": "documentType",
+          "targets": [
+            {
+              "when": "RECEIPT",
+              "object": "inbound.receipt"
+            },
+            {
+              "when": "SHIPMENT",
+              "object": "outbound.shipment"
+            }
+          ]
+        }
+      ]
+    },
+    "inventory.lot": {
+      "title": "Lot",
+      "fields": [
+        {
+          "code": "name",
+          "title": "Name",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "code": "expirationDate",
+          "title": "Expiration date",
+          "type": "DATE",
+          "nullable": true
+        },
+        {
+          "code": "productId",
+          "title": "Product",
+          "type": "REFERENCE",
+          "nullable": false,
+          "target": "catalog.product"
+        }
+      ]
+    },
+    "outbound.shipment": {
+      "title": "Shipment",
+      "fields": [
+        {
+          "code": "number",
+          "title": "Number",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "shippedAt",
+          "title": "Shipped at",
+          "type": "DATE_TIME",
+          "nullable": true
+        }
+      ]
+    },
+    "pdt.discrepancy-changed": {
+      "title": "Offline discrepancy changed",
+      "fields": [
+        {
+          "code": "productId",
+          "title": "Product",
+          "type": "REFERENCE",
+          "nullable": false,
+          "target": "catalog.product"
+        },
+        {
+          "code": "containerId",
+          "title": "Container",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "inventory.container"
+        },
+        {
+          "code": "planned",
+          "title": "Planned",
+          "type": "DECIMAL",
+          "nullable": true
+        },
+        {
+          "code": "executed",
+          "title": "Executed",
+          "type": "DECIMAL",
+          "nullable": true
+        }
+      ]
+    },
+    "topology.warehouse": {
+      "title": "Warehouse",
+      "fields": [
+        {
+          "code": "code",
+          "title": "Code",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "code": "name",
+          "title": "Name",
+          "type": "TEXT",
+          "nullable": false,
+          "localized": true
+        }
+      ]
+    }
+  },
+  "connections": ["chat", "print-server"],
+  "variables": ["CHAT_CHANNEL", "PRINTER"],
+  "snippets": []
+}

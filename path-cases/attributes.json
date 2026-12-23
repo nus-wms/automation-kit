@@ -1,0 +1,73 @@
+{
+  "about": "An attribute of the company is read below attributes, and its option has a name",
+  "dataLanguages": ["en"],
+  "root": "product",
+  "objects": {
+    "product": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "article",
+          "title": "article",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "attributes.color",
+          "title": "attributes.color",
+          "type": "ENUM",
+          "nullable": true,
+          "attribute": true,
+          "label": "name",
+          "localized": true,
+          "values": [
+            {
+              "code": "red",
+              "title": "Red"
+            }
+          ]
+        },
+        {
+          "code": "attributes.note",
+          "title": "attributes.note",
+          "type": "TEXT",
+          "nullable": true,
+          "attribute": true,
+          "localized": true
+        },
+        {
+          "code": "attributes.mass",
+          "title": "attributes.mass",
+          "type": "DECIMAL",
+          "nullable": true,
+          "attribute": true
+        }
+      ]
+    },
+    "group": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "code",
+          "title": "code",
+          "type": "TEXT",
+          "nullable": true
+        }
+      ]
+    }
+  },
+  "paths": {
+    "attributes.color": "ok",
+    "attributes.color.name": "ok",
+    "attributes.color.code": "PastScalar",
+    "attributes.color.name.x": "PastScalar",
+    "attributes.note": "ok",
+    "attributes.note.name": "NoOptionName",
+    "attributes.mass.name": "NoOptionName",
+    "attributes.mass.unit": "PastScalar",
+    "attributes.height": "UnknownField",
+    "attributes.height.name": "UnknownField",
+    "attributes": "UnknownField",
+    "color": "UnknownField"
+  }
+}

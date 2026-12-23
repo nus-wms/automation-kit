@@ -1,0 +1,50 @@
+{
+  "about": "A path follows four references at most, counted before what they lead to is looked up",
+  "dataLanguages": ["en"],
+  "root": "node",
+  "objects": {
+    "node": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "code",
+          "title": "code",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "next",
+          "title": "next",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "node"
+        },
+        {
+          "code": "far",
+          "title": "far",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "elsewhere"
+        },
+        {
+          "code": "closed",
+          "title": "closed",
+          "type": "REFERENCE",
+          "nullable": true
+        }
+      ]
+    }
+  },
+  "paths": {
+    "next": "ok",
+    "next.next.next.next": "ok",
+    "next.next.next.next.code": "ok",
+    "next.next.next.next.next": "ok",
+    "next.next.next.next.next.code": "TooDeep",
+    "next.next.next.next.next.next.cod": "TooDeep",
+    "next.next.next.next.far.code": "TooDeep",
+    "next.cod": "UnknownField",
+    "closed": "ok",
+    "closed.code": "UnknownField"
+  }
+}

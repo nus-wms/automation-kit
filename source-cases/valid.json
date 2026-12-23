@@ -1,0 +1,24 @@
+{
+  "about": "Code that names only what the company has",
+  "code": "export default function () {\n  const { barcode } = event.data;\n  const article = event.get(\"data.productId.article\");\n  wms.connections.chat.post(\"/messages\", { text: `${barcode} ${article}`, to: wms.variables.CHANNEL });\n  wms.snippets.printLabel({ code: barcode });\n}\n",
+  "connections": ["chat", "print-server"],
+  "variables": ["CHANNEL"],
+  "snippets": {
+    "printLabel": {
+      "params": [
+        {
+          "name": "code",
+          "type": "STRING",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "STRING",
+          "required": false
+        }
+      ],
+      "code": "export default function () {\n  wms.connections[\"print-server\"].post(\"/labels\", { code: input.code });\n}\n"
+    }
+  },
+  "problems": []
+}

@@ -1,0 +1,18 @@
+{
+  "about": "The chain is judged once the names are in order",
+  "snippet": "a",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "a": {
+      "params": [],
+      "code": "export default function () {\n  wms.connections.fax.get(\"/\");\n  return wms.snippets.a({});\n}\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "UnknownConnection",
+      "line": 2
+    }
+  ]
+}

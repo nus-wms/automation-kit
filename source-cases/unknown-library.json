@@ -1,0 +1,13 @@
+{
+  "about": "An import names a library WMS has",
+  "code": "import Decimal from \"decimal.js\";\nimport lodash from \"lodash\";\n\nexport default function () {\n  wms.log(new Decimal(1), lodash);\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "UnknownLibrary",
+      "line": 2
+    }
+  ]
+}

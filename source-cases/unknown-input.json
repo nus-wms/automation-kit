@@ -1,0 +1,32 @@
+{
+  "about": "A shared snippet reads only the parameters it declares",
+  "snippet": "printLabel",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "printLabel": {
+      "params": [
+        {
+          "name": "code",
+          "type": "STRING",
+          "required": true
+        }
+      ],
+      "code": "export default function () {\n  wms.log(input.kod);\n  wms.log(input[\"kod\"]);\n  wms.log(input?.copies, input.code);\n}\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "UnknownInput",
+      "line": 2
+    },
+    {
+      "code": "UnknownInput",
+      "line": 3
+    },
+    {
+      "code": "UnknownInput",
+      "line": 4
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "about": "A path is a text in quotes",
+  "code": "export default function () {\n  const path = \"data.barcode\";\n  event.get(path);\n  event.get(`data.${path}`);\n  event.get(\"data.\" + path);\n  event.get(`data.barcode`);\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "DynamicPath",
+      "line": 3
+    },
+    {
+      "code": "DynamicPath",
+      "line": 4
+    },
+    {
+      "code": "DynamicPath",
+      "line": 5
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import { type Dirent, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { checkFiles, type Problem } from "./check/check.js";
+import { type Review, reviewCode } from "./check/code.js";
 import { type DescriptorKind, readDescriptor } from "./check/descriptor.js";
 import {
   MARKER,
@@ -13,6 +14,7 @@ import {
 } from "./check/layout.js";
 import { placeOf } from "./check/problem.js";
 import { readTree } from "./check/read-tree.js";
+import { DESCRIPTION } from "./company/description.js";
 import { KitError } from "./errors.js";
 import {
   execute,
@@ -74,6 +76,8 @@ export interface Project {
   snippet(code: string): RunnableSnippet;
   /** What WMS would refuse the folder for; nothing when it is in order. */
   check(): Problem[];
+  /** The same problems with what could not be checked, such as field paths without a description of the company. */
+  review(): Review;
 }
 
 /** The project `directory` lies in: the nearest folder with `wms-automation.json`, from it up. */
@@ -136,8 +140,15 @@ class Folder implements Project {
   }
 
   check(): Problem[] {
+    return this.review().problems;
+  }
+
+  review(): Review {
     const { files, links } = readTree(this.root);
-    return checkFiles(files, links);
+    const problems = checkFiles(files, links);
+    // The code of a folder WMS cannot read is not judged, there as here.
+    if (problems.length > 0) return { problems, unchecked: [] };
+    return reviewCode(files, existsSync(join(this.root, DESCRIPTION)) ? this.#bytes(DESCRIPTION) : undefined);
   }
 
   #run(entry: Job["entry"], { variables = {}, connections = {}, limitMs = TIME_LIMIT_MS }: Setup, file: string): Run {

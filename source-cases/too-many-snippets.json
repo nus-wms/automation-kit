@@ -1,0 +1,97 @@
+{
+  "about": "At most 20 shared snippets in one run",
+  "code": "export default function () {\n  wms.snippets.s0({});\n  wms.snippets.s1({});\n  wms.snippets.s2({});\n  wms.snippets.s3({});\n  wms.snippets.s4({});\n  wms.snippets.s5({});\n  wms.snippets.s6({});\n  wms.snippets.s7({});\n  wms.snippets.s8({});\n  wms.snippets.s9({});\n  wms.snippets.s10({});\n  wms.snippets.s11({});\n  wms.snippets.s12({});\n  wms.snippets.s13({});\n  wms.snippets.s14({});\n  wms.snippets.s15({});\n  wms.snippets.s16({});\n  wms.snippets.s17({});\n  wms.snippets.s18({});\n  wms.snippets.s19({});\n  wms.snippets.s20({});\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {
+    "s0": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s1": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s2": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s3": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s4": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s5": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s6": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s7": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s8": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s9": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s10": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s11": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s12": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s13": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s14": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s15": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s16": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s17": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s18": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s19": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    },
+    "s20": {
+      "params": [],
+      "code": "export default function () {\n  return 1;\n}\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "TooManySnippets"
+    }
+  ]
+}

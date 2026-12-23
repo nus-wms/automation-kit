@@ -3,3 +3,5 @@ runtime/
 schemas/
 scenarios/**/*.js
 package-lock.json
+**/.wms/types/
+.superpowers/

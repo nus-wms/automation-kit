@@ -1,0 +1,60 @@
+{
+  "about": "What lies in an object the user may not read cannot be told",
+  "dataLanguages": ["en"],
+  "root": "node",
+  "objects": {
+    "node": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "next",
+          "title": "next",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "node"
+        },
+        {
+          "code": "far",
+          "title": "far",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "elsewhere"
+        },
+        {
+          "code": "inside",
+          "title": "inside",
+          "type": "OBJECT",
+          "nullable": true,
+          "target": "nowhere"
+        },
+        {
+          "code": "one",
+          "title": "one",
+          "type": "REFERENCE",
+          "nullable": true,
+          "discriminator": "oneType",
+          "targets": [
+            {
+              "when": "A",
+              "object": "elsewhere"
+            },
+            {
+              "when": "B",
+              "object": "node"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "paths": {
+    "far": "ok",
+    "far.code": "unchecked",
+    "far.a.b.c.d.e": "unchecked",
+    "next.far.code": "unchecked",
+    "inside.code": "unchecked",
+    "inside": "ObjectNotValue",
+    "one[A].code": "unchecked",
+    "one[B].far": "ok"
+  }
+}

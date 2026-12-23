@@ -1,0 +1,25 @@
+{
+  "about": "Problems stand in the order of the lines",
+  "code": "export default function () {\n  wms.log(wms.variables.NONE);\n  event.get(\"stock.code\");\n  wms.connections[input].get(\"/\");\n  wms.connections.fax.get(\"/\");\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "UnknownVariable",
+      "line": 2
+    },
+    {
+      "code": "PathOutsideEvent",
+      "line": 3
+    },
+    {
+      "code": "DynamicConnection",
+      "line": 4
+    },
+    {
+      "code": "UnknownConnection",
+      "line": 5
+    }
+  ]
+}

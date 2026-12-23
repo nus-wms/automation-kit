@@ -1,0 +1,13 @@
+{
+  "about": "An import is no call",
+  "code": "export default async function () {\n  const { Decimal } = await import(\"decimal.js\");\n  wms.log(new Decimal(1));\n}\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "DynamicImport",
+      "line": 2
+    }
+  ]
+}

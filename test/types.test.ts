@@ -1,45 +1,43 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
-import { fileURLToPath } from "node:url";
-
-const KIT = fileURLToPath(new URL("../../", import.meta.url));
-
-const compile = (context: TestContext, name: string) => compileFolder(context, `test/fixtures/types/${name}`);
+import { compile, errorsOf, installed, KIT, wrongLines } from "./compile.js";
 
 /** What the compiler says about a folder of code in a project that has the kit installed. */
-function compileFolder(context: TestContext, folder: string): string {
-  const project = mkdtempSync(join(tmpdir(), "kit-types-"));
-  context.after(() => rmSync(project, { recursive: true }));
-  cpSync(join(KIT, folder), project, { recursive: true });
-  mkdirSync(join(project, "node_modules/@nus-wms"), { recursive: true });
-  // A junction needs no privilege on Windows.
-  symlinkSync(KIT, join(project, "node_modules/@nus-wms/automation-kit"), "junction");
-  // npm puts the library beside the kit, which depends on it.
-  symlinkSync(join(KIT, "node_modules/decimal.js"), join(project, "node_modules/decimal.js"), "junction");
-  const tsc = join(KIT, "node_modules/typescript/bin/tsc");
-  const { status, stdout, stderr } = spawnSync(process.execPath, [tsc, "-p", "jsconfig.json"], {
-    cwd: project,
-    encoding: "utf8",
-  });
-  assert.equal(stderr, "");
-  assert.equal(status === 0, stdout === "", stdout);
-  return stdout;
-}
+const compileFolder = (context: TestContext, folder: string, config = "jsconfig.json"): string =>
+  compile(installed(context, folder), "-p", config);
 
-test("everything the code finds in WMS is declared", (context) => assert.equal(compile(context, "valid"), ""));
+const compileFixture = (context: TestContext, name: string) => compileFolder(context, `test/fixtures/types/${name}`);
+
+test("everything the code finds in WMS is declared", (context) => assert.equal(compileFixture(context, "valid"), ""));
 
 test("a misspelt name of the API is an error", (context) => {
-  assert.match(compile(context, "misspelt"), /index\.js.*'conections'/);
+  assert.match(compileFixture(context, "misspelt"), /index\.js.*'conections'/);
 });
 
 test("a return in the exported function is no error, one outside a function is", (context) => {
-  assert.equal(compile(context, "exported"), "");
-  assert.match(compile(context, "returning"), /index\.js.*TS1108/);
+  assert.equal(compileFixture(context, "exported"), "");
+  assert.match(compileFixture(context, "returning"), /index\.js.*TS1108/);
 });
 
-test("the types of the example project hold", (context) =>
-  assert.equal(compileFolder(context, "examples/project"), ""));
+for (const kind of ["subscription", "snippet"]) {
+  test(`the types of a company find what is wrong in the code of a ${kind}, and nothing else`, (context) => {
+    const output = compileFolder(context, "test/fixtures/types/company", `${kind}.json`);
+    const code = readFileSync(join(KIT, `test/fixtures/types/company/${kind}.js`), "utf8");
+    assert.deepEqual(errorsOf(output), { [`${kind}.js`]: wrongLines(code) }, output);
+  });
+}
+
+test("the settings the README gives a project without a description take code in order", (context) => {
+  const blocks = readFileSync(join(KIT, "README.md"), "utf8").matchAll(/```json\n([\s\S]*?)```/g);
+  const settings = [...blocks].map(([, text = ""]) => text).filter((text) => text.includes("checkJs"));
+  assert.equal(settings.length, 1);
+  const project = installed(context);
+  writeFileSync(join(project, "jsconfig.json"), settings[0] ?? "");
+  const code = 'const code = event.data.barcode;\nwms.log(code, event.get("data.barcode"), event.eventId);\n';
+  writeFileSync(join(project, "a.js"), code);
+  writeFileSync(join(project, "b.js"), `export default function () {\n${code}}\n`);
+  writeFileSync(join(project, "c.js"), code);
+  assert.equal(compile(project, "-p", "jsconfig.json"), "");
+});

@@ -2,6 +2,10 @@
   "files.eol": "\n",
   "json.schemas": [
     {
+      "fileMatch": ["/.wms/company.json"],
+      "url": "./.wms/schemas/company.schema.json"
+    },
+    {
       "fileMatch": ["/wms-automation.json"],
       "url": "./.wms/schemas/wms-automation.schema.json"
     },

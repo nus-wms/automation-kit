@@ -1,0 +1,12 @@
+{
+  "about": "Code of spaces and line ends alone is empty",
+  "code": " \n\t\n",
+  "connections": [],
+  "variables": [],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "EmptyCode"
+    }
+  ]
+}

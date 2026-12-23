@@ -1,0 +1,98 @@
+{
+  "about": "The last segment may name a data language after a text kept in several",
+  "dataLanguages": ["en", "uk"],
+  "root": "product",
+  "objects": {
+    "product": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "article",
+          "title": "article",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "name",
+          "title": "name",
+          "type": "TEXT",
+          "nullable": true,
+          "localized": true
+        },
+        {
+          "code": "groupId",
+          "title": "groupId",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "product"
+        },
+        {
+          "code": "ownerId",
+          "title": "ownerId",
+          "type": "REFERENCE",
+          "nullable": true,
+          "discriminator": "ownerIdType",
+          "targets": [
+            {
+              "when": "GROUP",
+              "object": "product"
+            }
+          ]
+        },
+        {
+          "code": "attributes.color",
+          "title": "attributes.color",
+          "type": "ENUM",
+          "nullable": true,
+          "attribute": true,
+          "label": "name",
+          "localized": true,
+          "values": [
+            {
+              "code": "red",
+              "title": "Red"
+            }
+          ]
+        },
+        {
+          "code": "attributes.note",
+          "title": "attributes.note",
+          "type": "TEXT",
+          "nullable": true,
+          "attribute": true,
+          "localized": true
+        },
+        {
+          "code": "attributes.mass",
+          "title": "attributes.mass",
+          "type": "DECIMAL",
+          "nullable": true,
+          "attribute": true
+        }
+      ]
+    }
+  },
+  "paths": {
+    "name": "ok",
+    "name[en]": "ok",
+    "name[uk]": "ok",
+    "name[ EN ]": "ok",
+    "groupId.name[uk]": "ok",
+    "name[de]": "PathUnknownLanguage",
+    "name[]": "PathUnknownLanguage",
+    "article[en]": "PathNotLocalized",
+    "groupId[en]": "PathNotLocalized",
+    "title[en]": "UnknownField",
+    "ownerId[en]": "UnknownField",
+    "name[en].x": "UnknownField",
+    "attributes.note[en]": "ok",
+    "attributes.note[de]": "PathUnknownLanguage",
+    "attributes.mass[en]": "PathNotLocalized",
+    "attributes.color[en]": "PathNotLocalized",
+    "attributes.color.name[en]": "ok",
+    "attributes.color.name[de]": "PathUnknownLanguage",
+    "attributes.color.title[en]": "PastScalar",
+    "attributes.note.name[en]": "NoOptionName",
+    "attributes.height[en]": "UnknownField"
+  }
+}

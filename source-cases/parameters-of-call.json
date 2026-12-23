@@ -1,0 +1,41 @@
+{
+  "about": "A call names every required parameter and no other",
+  "code": "export default function () {\n  wms.snippets.printLabel({ title: \"A\" });\n  wms.snippets.printLabel({ code: \"A\", titel: \"B\", copies: 2 });\n  wms.snippets.printLabel();\n  const input = { code: \"A\" };\n  wms.snippets.printLabel(input);\n  wms.snippets.printLabel({ ...input });\n}\n",
+  "connections": ["print-server"],
+  "variables": [],
+  "snippets": {
+    "printLabel": {
+      "params": [
+        {
+          "name": "code",
+          "type": "STRING",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "STRING",
+          "required": false
+        }
+      ],
+      "code": "export default function () {\n  wms.connections[\"print-server\"].post(\"/labels\", { code: input.code });\n}\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "MissingParameter",
+      "line": 2
+    },
+    {
+      "code": "UnknownParameter",
+      "line": 3
+    },
+    {
+      "code": "UnknownParameter",
+      "line": 3
+    },
+    {
+      "code": "MissingParameter",
+      "line": 4
+    }
+  ]
+}

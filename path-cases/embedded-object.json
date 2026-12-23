@@ -1,0 +1,71 @@
+{
+  "about": "An object inside is entered without a reference and is no value",
+  "dataLanguages": ["en"],
+  "root": "event",
+  "objects": {
+    "event": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "data",
+          "title": "data",
+          "type": "OBJECT",
+          "nullable": true,
+          "target": "payload"
+        },
+        {
+          "code": "empty",
+          "title": "empty",
+          "type": "OBJECT",
+          "nullable": true
+        }
+      ]
+    },
+    "payload": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "code",
+          "title": "code",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "next",
+          "title": "next",
+          "type": "REFERENCE",
+          "nullable": true,
+          "target": "payload"
+        },
+        {
+          "code": "size",
+          "title": "size",
+          "type": "OBJECT",
+          "nullable": true,
+          "target": "size"
+        }
+      ]
+    },
+    "size": {
+      "title": "Object",
+      "fields": [
+        {
+          "code": "height",
+          "title": "height",
+          "type": "DECIMAL",
+          "nullable": true
+        }
+      ]
+    }
+  },
+  "paths": {
+    "data.code": "ok",
+    "data.size.height": "ok",
+    "data": "ObjectNotValue",
+    "data.size": "ObjectNotValue",
+    "data.size.width": "UnknownField",
+    "data.next.next.next.next.size.height": "ok",
+    "empty": "ObjectNotValue",
+    "empty.code": "PastScalar"
+  }
+}
