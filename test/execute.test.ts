@@ -1,31 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { KitError } from "../src/errors.js";
-import { execute, type Job, type Outcome } from "../src/run/execute.js";
-
-const event = () => ({ data: { barcode: "4820001234567", productId: "p1" }, context: { offline: false } });
-
-function run(
-  code: string,
-  job: Partial<Job> & { event?: object; fields?: Extract<Job["entry"], { event: object }>["fields"] } = {},
-): Outcome {
-  const { event: given, fields, ...rest } = job;
-  return execute({
-    entry: {
-      kind: "subscription",
-      source: { file: "/work/index.js", code },
-      event: given ?? event(),
-      fields: fields ?? {},
-    },
-    snippets: [],
-    variables: {},
-    connections: {},
-    limitMs: 5000,
-    ...rest,
-  });
-}
-
-const texts = (outcome: Outcome) => outcome.logs.map((line) => line.text);
+import { EVENT, run, texts } from "./support.js";
 
 function kitError(message: RegExp) {
   return (error: unknown) => {
@@ -122,10 +98,10 @@ test("a path that is not a string is not in the event", () => {
 });
 
 test("neither the test's event nor the next run sees what the code changed", () => {
-  const given = event();
+  const given = structuredClone(EVENT);
   const code = `wms.log(typeof event.data.x, typeof leak); event.data.x = 1; globalThis.leak = 1`;
   assert.deepEqual(texts(run(code, { event: given })), ["undefined undefined"]);
-  assert.deepEqual(given, event());
+  assert.deepEqual(given, EVENT);
   assert.deepEqual(texts(run(code, { event: given })), ["undefined undefined"]);
 });
 

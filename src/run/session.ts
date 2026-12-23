@@ -1,6 +1,8 @@
 import { KitError } from "../errors.js";
 import { EventFields } from "./event-fields.js";
+import type { Evidence } from "./failure.js";
 import type { Job, LogLine, SentRequest } from "./model.js";
+import type { SyntaxProblem } from "./source.js";
 
 const MAX_LANGUAGE_LENGTH = 35;
 
@@ -10,6 +12,9 @@ export class Session {
   readonly requests: SentRequest[] = [];
   /** The first mistake of the test; it decides the run whatever the code did after it. */
   mistake: KitError | undefined;
+  /** The shared snippets whose code could not be read. */
+  readonly unreadable = new Map<string, SyntaxProblem>();
+  readonly evidence: Evidence = {};
   readonly #job: Job;
   readonly #fields: EventFields | undefined;
 
@@ -44,6 +49,15 @@ export class Session {
         return JSON.stringify(this.#reads().get(payload));
       case "language":
         return this.#reads().choose(payload);
+      case "param":
+        this.evidence.parameter = JSON.parse(payload) as NonNullable<Evidence["parameter"]>;
+        return "";
+      case "syntax":
+        this.#calledUnreadable(payload);
+        return "";
+      case "chain":
+        // The sandbox's engine keeps ten frames and needs the chain to name the rest; V8 keeps them all.
+        return "";
       default:
         throw new Error(`the prelude asked for "${operation}"`);
     }
@@ -60,6 +74,11 @@ export class Session {
       variables,
       snippets: snippets.map(({ snippet, params }) => ({ code: snippet, params })),
     });
+  }
+
+  #calledUnreadable(snippet: string): void {
+    const problem = this.unreadable.get(snippet);
+    this.evidence.unreadable = problem && { snippet, problem };
   }
 
   #log(payload: string): string {

@@ -1,13 +1,25 @@
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import type { Failure, Job, Outcome } from "./model.js";
+import { CLOSED_BODY, named, NEVER_SETTLED, placed, scriptError, syntaxFailure, thrownFailure } from "./failure.js";
+import type { Files } from "./frames.js";
+import type { Failure, Job, Outcome, Source } from "./model.js";
 import { Realm, TimeLimitError } from "./realm.js";
 import { Session } from "./session.js";
+import { compile } from "./source.js";
 
 export type * from "./model.js";
 
-type Bridge = Session["bridge"];
-type Prelude = (bridge: Bridge) => object;
+/** What the prelude hands the host. */
+interface Prelude {
+  register(snippet: string, body: unknown): void;
+  call(snippet: string, input: string): string | null;
+}
+
+/** How the code ended: its error, or the JSON text of its value. */
+interface Ending {
+  error?: Failure;
+  result?: string;
+}
 
 const PRELUDE = new vm.Script(readFileSync(new URL("../../../runtime/prelude.js", import.meta.url), "utf8"), {
   filename: "prelude.js",
@@ -19,51 +31,120 @@ const WATCH = new vm.Script(
   { filename: "automation-kit" },
 );
 type Watch = (
-  promise: Promise<unknown>,
+  promise: PromiseLike<unknown>,
   fulfilled: (value: unknown) => void,
   rejected: (reason: unknown) => void,
 ) => void;
 
+/** Frames of the code to keep: a chain of shared snippets takes several each. */
+const STACK_FRAMES = 200;
+
 /** Runs the job's entry once in a new global object; throws a `KitError` for a mistake of the test. */
 export function execute(job: Job): Outcome {
   const session = new Session(job);
-  let error: Failure | undefined;
-  try {
-    error = run(job, session);
-  } catch (thrown) {
-    if (session.mistake) throw session.mistake;
-    if (!(thrown instanceof TimeLimitError)) throw thrown;
-    error = { kind: "LIMIT_EXCEEDED", message: "The code ran too long", limit: "CPU", frames: [] };
-  }
+  const files = filesOf(job);
+  const ending = new Run(job, session, files).end();
   if (session.mistake) throw session.mistake;
+  const error = ending.error && placed(named(ending.error, session.evidence), files);
   return {
     ...(error && { error }),
     logs: session.logs,
     requests: session.requests,
+    ...(ending.result !== undefined && { result: JSON.parse(ending.result) as unknown }),
     ...(session.language !== undefined && { language: session.language }),
   };
 }
 
-function run(job: Job, session: Session): Failure | undefined {
-  if (job.entry.kind !== "subscription") throw new Error("not yet");
-  const { source } = job.entry;
-  const realm = new Realm(job.limitMs);
-  realm.within(() => (PRELUDE.runInContext(realm.context) as Prelude)(session.bridge));
-  const opening = "(async function () {";
-  const script = new vm.Script(`${opening}${source.code}\n})()`, {
-    filename: source.file,
-    columnOffset: -opening.length,
-  });
-  const promise = realm.within(() => script.runInContext(realm.context) as Promise<unknown>);
-  let failure: Failure | undefined;
-  realm.within(() =>
-    (WATCH.runInContext(realm.context) as Watch)(
-      promise,
-      () => {},
-      (reason) => {
-        failure = { kind: "SCRIPT_ERROR", message: String(reason), frames: [] };
-      },
-    ),
-  );
-  return failure;
+class Run {
+  readonly #job: Job;
+  readonly #session: Session;
+  readonly #files: Files;
+  readonly #realm: Realm;
+
+  constructor(job: Job, session: Session, files: Files) {
+    this.#job = job;
+    this.#session = session;
+    this.#files = files;
+    this.#realm = new Realm(job.limitMs);
+  }
+
+  end(): Ending {
+    const { entry } = this.#job;
+    try {
+      const prelude = this.#prepare();
+      return entry.kind === "subscription" ? this.#subscription(entry.source) : this.#snippet(prelude, entry);
+    } catch (thrown) {
+      if (this.#session.mistake) return {};
+      if (!(thrown instanceof TimeLimitError)) throw thrown;
+      return { error: { kind: "LIMIT_EXCEEDED", limit: "CPU", message: timeLimit(this.#job.limitMs), frames: [] } };
+    }
+  }
+
+  #prepare(): Prelude {
+    const { context } = this.#realm;
+    vm.runInContext(`Error.stackTraceLimit = ${STACK_FRAMES}`, context);
+    const prelude = this.#realm.within(() =>
+      (PRELUDE.runInContext(context) as (bridge: Session["bridge"]) => Prelude)(this.#session.bridge),
+    );
+    for (const source of this.#job.snippets) {
+      const code = compile(source, "shared");
+      if ("problem" in code) this.#session.unreadable.set(source.snippet, code.problem);
+      else
+        prelude.register(
+          source.snippet,
+          this.#realm.within(() => code.script.runInContext(context)),
+        );
+    }
+    return prelude;
+  }
+
+  #subscription(source: Source): Ending {
+    const code = compile(source, "entry");
+    if ("problem" in code) return { error: syntaxFailure(code.problem) };
+    const started = this.#attempt(() => code.script.runInContext(this.#realm.context) as unknown);
+    if ("error" in started) return started;
+    const promise = started.value;
+    if (!isThenable(promise)) return { error: scriptError(CLOSED_BODY) };
+    let ending: Ending = { error: scriptError(NEVER_SETTLED) };
+    this.#realm.within(() =>
+      (WATCH.runInContext(this.#realm.context) as Watch)(
+        promise,
+        () => (ending = {}),
+        (reason) => (ending = { error: thrownFailure(reason, this.#files) }),
+      ),
+    );
+    return ending;
+  }
+
+  #snippet(prelude: Prelude, { snippet, input }: { snippet: string; input: object }): Ending {
+    const called = this.#attempt(() => prelude.call(snippet, JSON.stringify(input)));
+    if ("error" in called) return called;
+    return called.value === null ? {} : { result: called.value };
+  }
+
+  /** The value of `action`, or the failure of what the code threw. */
+  #attempt<T>(action: () => T): { value: T } | { error: Failure } {
+    return this.#realm.within(() => {
+      try {
+        return { value: action() };
+      } catch (thrown) {
+        return { error: thrownFailure(thrown, this.#files) };
+      }
+    });
+  }
+}
+
+function filesOf({ entry, snippets }: Job): Files {
+  const files = new Map<string, { snippet?: string }>();
+  if (entry.kind === "subscription") files.set(entry.source.file, {});
+  for (const { file, snippet } of snippets) files.set(file, { snippet });
+  return files;
+}
+
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return typeof value === "object" && value !== null && "then" in value && typeof value.then === "function";
+}
+
+function timeLimit(limitMs: number): string {
+  return `The code did not finish within ${limitMs / 1000} s of processor time`;
 }
