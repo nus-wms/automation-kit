@@ -6,3 +6,20 @@ const manifest = JSON.parse(readFileSync(new URL("../../package.json", import.me
 
 /** The kit's own version. */
 export const VERSION: string = manifest.version;
+
+export { KitError } from "./errors.js";
+export * from "./project.js";
+export { unreachable } from "./run/calls.js";
+export type {
+  Answer,
+  Failure,
+  FieldValues,
+  Frame,
+  LogLine,
+  ParameterFailure,
+  Reply,
+  SentRequest,
+  Stub,
+  Unreachable,
+} from "./run/model.js";
+export { SnippetError } from "./snippet-error.js";

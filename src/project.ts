@@ -1,0 +1,217 @@
+import { type Dirent, existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { KitError } from "./errors.js";
+import {
+  execute,
+  type FieldValues,
+  type Job,
+  type LogLine,
+  type SentRequest,
+  type SharedSource,
+  type Stub,
+} from "./run/execute.js";
+import { type Places, SnippetError } from "./snippet-error.js";
+
+const MARKER = "wms-automation.json";
+const SHARED = "shared";
+const SUBSCRIPTIONS = "subscriptions";
+const TIME_LIMIT_MS = 5000;
+
+/** What the code finds around it. */
+export interface Setup {
+  /** Values of `wms.variables`; a variable that is not here does not exist. */
+  variables?: Record<string, string>;
+  /** What each connection answers; a connection that is not here does not exist. */
+  connections?: Record<string, Stub>;
+  /** How long the code may run, 5000 by default. */
+  limitMs?: number;
+}
+
+export interface SubscriptionOptions extends Setup {
+  /** The parts of the event that matter to the test; the kit fills in the rest. */
+  event?: object;
+  /** Values of `event.get` for the paths only WMS can answer, such as `data.productId.article`. */
+  fields?: FieldValues;
+}
+
+export interface SnippetOptions extends Setup {
+  /** What the caller passes. */
+  input?: object;
+}
+
+/** What the code did. */
+export interface Run {
+  requests: SentRequest[];
+  logs: LogLine[];
+  /** What a shared snippet returned; absent when it returned nothing. */
+  result?: unknown;
+}
+
+export interface RunnableSubscription {
+  /** Runs the code once; throws a `SnippetError` for an error the code did not catch. */
+  run(options?: SubscriptionOptions): Run;
+}
+
+export interface RunnableSnippet {
+  /** Runs the code once as a call does; throws a `SnippetError` for an error the code did not catch. */
+  run(options?: SnippetOptions): Run;
+}
+
+/** A folder with the code of a company's automations. */
+export interface Project {
+  readonly root: string;
+  subscription(key: string): RunnableSubscription;
+  snippet(code: string): RunnableSnippet;
+}
+
+/** The project `directory` lies in: the nearest folder with `wms-automation.json`, from it up. */
+export function loadProject(directory: string = process.cwd()): Project {
+  const from = resolve(directory);
+  let root = from;
+  while (!existsSync(join(root, MARKER))) {
+    const parent = dirname(root);
+    if (parent === root) throw new KitError(`Neither ${from} nor a folder above it has ${MARKER}`);
+    root = parent;
+  }
+  return new Folder(root);
+}
+
+class Folder implements Project {
+  readonly root: string;
+  #snippets: SharedSource[] | undefined;
+
+  constructor(root: string) {
+    this.root = root;
+  }
+
+  subscription(key: string): RunnableSubscription {
+    const found = this.#folders(SUBSCRIPTIONS).flatMap((entity) => this.#folders(`${SUBSCRIPTIONS}/${entity}`, entity));
+    const alike = found.filter((path) => nameOf(path) === key);
+    const [folder] = alike;
+    if (folder === undefined) throw unknown("subscription", key, found.map(nameOf));
+    if (alike.length > 1) throw new KitError(`Subscription "${key}" is there twice: ${alike.map(under).join(", ")}`);
+    const file = `${under(folder)}/index.js`;
+    const source = { file: join(this.root, file), code: this.#text(file) };
+    const { event: type } = this.#json(`${under(folder)}/subscription.json`);
+    return {
+      run: (options = {}) => {
+        const { event = {}, fields = {}, ...setup } = known(options, ["event", "fields"]);
+        const entry = { kind: "subscription", source, event: completed(event, type), fields } as const;
+        return this.#run(entry, setup, file);
+      },
+    };
+  }
+
+  snippet(code: string): RunnableSnippet {
+    const found = this.#shared();
+    if (!found.some(({ snippet }) => snippet === code)) {
+      throw unknown(
+        "shared snippet",
+        code,
+        found.map(({ snippet }) => snippet),
+      );
+    }
+    return {
+      run: (options = {}) => {
+        const { input = {}, ...setup } = known(options, ["input"]);
+        const entry = { kind: "snippet", snippet: code, input: object("input", input) } as const;
+        return this.#run(entry, setup, sharedFile(code));
+      },
+    };
+  }
+
+  #run(entry: Job["entry"], { variables = {}, connections = {}, limitMs = TIME_LIMIT_MS }: Setup, file: string): Run {
+    object("connections", connections);
+    for (const [name, value] of Object.entries(object("variables", variables))) {
+      if (typeof value !== "string") throw new KitError(`Variable "${name}" is ${typeof value}; WMS keeps a string`);
+    }
+    if (typeof limitMs !== "number" || !(limitMs > 0)) throw new KitError(`limitMs is ${String(limitMs)}, not a time`);
+    const { error, ...outcome } = execute({ entry, snippets: this.#shared(), variables, connections, limitMs });
+    const { requests, logs, result } = outcome;
+    if (!error) return { requests, logs, ...(result !== undefined && { result }) };
+    const places: Places = {
+      root: this.root,
+      fileOf: (frame) => (frame?.snippet === undefined ? file : sharedFile(frame.snippet)),
+    };
+    throw new SnippetError(error, outcome, places);
+  }
+
+  /** Every shared snippet of the working tree: the code may call any of them. */
+  #shared(): SharedSource[] {
+    this.#snippets ??= this.#folders(SHARED).map((snippet) => {
+      const { params = [] } = this.#json(`${SHARED}/${snippet}/snippet.json`);
+      if (!Array.isArray(params)) throw new KitError(`"params" in ${SHARED}/${snippet}/snippet.json is not a list`);
+      const file = sharedFile(snippet);
+      return { snippet, params: params as SharedSource["params"], file: join(this.root, file), code: this.#text(file) };
+    });
+    return this.#snippets;
+  }
+
+  /** The folders in `path` in the order of their names, each with `prefix` before it. */
+  #folders(path: string, prefix?: string): string[] {
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(join(this.root, path), { withFileTypes: true });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+      throw error;
+    }
+    const names = entries.filter((entry) => entry.isDirectory()).map(({ name }) => name);
+    return names.sort().map((name) => (prefix === undefined ? name : `${prefix}/${name}`));
+  }
+
+  #json(file: string): Record<string, unknown> {
+    try {
+      const value = JSON.parse(this.#text(file).replace(/^\uFEFF/, "")) as unknown;
+      return object(file, value) as Record<string, unknown>;
+    } catch (cause) {
+      if (cause instanceof KitError) throw cause;
+      throw new KitError(`${file} is not JSON: ${(cause as Error).message}`, { cause });
+    }
+  }
+
+  /** The text as WMS keeps it: with line feeds alone. */
+  #text(file: string): string {
+    try {
+      return readFileSync(join(this.root, file), "utf8").replace(/\r\n?/g, "\n");
+    } catch (cause) {
+      throw new KitError(`${file} cannot be read: ${(cause as Error).message}`, { cause });
+    }
+  }
+}
+
+const nameOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1);
+const under = (path: string): string => `${SUBSCRIPTIONS}/${path}`;
+const sharedFile = (snippet: string): string => `${SHARED}/${snippet}/index.js`;
+
+/** The event with what WMS puts into every one. */
+function completed(event: object, type: unknown): object {
+  const { context = {}, ...own } = object("event", event) as { context?: object };
+  return {
+    eventId: "00000000-0000-0000-0000-000000000001",
+    type,
+    schemaVersion: 1,
+    occurredAt: "2026-01-01T00:00:00Z",
+    context: { offline: false, dataLanguage: "en", ...object("event.context", context) },
+    data: {},
+    ...own,
+  };
+}
+
+/** The options, once every key is one the run takes: a misspelt one would be skipped in silence. */
+function known<T extends Setup>(options: T, own: string[]): T {
+  const keys = [...own, "variables", "connections", "limitMs"];
+  const wrong = Object.keys(object("The options of a run", options)).find((key) => !keys.includes(key));
+  if (wrong !== undefined) throw new KitError(`A run has no option "${wrong}": it takes ${keys.join(", ")}`);
+  return options;
+}
+
+function object(what: string, value: unknown): object {
+  if (typeof value === "object" && value !== null && !Array.isArray(value)) return value;
+  throw new KitError(`${what}: an object is expected, not ${Array.isArray(value) ? "a list" : String(value)}`);
+}
+
+function unknown(what: string, name: string, there: string[]): KitError {
+  const list = there.length === 0 ? "has none" : `has ${[...new Set(there)].sort().join(", ")}`;
+  return new KitError(`The project has no ${what} "${name}": it ${list}`);
+}
