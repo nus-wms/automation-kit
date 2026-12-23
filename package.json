@@ -24,6 +24,9 @@
     "./types": {
       "types": "./types/index.d.ts"
     },
+    "./types/company": {
+      "types": "./types/company.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "types": "./dist/src/index.d.ts",
