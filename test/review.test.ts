@@ -133,6 +133,14 @@ test("a shared snippet is what its folder says, whatever the description says of
   assert.deepEqual(briefly(review), [["UnknownSnippet", `${LABEL}/index.js`, 2]]);
 });
 
+test("a shared snippet whose descriptor lists no parameters takes none", (context) => {
+  const review = project(context, { [`${SHARED}/snippet.json`]: '{ "name": "Print" }' }).review();
+  assert.deepEqual(briefly(review), [
+    ["UnknownInput", `${SHARED}/index.js`, 2],
+    ["UnknownParameter", `${LABEL}/index.js`, 2],
+  ]);
+});
+
 test("no more than a thousand problems are told", (context) => {
   const lines = Array.from({ length: 1100 }, (_, index) => `wms.connections.fax${index}.get("/");`);
   const { problems } = project(context, { [`${LABEL}/index.js`]: lines.join("\n") }).review();

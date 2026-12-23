@@ -34,7 +34,7 @@ export function reviewCode(files: Map<string, Uint8Array>, description: Uint8Arr
   const unchecked: Unchecked[] = [];
   const snippets: Surroundings["snippets"] = new Map(
     layout.snippets.map((folder) => {
-      const { params } = descriptorOf(folder, SNIPPET_DESCRIPTOR).value as { params: Param[] };
+      const { params = [] } = descriptorOf(folder, SNIPPET_DESCRIPTOR).value as { params?: Param[] };
       return [nameOf(folder.path), { params, extraction: extract(codeOf(folder)) }];
     }),
   );
