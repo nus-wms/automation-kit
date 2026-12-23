@@ -1,0 +1,75 @@
+import { KitError } from "../errors.js";
+import { EventFields } from "./event-fields.js";
+import type { Job, LogLine, SentRequest } from "./model.js";
+
+const MAX_LANGUAGE_LENGTH = 35;
+
+/** The host side of one run: answers the prelude's requests and keeps what the run did. */
+export class Session {
+  readonly logs: LogLine[] = [];
+  readonly requests: SentRequest[] = [];
+  /** The first mistake of the test; it decides the run whatever the code did after it. */
+  mistake: KitError | undefined;
+  readonly #job: Job;
+  readonly #fields: EventFields | undefined;
+
+  constructor(job: Job) {
+    this.#job = job;
+    this.#fields = job.entry.kind === "subscription" ? new EventFields(job.entry.event, job.entry.fields) : undefined;
+  }
+
+  get language(): string | undefined {
+    return this.#fields?.language;
+  }
+
+  /** The bridge function the prelude holds: a string answered by a string. */
+  readonly bridge = (operation: string, payload: string): string => {
+    if (this.mistake) throw this.mistake;
+    try {
+      return this.#dispatch(operation, payload);
+    } catch (error) {
+      this.mistake =
+        error instanceof KitError ? error : new KitError(`The kit failed: ${String(error)}`, { cause: error });
+      throw this.mistake;
+    }
+  };
+
+  #dispatch(operation: string, payload: string): string {
+    switch (operation) {
+      case "setup":
+        return this.#setup();
+      case "log":
+        return this.#log(payload);
+      case "field":
+        return JSON.stringify(this.#reads().get(payload));
+      case "language":
+        return this.#reads().choose(payload);
+      default:
+        throw new Error(`the prelude asked for "${operation}"`);
+    }
+  }
+
+  #setup(): string {
+    const { entry, snippets, variables, connections } = this.#job;
+    return JSON.stringify({
+      event: entry.kind === "subscription" ? entry.event : {},
+      reads: this.#fields !== undefined,
+      compute: false,
+      maxLanguageLength: MAX_LANGUAGE_LENGTH,
+      connections: Object.keys(connections),
+      variables,
+      snippets: snippets.map(({ snippet, params }) => ({ code: snippet, params })),
+    });
+  }
+
+  #log(payload: string): string {
+    const [level = "", source = "", ...text] = payload.split("\n");
+    this.logs.push({ level: level as LogLine["level"], text: text.join("\n"), ...(source && { source }) });
+    return "";
+  }
+
+  #reads(): EventFields {
+    if (!this.#fields) throw new Error("a shared snippet has no event");
+    return this.#fields;
+  }
+}
