@@ -2,10 +2,13 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { CLOSED_BODY, named, NEVER_SETTLED, placed, scriptError, syntaxFailure, thrownFailure } from "./failure.js";
 import type { Files } from "./frames.js";
+import { RUN_TIME_IMPORT, withoutRunTimeImports } from "./imports.js";
 import type { Failure, Job, Outcome, Source } from "./model.js";
+import { Modules } from "./modules.js";
 import { Realm, TimeLimitError } from "./realm.js";
 import { Session } from "./session.js";
-import { compile } from "./source.js";
+import { compile, type Compiled } from "./source.js";
+import { inUtc } from "./surroundings.js";
 
 export type * from "./model.js";
 
@@ -43,7 +46,7 @@ const STACK_FRAMES = 200;
 export function execute(job: Job): Outcome {
   const session = new Session(job);
   const files = filesOf(job);
-  const ending = new Run(job, session, files).end();
+  const ending = inUtc(() => new Run(job, session, files).end());
   if (session.mistake) throw session.mistake;
   const error = decided(ending.error, session);
   return {
@@ -67,12 +70,14 @@ class Run {
   readonly #session: Session;
   readonly #files: Files;
   readonly #realm: Realm;
+  readonly #modules: Modules;
 
   constructor(job: Job, session: Session, files: Files) {
     this.#job = job;
     this.#session = session;
     this.#files = files;
     this.#realm = new Realm(job.limitMs);
+    this.#modules = new Modules(this.#realm.context);
   }
 
   end(): Ending {
@@ -90,6 +95,7 @@ class Run {
   #prepare(): Prelude {
     const { context } = this.#realm;
     vm.runInContext(`Error.stackTraceLimit = ${STACK_FRAMES}`, context);
+    if (usesRunTimeImports(this.#job)) context[RUN_TIME_IMPORT] = this.#session.importAtRunTime;
     const prelude = this.#realm.within(() =>
       (PRELUDE.runInContext(context) as (bridge: Session["bridge"]) => Prelude)(this.#session.bridge),
     );
@@ -99,16 +105,23 @@ class Run {
       else
         prelude.register(
           source.snippet,
-          this.#realm.within(() => code.script.runInContext(context)),
+          this.#realm.within(() => this.#load(code)),
         );
     }
     return prelude;
   }
 
+  /** The value the code gives: a subscription's promise, or a shared snippet's function. */
+  #load({ script, imports }: Extract<Compiled, { script: unknown }>): unknown {
+    const value = script.runInContext(this.#realm.context) as unknown;
+    if (!imports) return value;
+    return (value as (...values: unknown[]) => unknown)(...imports.map((binding) => this.#modules.valueOf(binding)));
+  }
+
   #subscription(source: Source): Ending {
     const code = compile(source, "entry");
     if ("problem" in code) return { error: syntaxFailure(code.problem) };
-    const started = this.#attempt(() => code.script.runInContext(this.#realm.context) as unknown);
+    const started = this.#attempt(() => this.#load(code));
     if ("error" in started) return started;
     const promise = started.value;
     if (!isThenable(promise)) return { error: scriptError(CLOSED_BODY) };
@@ -143,6 +156,11 @@ class Run {
       }
     });
   }
+}
+
+function usesRunTimeImports({ entry, snippets }: Job): boolean {
+  const sources = entry.kind === "subscription" ? [entry.source, ...snippets] : snippets;
+  return sources.some(({ code }) => withoutRunTimeImports(code) !== code);
 }
 
 function filesOf({ entry, snippets }: Job): Files {

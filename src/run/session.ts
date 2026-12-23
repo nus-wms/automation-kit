@@ -41,6 +41,14 @@ export class Session {
     }
   };
 
+  /** What a call of `import()` in the code does. */
+  readonly importAtRunTime = (): never => {
+    this.mistake ??= new KitError(
+      "The code calls import(), which WMS does not accept: import the module at the top of the code",
+    );
+    throw this.mistake;
+  };
+
   #dispatch(operation: string, payload: string): string {
     switch (operation) {
       case "setup":

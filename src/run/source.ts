@@ -1,5 +1,7 @@
 import vm from "node:vm";
+import { type Binding, type Header, readHeader, withoutRunTimeImports } from "./imports.js";
 import type { Source } from "./model.js";
+import { linkProblem } from "./modules.js";
 
 /** Why code could not be read, at the author's line. */
 export interface SyntaxProblem {
@@ -7,7 +9,8 @@ export interface SyntaxProblem {
   line?: number;
 }
 
-export type Compiled = { script: vm.Script } | { problem: SyntaxProblem };
+/** A script of the code; with `imports` its value is a function that takes their values and gives what the code gives. */
+export type Compiled = { script: vm.Script; imports?: Binding[] } | { problem: SyntaxProblem };
 
 export type Wrapper = keyof typeof WRAPPERS;
 
@@ -28,10 +31,40 @@ export function compile(source: Source, wrapper: Wrapper): Compiled {
   return fresh;
 }
 
-function compileNew({ file, code }: Source, wrapper: Wrapper): Compiled {
+function compileNew(source: Source, wrapper: Wrapper): Compiled {
   const { opening, closing } = WRAPPERS[wrapper];
+  const header = readHeader(source.code);
+  if (!header) return compileScript(source, 0, opening, closing);
+  const linked = linkProblem(header);
+  if (linked && "missing" in linked) return { problem: linked.missing };
+  if (header.problem) return { problem: header.problem };
+  // The code of a module is strict, and an imported name is a constant around it.
+  const code = compileScript(
+    source,
+    header.end,
+    `(function () {'use strict'; ${constants(header)}return ${opening}`,
+    `${closing};\n})`,
+  );
+  // The engine links a module only once it has read all of it.
+  if (linked && "script" in code) return { problem: linked.unlinked };
+  return "script" in code ? { ...code, imports: header.bindings } : code;
+}
+
+function constants({ bindings }: Header): string {
+  if (bindings.length === 0) return "";
+  return `const ${bindings.map(({ local }, index) => `${local} = arguments[${index}]`).join(", ")}; `;
+}
+
+/** Compiles the code from `start` on between `opening` and `closing`, at the lines and columns its author wrote. */
+function compileScript({ file, code }: Source, start: number, opening: string, closing: string): Compiled {
+  const before = code.slice(0, start).split("\n");
   try {
-    return { script: new vm.Script(opening + code + closing, { filename: file, columnOffset: -opening.length }) };
+    const script = new vm.Script(opening + withoutRunTimeImports(code.slice(start)) + closing, {
+      filename: file,
+      lineOffset: before.length - 1,
+      columnOffset: (before.at(-1) ?? "").length - opening.length,
+    });
+    return { script };
   } catch (error) {
     if (!(error instanceof SyntaxError)) throw error;
     return { problem: problemOf(error, file) };

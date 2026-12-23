@@ -1,6 +1,7 @@
 import { inspect } from "node:util";
 import { promiseHooks } from "node:v8";
 import vm from "node:vm";
+import { EXTRA_GLOBALS } from "./surroundings.js";
 
 const HOOK = "\u0000run";
 const DRIVER = new vm.Script(
@@ -24,6 +25,7 @@ export class Realm {
 
   constructor(limitMs: number) {
     this.#deadline = performance.now() + limitMs;
+    for (const name of EXTRA_GLOBALS) delete this.context[name];
   }
 
   /** Calls `action`, then settles the promises of the code, all within what is left of the time limit. */
