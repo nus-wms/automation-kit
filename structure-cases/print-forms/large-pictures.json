@@ -7,9 +7,18 @@
     "print-forms/workshop.orders/order-label/calculation.js": "return { total: 1 };\n",
     "print-forms/library.books/shelf-tag/form.json": "{\"kind\": \"SNIPPET\", \"name\": \"Shelf tag\", \"table\": \"library.books\"}\n",
     "print-forms/library.books/shelf-tag/index.js": "return \"<h1>Shelf</h1>\";\n",
-    "print-forms/images/logo.png": { "text": "x", "times": 1048577 },
-    "print-forms/images/photo.jpg": { "text": "x", "times": 4194305 },
-    "print-forms/images/unused.png": { "text": "y", "times": 1048577 }
+    "print-forms/images/logo.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAAAAABX3VL4AAAADklEQVR42mNg+M/A8B8ABQEB/0ABe68AAAAASUVORK5CYII=",
+      "bytes": 1048577
+    },
+    "print-forms/images/photo.jpg": {
+      "base64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABsSFBcUERsXFhceHBsgKEIrKCUlKFE6PTBCYFVlZF9VXVtqeJmBanGQc1tdhbWGkJ6jq62rZ4C8ybqmx5moq6T/wAALCAACAAIBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAABv/EABkQAQADAQEAAAAAAAAAAAAAAAECAwQAcf/aAAgBAQAAPwBBkCOSkAAriAed/9k=",
+      "bytes": 4194305
+    },
+    "print-forms/images/unused.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAAAAABX3VL4AAAADklEQVR42mNo+M/Q8B8ACIEC/74LO18AAAAASUVORK5CYII=",
+      "bytes": 1048577
+    }
   },
   "problems": [
     { "code": "PictureRefused", "file": "print-forms/images/logo.png" },

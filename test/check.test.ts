@@ -10,7 +10,7 @@ import { loadProject } from "../src/index.js";
 const CASES = new URL("../../structure-cases/", import.meta.url);
 const FIXTURE = fileURLToPath(new URL("../../test/fixtures/project", import.meta.url));
 
-type Content = string | { base64: string } | { text: string; times: number };
+type Content = string | { base64: string; bytes?: number } | { text: string; times: number };
 interface Case {
   about: string;
   files: Record<string, Content>;
@@ -19,7 +19,10 @@ interface Case {
 
 function bytes(content: Content): Uint8Array {
   if (typeof content === "string") return Buffer.from(content);
-  if ("base64" in content) return Buffer.from(content.base64, "base64");
+  if ("base64" in content) {
+    const own = Buffer.from(content.base64, "base64");
+    return Buffer.concat([own], content.bytes ?? own.length);
+  }
   return Buffer.from(content.text.repeat(content.times));
 }
 
