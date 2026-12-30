@@ -4,7 +4,7 @@ import { isIdentifier, MAX_FILE_BYTES } from "./layout.js";
 import { type Outline, outline } from "./outline.js";
 import type { Problem } from "./problem.js";
 
-export type DescriptorKind = "snippet" | "subscription" | "wms-automation";
+export type DescriptorKind = "snippet" | "subscription" | "wms-config";
 
 /** A descriptor as far as it could be read. */
 export interface Descriptor {

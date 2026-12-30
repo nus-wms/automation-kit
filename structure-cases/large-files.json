@@ -1,7 +1,7 @@
 {
   "about": "A file has at most 65,536 bytes",
   "files": {
-    "wms-automation.json": "{ \"format\": 1 }",
+    "wms-config.json": "{ \"format\": 2 }",
     "shared/printLabel/snippet.json": {
       "text": " ",
       "times": 65537

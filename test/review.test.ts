@@ -10,7 +10,7 @@ const LABEL = "subscriptions/catalog.barcode/label";
 const SHARED = "shared/printLabel";
 
 const files: Record<string, string | undefined> = {
-  "wms-automation.json": '{ "format": 1 }',
+  "wms-config.json": '{ "format": 2 }',
   ".wms/company.json": COMPANY,
   [`${LABEL}/subscription.json`]: '{\n  "name": "Label",\n  "event": "catalog.barcode.created"\n}',
   [`${LABEL}/index.js`]: "export default function () {\n  wms.snippets.printLabel({ code: event.data.barcode });\n}\n",
@@ -151,6 +151,6 @@ test("no more than a thousand problems are told", (context) => {
 
 test("a folder with no code has nothing left out", (context) => {
   const only = Object.fromEntries(Object.keys(files).map((path) => [path, undefined]));
-  const review = project(context, { ...only, "wms-automation.json": '{ "format": 1 }' }).review();
+  const review = project(context, { ...only, "wms-config.json": '{ "format": 2 }' }).review();
   assert.deepEqual(review, { problems: [], unchecked: [] });
 });

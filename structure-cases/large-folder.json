@@ -1,7 +1,7 @@
 {
   "about": "All files of the format have at most 5 MB together, and nothing else is judged then",
   "files": {
-    "wms-automation.json": "{ \"format\": 1 }",
+    "wms-config.json": "{ \"format\": 2 }",
     "shared/printLabel/snippet.json": "{",
     "shared/printLabel/index.js": "return input.printer;\n",
     "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",
@@ -13,7 +13,7 @@
   "problems": [
     {
       "code": "SetTooLarge",
-      "file": "wms-automation.json"
+      "file": "wms-config.json"
     }
   ]
 }

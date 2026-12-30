@@ -1,7 +1,7 @@
 {
   "about": "Characters WMS cannot store",
   "files": {
-    "wms-automation.json": "{ \"format\": 1 }",
+    "wms-config.json": "{ \"format\": 2 }",
     "shared/printLabel/snippet.json": "{ \"name\": \"A\", \"description\": \"a\\ud83d\", \"params\": [{ \"name\": \"a\", \"type\": \"DATE\", \"required\": true, \"description\": \"\\u0000\" }] }",
     "shared/printLabel/index.js": "return input.printer;\n",
     "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"a\\u0000\", \"event\": \"catalog.barcode.created\" }",

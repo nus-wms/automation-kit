@@ -1,7 +1,7 @@
 {
   "about": "A key the format does not have, at every level",
   "files": {
-    "wms-automation.json": "{ \"format\": 1 }",
+    "wms-config.json": "{ \"format\": 2 }",
     "shared/printLabel/snippet.json": "{ \"name\": \"A\", \"parms\": [], \"params\": [{ \"name\": \"a\", \"type\": \"DATE\", \"required\": true, \"default\": 1 }] }",
     "shared/printLabel/index.js": "return input.printer;\n",
     "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"A\", \"event\": \"catalog.barcode.created\", \"enabled\": true }",

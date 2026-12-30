@@ -1,0 +1,8 @@
+{
+  "about": "The root file of format 1 left beside the new one is no more than another file",
+  "files": {
+    "wms-config.json": "{ \"format\": 2 }",
+    "wms-automation.json": "{ \"format\": 1 }"
+  },
+  "problems": []
+}

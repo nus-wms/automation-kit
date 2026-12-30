@@ -50,10 +50,23 @@ test("a project is found from a folder inside it", () => {
 });
 
 test("a folder without a project, an unknown key and an unknown code are named with what there is", () => {
-  mistake(() => loadProject(tmpdir()), "wms-automation.json", tmpdir());
+  mistake(() => loadProject(tmpdir()), "wms-config.json", tmpdir());
   const project = loadProject(FIXTURE);
   mistake(() => project.subscription("barcode"), '"barcode"', "alarm, barcode-label, broken");
   mistake(() => project.snippet("printlabel"), '"printlabel"', "printLabel, rounded");
+});
+
+test("a project of format 1 is told to export again, from a folder inside it too", (context) => {
+  const root = copy(context, { "wms-automation.json": '{ "format": 1 }' });
+  assert.equal(loadProject(join(root, "shared")).root, root);
+  rmSync(join(root, "wms-config.json"));
+  mistake(
+    () => loadProject(join(root, "shared")),
+    root,
+    "wms-automation.json",
+    "export the project from WMS again",
+    "1.x",
+  );
 });
 
 test("a subscription runs with the shared snippets of the working tree", () => {

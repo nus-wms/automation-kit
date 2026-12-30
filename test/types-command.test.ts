@@ -70,7 +70,7 @@ const COMPANY = {
 };
 
 const files: Record<string, string | undefined> = {
-  "wms-automation.json": '{ "format": 1 }',
+  "wms-config.json": '{ "format": 2 }',
   ".wms/company.json": JSON.stringify(COMPANY),
   [`${LABEL}/subscription.json`]: '{ "name": "Label", "event": "catalog.barcode.created" }',
   [`${LABEL}/index.js`]: code("subscription"),
@@ -310,7 +310,7 @@ test("no text of the description or a descriptor breaks the types", (context) =>
 
 test("a project with no code has types too", (context) => {
   const none = Object.fromEntries(Object.keys(files).map((path) => [path, undefined]));
-  const root = project(context, { ...none, "wms-automation.json": '{ "format": 1 }' });
+  const root = project(context, { ...none, "wms-config.json": '{ "format": 2 }' });
   assert.equal(types(root).status, 0);
   assert.equal(compile(root, "-b", ".wms/types"), "");
 });

@@ -6,8 +6,8 @@
       "url": "./.wms/schemas/company.schema.json"
     },
     {
-      "fileMatch": ["/wms-automation.json"],
-      "url": "./.wms/schemas/wms-automation.schema.json"
+      "fileMatch": ["/wms-config.json"],
+      "url": "./.wms/schemas/wms-config.schema.json"
     },
     {
       "fileMatch": ["/shared/*/snippet.json"],

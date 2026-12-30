@@ -45,7 +45,7 @@ for (const name of names) {
   });
 }
 
-const marker: [string, string] = ["wms-automation.json", '{ "format": 1 }'];
+const marker: [string, string] = ["wms-config.json", '{ "format": 2 }'];
 const check = (...files: [string, string][]): Problem[] =>
   checkFiles(new Map([marker, ...files].map(([path, text]) => [path, Buffer.from(text)])));
 
@@ -91,8 +91,16 @@ test("a problem says what to do about it", () => {
   assert.match(type ?? "", /STRING, NUMBER, BOOLEAN, DATE, OBJECT, ARRAY/);
   const [key] = messages(["shared/a/snippet.json", '{ "nmae": "A", "name": "A" }'], ["shared/a/index.js", ""]);
   assert.match(key ?? "", /name, description, params/);
-  const [version] = checkFiles(new Map([["wms-automation.json", Buffer.from('{ "format": 2 }')]]));
-  assert.match(version?.message ?? "", /update/i);
+  const version = (file: string, text: string) => checkFiles(new Map([[file, Buffer.from(text)]]))[0]?.message ?? "";
+  assert.match(version("wms-config.json", '{ "format": 3 }'), /update @nus-wms\/automation-kit/);
+  assert.match(version("wms-config.json", '{ "format": 2.0 }'), /write it as 2$/);
+  for (const advice of [
+    version("wms-config.json", '{ "format": 1 }'),
+    version("wms-automation.json", '{ "format": 1 }'),
+  ]) {
+    assert.match(advice, /export the project from WMS again/);
+    assert.match(advice, /1\.x/);
+  }
 });
 
 test("at most a thousand problems are reported", () => {

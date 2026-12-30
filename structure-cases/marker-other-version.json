@@ -1,7 +1,7 @@
 {
   "about": "A folder of another format is refused alone, whatever keys it has",
   "files": {
-    "wms-automation.json": "{ \"format\": 2, \"layout\": \"new\" }",
+    "wms-config.json": "{ \"format\": 3, \"layout\": \"new\" }",
     "shared/printLabel/snippet.json": "{",
     "shared/printLabel/index.js": "return input.printer;\n",
     "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",
@@ -10,7 +10,7 @@
   "problems": [
     {
       "code": "UnsupportedFormat",
-      "file": "wms-automation.json"
+      "file": "wms-config.json"
     }
   ]
 }

@@ -1,6 +1,8 @@
-/** The layout and the limits of the format, version 1. */
-export const FORMAT = 1;
-export const MARKER = "wms-automation.json";
+/** The layout and the limits of the format, version 2. */
+export const FORMAT = 2;
+export const MARKER = "wms-config.json";
+/** The root file of format 1. */
+export const OLD_MARKER = "wms-automation.json";
 export const SHARED = "shared";
 export const SUBSCRIPTIONS = "subscriptions";
 export const SNIPPET_DESCRIPTOR = "snippet.json";

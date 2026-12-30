@@ -12,6 +12,7 @@ import {
   MAX_OBJECTS,
   MAX_SET_BYTES,
   nameOf,
+  OLD_MARKER,
   type ObjectFolder,
   parentOf,
   SNIPPET_DESCRIPTOR,
@@ -30,7 +31,7 @@ export type { Problem } from "./problem.js";
 export function checkFiles(files: Map<string, Uint8Array>, links: string[] = []): Problem[] {
   if (links.includes(MARKER)) return [symbolicLink(MARKER)];
   const layout = layoutOf(files);
-  const refusal = markerProblem(files.get(MARKER)) ?? limitProblem(files, layout);
+  const refusal = markerProblem(files) ?? limitProblem(layout);
   if (refusal) return [refusal];
   const linked = new Set(links);
   const problems = [
@@ -55,12 +56,21 @@ export function checkFiles(files: Map<string, Uint8Array>, links: string[] = [])
   return problems.slice(0, MAX_PROBLEMS).sort(byPlace);
 }
 
-function markerProblem(content: Uint8Array | undefined): Problem | undefined {
+/** What to do with a project of an older format. */
+export const EXPORT_AGAIN =
+  "export the project from WMS again, or keep the version 1.x of @nus-wms/automation-kit until WMS writes the new format";
+
+function markerProblem(files: Map<string, Uint8Array>): Problem | undefined {
+  const content = files.get(MARKER);
   if (!content) {
+    if (files.has(OLD_MARKER)) {
+      const message = `This is a project of format 1, and the kit reads format ${FORMAT}: ${EXPORT_AGAIN}`;
+      return { file: OLD_MARKER, code: "UnsupportedFormat", message };
+    }
     const message = `The folder has no ${MARKER}: create it with { "format": ${FORMAT} }`;
     return { file: MARKER, code: "MarkerMissing", message };
   }
-  const { value, outline, problems } = readDescriptor(MARKER, content, "wms-automation");
+  const { value, outline, problems } = readDescriptor(MARKER, content, "wms-config");
   if (!value || !("format" in value)) return problems.find(({ key }) => key === undefined || key === "format");
   const line = outline?.lines.get("format");
   const at = { file: MARKER, ...(line !== undefined && { line }) };
@@ -70,14 +80,20 @@ function markerProblem(content: Uint8Array | undefined): Problem | undefined {
   // The version is compared as it is written, and a newer one may have keys of its own.
   const version = outline?.literals.get("format");
   if (version === String(FORMAT)) return problems[0];
-  const message = `The kit knows format ${FORMAT}, and the folder has ${version}: update @nus-wms/automation-kit`;
+  const advice =
+    value.format === FORMAT
+      ? `write it as ${FORMAT}`
+      : value.format < FORMAT
+        ? EXPORT_AGAIN
+        : "update @nus-wms/automation-kit";
+  const message = `The kit reads format ${FORMAT}, and the folder has ${version}: ${advice}`;
   return { ...at, code: "UnsupportedFormat", message };
 }
 
-function limitProblem(files: Map<string, Uint8Array>, layout: Layout): Problem | undefined {
+function limitProblem(layout: Layout): Problem | undefined {
   const objects = [...layout.snippets, ...layout.subscriptions];
   const read = [...objects, ...layout.withoutEntity].flatMap((folder) => [...folder.files.values()]);
-  const bytes = read.reduce((sum, { length }) => sum + length, files.get(MARKER)?.length ?? 0);
+  const bytes = read.reduce((sum, { length }) => sum + length, 0);
   if (bytes > MAX_SET_BYTES) {
     const message = `The code and its descriptors have ${bytes} bytes together, and WMS takes at most ${MAX_SET_BYTES}`;
     return { file: MARKER, code: "SetTooLarge", message };

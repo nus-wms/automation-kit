@@ -1,7 +1,7 @@
 {
   "about": "A parameter has a name of its own and a known type",
   "files": {
-    "wms-automation.json": "{ \"format\": 1 }",
+    "wms-config.json": "{ \"format\": 2 }",
     "shared/printLabel/snippet.json": "{\"name\": \"A\", \"params\": [{\"name\": \"a-b\", \"type\": \"DATE\", \"required\": true}, {\"name\": \"a\", \"type\": \"DATE\", \"required\": true}, {\"name\": \"a\", \"type\": \"DATE\", \"required\": true}, {\"name\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"type\": \"DATE\", \"required\": true}, {\"name\": \"\", \"type\": \"DATE\", \"required\": true}, {\"name\": \"b\", \"type\": \"Text\", \"required\": true}]}",
     "shared/printLabel/index.js": "return input.printer;\n",
     "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",

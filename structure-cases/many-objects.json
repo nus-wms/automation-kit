@@ -1,7 +1,7 @@
 {
   "about": "A folder has at most 500 subscriptions and shared snippets, and nothing else is judged then",
   "files": {
-    "wms-automation.json": "{ \"format\": 1 }",
+    "wms-config.json": "{ \"format\": 2 }",
     "shared/s0/index.js": "",
     "shared/s1/index.js": "",
     "shared/s2/index.js": "",
@@ -507,7 +507,7 @@
   "problems": [
     {
       "code": "TooManyObjects",
-      "file": "wms-automation.json"
+      "file": "wms-config.json"
     }
   ]
 }

@@ -22,10 +22,10 @@ test("a folder in order gives 0", () => {
 test("problems are printed with their places and give 1", (context) => {
   const root = mkdtempSync(join(tmpdir(), "kit-cli-"));
   context.after(() => rmSync(root, { recursive: true }));
-  writeFileSync(join(root, "wms-automation.json"), '{\n  "format": 1,\n  "name": "x"\n}');
+  writeFileSync(join(root, "wms-config.json"), '{\n  "format": 2,\n  "name": "x"\n}');
   const { status, out } = cli(["check", root]);
   assert.equal(status, 1);
-  assert.match(out, /^wms-automation\.json:3 {2}\S.*\n$/);
+  assert.match(out, /^wms-config\.json:3 {2}\S.*\n$/);
 });
 
 test("what was not checked is printed under its own heading and gives 0", (context) => {
@@ -50,7 +50,7 @@ test("a wrong command or a folder without a project gives 2", () => {
   for (const command of ["check", "types"]) {
     const { status, err } = cli([command, tmpdir()]);
     assert.equal(status, 2);
-    assert.match(err, /wms-automation\.json/);
+    assert.match(err, /wms-config\.json/);
     assert.doesNotMatch(err, /\n\s+at /);
   }
 });
