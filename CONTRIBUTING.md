@@ -6,6 +6,9 @@ npm test          # builds and runs the tests, the shared suites among them
 npm run format
 ```
 
+CI runs the same on Linux and Windows. It runs on macOS too, as `ci-macos`, which may stay red when GitHub has no runner
+for it: such a run does not hold a merge.
+
 ## What is copied
 
 These files are byte copies of the ones WMS runs or reads by. They are never edited here: the tests of WMS compare them
