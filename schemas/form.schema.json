@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Print form",
+  "description": "Describes the print form whose key is the name of this folder. Beside it, index.js holds the code of a SNIPPET form; layout.json and the optional calculation.js hold a LAYOUT form.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "kind": {
+      "description": "SNIPPET prints what its code returns, LAYOUT prints by the layout made in the designer.",
+      "type": "string",
+      "enum": ["SNIPPET", "LAYOUT"]
+    },
+    "name": {
+      "description": "The name shown in WMS.",
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 255
+    },
+    "description": {
+      "description": "What the form is for. Several lines are allowed.",
+      "type": "string"
+    },
+    "table": {
+      "description": "The table whose records the form prints, as the export of WMS names it. The folder this one lies in has the same name.",
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 100
+    },
+    "purpose": {
+      "description": "The purpose of the form among those its table has; WMS offers the form where that is printed.",
+      "type": "string",
+      "maxLength": 100
+    },
+    "dataLanguage": {
+      "description": "The language of the printed data, such as uk. Without it the form prints in the language of the person who prints.",
+      "type": "string",
+      "pattern": "\\S",
+      "maxLength": 16
+    }
+  },
+  "required": ["kind", "name", "table"],
+  "additionalProperties": false
+}

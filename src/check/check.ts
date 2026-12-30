@@ -1,43 +1,54 @@
-import { type Descriptor, isStorable, notText, readDescriptor, textOf, tooLarge } from "./descriptor.js";
+import { isStorable, readDescriptor } from "./descriptor.js";
 import {
   entityOf,
   FORMAT,
   isIdentifier,
-  isReserved,
-  isSubscriptionKey,
+  isKey,
   type Layout,
   layoutOf,
   MARKER,
-  MAX_FILE_BYTES,
   MAX_OBJECTS,
   MAX_SET_BYTES,
   nameOf,
-  OLD_MARKER,
   type ObjectFolder,
+  OLD_MARKER,
   parentOf,
   SNIPPET_DESCRIPTOR,
   SOURCE,
   SUBSCRIPTION_DESCRIPTOR,
   SUBSCRIPTIONS,
 } from "./layout.js";
+import { linksInPlace } from "./links.js";
+import { alike, descriptorOf, nameProblems, sourceProblems } from "./object-folder.js";
+import { printFormLimit, printFormProblems, printFormsOf } from "./print-forms.js";
 import { byPlace, MAX_PROBLEMS, type Problem } from "./problem.js";
 
 export type { Problem } from "./problem.js";
 
 /**
  * What WMS would refuse the folder for, in the order of the paths, no more than a thousand. A problem of the root file or
- * of the size of the whole folder comes alone. `links` are the symbolic links that stand where the format has a file.
+ * of the size of a whole part of the folder comes alone. `links` are the symbolic links under the folders of the format.
  */
 export function checkFiles(files: Map<string, Uint8Array>, links: string[] = []): Problem[] {
   if (links.includes(MARKER)) return [symbolicLink(MARKER)];
+  const marker = markerProblem(files);
+  if (marker) return [marker];
   const layout = layoutOf(files);
-  const refusal = markerProblem(files) ?? limitProblem(layout);
-  if (refusal) return [refusal];
-  const linked = new Set(links);
-  const problems = [
-    ...links.map(symbolicLink),
-    ...layout.snippets.flatMap((folder) => snippetProblems(folder, linked)),
-    ...layout.subscriptions.flatMap((folder) => subscriptionProblems(folder, linked)),
+  const forms = printFormsOf(files);
+  const limits = [limitProblem(layout), printFormLimit(forms)].filter((problem) => problem !== undefined);
+  if (limits.length > 0) return limits;
+  const linked = new Set(linksInPlace(links, files));
+  const problems = [...automationProblems(layout), ...printFormProblems(files, forms)];
+  // A link hides what is behind it: that it is not there is no problem of its own.
+  return [...[...linked].map(symbolicLink), ...problems.filter(({ file }) => !linked.has(file))]
+    .slice(0, MAX_PROBLEMS)
+    .sort(byPlace);
+}
+
+function automationProblems(layout: Layout): Problem[] {
+  return [
+    ...layout.snippets.flatMap(snippetProblems),
+    ...layout.subscriptions.flatMap(subscriptionProblems),
     ...caseClashes(layout.snippets),
     ...repeatedSubscriptions(layout.subscriptions),
     ...layout.withoutEntity.map(({ path }) => ({
@@ -53,7 +64,6 @@ export function checkFiles(files: Map<string, Uint8Array>, links: string[] = [])
         "subscriptions/<entity>/<key>/subscription.json, in lower case",
     })),
   ];
-  return problems.slice(0, MAX_PROBLEMS).sort(byPlace);
 }
 
 /** What to do with a project of an older format. */
@@ -105,21 +115,21 @@ function limitProblem(layout: Layout): Problem | undefined {
   return undefined;
 }
 
-function snippetProblems(folder: ObjectFolder, linked: Set<string>): Problem[] {
+function snippetProblems(folder: ObjectFolder): Problem[] {
   const rule = "The folder's name is the code of the snippet: Latin letters, digits and underscores, at most 64";
   return [
     ...nameProblems(folder, isIdentifier, rule),
-    ...sourceProblems(folder, linked),
-    ...descriptor(folder, SNIPPET_DESCRIPTOR, linked).problems,
+    ...sourceProblems(folder, SOURCE),
+    ...descriptorOf(folder, SNIPPET_DESCRIPTOR, "snippet").problems,
   ];
 }
 
-function subscriptionProblems(folder: ObjectFolder, linked: Set<string>): Problem[] {
+function subscriptionProblems(folder: ObjectFolder): Problem[] {
   const rule = "The folder's name is the key of the subscription: a-z, digits and single hyphens between, at most 64";
-  const { value, problems } = descriptor(folder, SUBSCRIPTION_DESCRIPTOR, linked);
+  const { value, problems } = descriptorOf(folder, SUBSCRIPTION_DESCRIPTOR, "subscription");
   return [
-    ...nameProblems(folder, isSubscriptionKey, rule),
-    ...sourceProblems(folder, linked),
+    ...nameProblems(folder, isKey, rule),
+    ...sourceProblems(folder, SOURCE),
     ...problems,
     ...entityProblems(folder, value?.event),
   ];
@@ -131,37 +141,6 @@ function entityProblems({ path }: ObjectFolder, event: unknown): Problem[] {
   if (nameOf(parentOf(path)) === entity) return [];
   const message = `The event is ${event}, so the folder belongs in ${SUBSCRIPTIONS}/${entity}/${nameOf(path)}`;
   return [{ file: path, code: "EntityFolderMismatch", message }];
-}
-
-function nameProblems({ path }: ObjectFolder, isValid: (name: string) => boolean, rule: string): Problem[] {
-  const name = nameOf(path);
-  if (isReserved(name)) {
-    const message = `Windows keeps the name "${name}" for a device, so the folder cannot be there: choose another name`;
-    return [{ file: path, code: "ReservedFolderName", message }];
-  }
-  return isValid(name) ? [] : [{ file: path, code: "InvalidFolderName", message: rule }];
-}
-
-function sourceProblems({ path, files }: ObjectFolder, linked: Set<string>): Problem[] {
-  const file = `${path}/${SOURCE}`;
-  const content = files.get(SOURCE);
-  if (!content) {
-    return linked.has(file)
-      ? []
-      : [{ file, code: "SourceMissing", message: `The folder has no ${SOURCE} with the code` }];
-  }
-  const text = textOf(content);
-  if (text === undefined) return [notText(file)];
-  const bytes = Buffer.byteLength(text.replace(/\r\n?/g, "\n"));
-  return bytes > MAX_FILE_BYTES ? [tooLarge(file, bytes)] : [];
-}
-
-function descriptor({ path, files }: ObjectFolder, name: string, linked: Set<string>): Descriptor {
-  const file = `${path}/${name}`;
-  const content = files.get(name);
-  if (content) return readDescriptor(file, content, name === SNIPPET_DESCRIPTOR ? "snippet" : "subscription");
-  if (linked.has(file)) return { problems: [] };
-  return { problems: [{ file, code: "DescriptorMissing", message: `The folder has no ${name}` }] };
 }
 
 function caseClashes(snippets: ObjectFolder[]): Problem[] {
@@ -178,13 +157,6 @@ function repeatedSubscriptions(subscriptions: ObjectFolder[]): Problem[] {
     code: "DuplicateSubscriptionKey",
     message: `${first.path} has the same key, and a key names one subscription of the company: rename one of the folders`,
   }));
-}
-
-/** Every folder after the first of its group, with that first one. */
-function alike(folders: ObjectFolder[], group: (folder: ObjectFolder) => string): [ObjectFolder, ObjectFolder][] {
-  return [...Map.groupBy(folders, group).values()].flatMap(([first, ...rest]) =>
-    first ? rest.map((folder): [ObjectFolder, ObjectFolder] => [folder, first]) : [],
-  );
 }
 
 export function symbolicLink(file: string): Problem {

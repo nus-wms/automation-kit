@@ -1,0 +1,20 @@
+{
+  "about": "A layout is a JSON object; whether it can be printed by is not judged here",
+  "files": {
+    "wms-config.json": "{ \"format\": 2 }",
+    "print-forms/workshop.orders/order-label/form.json": "{\"kind\": \"LAYOUT\", \"name\": \"Order label\", \"table\": \"workshop.orders\"}\n",
+    "print-forms/workshop.orders/order-label/layout.json": "{\n  \"format\" 1\n}",
+    "print-forms/workshop.orders/order-label/calculation.js": "return { total: 1 };\n",
+    "print-forms/library.books/shelf-tag/form.json": "{\"kind\": \"SNIPPET\", \"name\": \"Shelf tag\", \"table\": \"library.books\"}\n",
+    "print-forms/library.books/shelf-tag/index.js": "return \"<h1>Shelf</h1>\";\n",
+    "print-forms/images/logo.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAAAAABX3VL4AAAADklEQVR42mNg+M/A8B8ABQEB/0ABe68AAAAASUVORK5CYII="
+    },
+    "print-forms/workshop.orders/list/form.json": "{\"kind\": \"LAYOUT\", \"name\": \"Order label\", \"table\": \"workshop.orders\"}\n",
+    "print-forms/workshop.orders/list/layout.json": "[]"
+  },
+  "problems": [
+    { "code": "InvalidJson", "file": "print-forms/workshop.orders/order-label/layout.json" },
+    { "code": "InvalidJson", "file": "print-forms/workshop.orders/list/layout.json" }
+  ]
+}

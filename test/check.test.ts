@@ -27,9 +27,16 @@ function bytes(content: Content): Uint8Array {
 const compared = (problems: Case["problems"]) =>
   problems.map(({ file, code, key }) => [file, code, key ?? ""].join(" ")).sort();
 
-const names = readdirSync(CASES).filter((file) => file.endsWith(".json"));
+const casesIn = (folder: string): string[] =>
+  readdirSync(new URL(folder, CASES))
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => folder + file);
+const names = [...casesIn("./"), ...casesIn("./print-forms/")];
 
-test("there are cases", () => assert.ok(names.length > 0));
+test("there are cases of both parts of a project", () => {
+  assert.ok(casesIn("./").length > 0);
+  assert.ok(casesIn("./print-forms/").length > 0);
+});
 
 for (const name of names) {
   test(`structure ${name}`, () => {
@@ -103,6 +110,45 @@ test("a problem says what to do about it", () => {
   }
 });
 
+const FORM = "print-forms/library.books/tag";
+const formWith = (layout: string, ...more: [string, string][]): Problem[] =>
+  check(
+    [`${FORM}/form.json`, '{ "kind": "LAYOUT", "name": "Tag", "table": "library.books" }'],
+    [`${FORM}/layout.json`, layout],
+    ...more,
+  );
+
+test("a layout that is no JSON names its line, and one WMS alone can judge is left to it", () => {
+  assert.deepEqual(
+    formWith('{\n  "format" 1\n}').map(({ code, line }) => [code, line]),
+    [["InvalidJson", 2]],
+  );
+  const odd = [
+    "{}",
+    '{ "bands": null }',
+    '{ "bands": [null, 1, "image", [{ "kind": "image" }]] }',
+    '{ "kind": "image" }',
+  ];
+  for (const layout of odd) assert.deepEqual(formWith(layout), [], layout);
+  const deep = '{ "a": '.repeat(5000) + '{ "kind": "image", "id": "deep", "image": "a.png" }' + "}".repeat(5000);
+  assert.deepEqual(
+    formWith(deep).map(({ code }) => code),
+    ["PictureMissing"],
+  );
+});
+
+test("a problem of a print form says what to do about it", () => {
+  const image = (name: string) => `{ "elements": [{ "kind": "image", "id": "logo", "image": "${name}" }] }`;
+  const [missing] = formWith(image("a.png"));
+  assert.match(missing?.message ?? "", /"logo" shows "a\.png".*print-forms\/images/);
+  const large = formWith(image("a.png"), ["print-forms/images/a.png", "x".repeat(1_048_577)]);
+  assert.match(large[0]?.message ?? "", /1048577 bytes.*PNG.*1048576/);
+  const [unexpected] = formWith("{}", [`${FORM}/index.js`, ""]);
+  assert.match(unexpected?.message ?? "", /LAYOUT has form\.json, layout\.json/);
+  const [mismatch] = check([`${FORM}/form.json`, '{ "kind": "NONE", "name": "Tag", "table": "library.shelves" }']);
+  assert.match(mismatch?.message ?? "", /print-forms\/library\.shelves\/tag/);
+});
+
 test("at most a thousand problems are reported", () => {
   const params = Array.from({ length: 5000 }, () => "{}").join();
   const text = `{ "name": "A", "params": [${params}] }`;
@@ -148,6 +194,33 @@ test("a project checks its own folder", (context) => {
   );
 });
 
+test("a project checks the print forms of its own folder", (context) => {
+  const form = '{ "kind": "LAYOUT", "name": "Tag", "table": "library.books" }';
+  const layout = (name: string) => `{ "elements": [{ "kind": "image", "id": "logo", "image": "${name}" }] }`;
+  const root = folder(context, {
+    [`${FORM}/form.json`]: form,
+    [`${FORM}/layout.json`]: layout("logo.png"),
+    [`${FORM}/node_modules/x/form.json`]: "{}",
+    "print-forms/library.books/card/form.json": form,
+    "print-forms/library.books/card/layout.json": layout("drawing.svg"),
+    "print-forms/library.books/card/Calculation.js": "",
+    "print-forms/images/logo.png": "x",
+    "print-forms/images/drawing.svg": "x",
+    "print-forms/images/Stamp.png": "x",
+    "print-forms/README.md": "",
+  });
+  assert.deepEqual(
+    loadProject(root)
+      .check()
+      .map(({ file, code }) => [file, code]),
+    [
+      ["print-forms/images/Stamp.png", "InvalidPictureName"],
+      ["print-forms/images/drawing.svg", "InvalidPictureName"],
+      ["print-forms/library.books/card/Calculation.js", "UnexpectedFile"],
+    ],
+  );
+});
+
 test(
   "a symbolic link where a file of the format would be is a problem",
   { skip: process.platform === "win32" && "creating a link needs a privilege there" },
@@ -159,16 +232,32 @@ test(
       "shared/a/index.js": "",
       "shared/b/snippet.json": '{ "name": "B" }',
       "notes.md": "",
+      "logo.png": "",
+      "form/form.json": "{",
+      "print-forms/library.books/tag/form.json": '{ "kind": "LAYOUT", "name": "Tag", "table": "library.books" }',
+      "print-forms/library.books/tag/README.md": "",
+      "print-forms/images/README.md": "",
     });
     symlinkSync("../code", join(root, "shared/linked"));
     symlinkSync("../a/index.js", join(root, "shared/b/index.js"));
     symlinkSync("../../notes.md", join(root, "shared/a/README.md"));
     symlinkSync("../notes.md", join(root, "shared/README.md"));
+    symlinkSync("../../../notes.md", join(root, "print-forms/library.books/tag/layout.json"));
+    symlinkSync("../../../notes.md", join(root, "print-forms/library.books/tag/notes.md"));
+    symlinkSync("../../form", join(root, "print-forms/library.books/linked"));
+    symlinkSync("../../logo.png", join(root, "print-forms/images/logo.png"));
+    symlinkSync("../../notes.md", join(root, "print-forms/images/notes.md"));
+    symlinkSync("../notes.md", join(root, "print-forms/README.md"));
     assert.deepEqual(
       loadProject(root)
         .check()
         .map(({ file, code }) => [file, code]),
       [
+        ["print-forms/README.md", "SymbolicLink"],
+        ["print-forms/images/logo.png", "SymbolicLink"],
+        ["print-forms/library.books/linked", "SymbolicLink"],
+        ["print-forms/library.books/tag/layout.json", "SymbolicLink"],
+        ["shared/README.md", "SymbolicLink"],
         ["shared/b/index.js", "SymbolicLink"],
         ["shared/linked", "SymbolicLink"],
       ],

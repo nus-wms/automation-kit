@@ -40,6 +40,24 @@ test("a project in order has no problems, and all of it is checked", (context) =
   assert.deepEqual(project(context).review(), { problems: [], unchecked: [] });
 });
 
+test("the code of print forms is told as not checked, and a layout alone is not", (context) => {
+  const form = (kind: string) => `{ "kind": "${kind}", "name": "Tag", "table": "library.books" }`;
+  const folder = "print-forms/library.books/tag";
+  const layout = { [`${folder}/form.json`]: form("LAYOUT"), [`${folder}/layout.json`]: "{}" };
+  assert.deepEqual(project(context, layout).review(), { problems: [], unchecked: [] });
+  for (const files of [
+    { ...layout, [`${folder}/calculation.js`]: "return {" },
+    { [`${folder}/form.json`]: form("SNIPPET"), [`${folder}/index.js`]: "return {" },
+  ]) {
+    const { problems, unchecked } = project(context, files).review();
+    assert.deepEqual(problems, []);
+    assert.deepEqual(
+      unchecked.map(({ file, what }) => [file, what]),
+      [["print-forms", "the code of print forms"]],
+    );
+  }
+});
+
 test("problems of the structure come alone", (context) => {
   const review = project(context, {
     [`${SHARED}/snippet.json`]: undefined,

@@ -8,10 +8,13 @@ import {
   layoutOf,
   nameOf,
   type ObjectFolder,
+  SHARED,
   SNIPPET_DESCRIPTOR,
   SOURCE,
   SUBSCRIPTION_DESCRIPTOR,
+  SUBSCRIPTIONS,
 } from "../check/layout.js";
+import { linksInPlace } from "../check/links.js";
 import { readTree, type Tree } from "../check/read-tree.js";
 import { type CompanyFile, DESCRIPTION, readCompany } from "../company/description.js";
 import { KitError } from "../errors.js";
@@ -34,7 +37,7 @@ export interface LeftOpen {
 export function generateTypes(root: string): LeftOpen[] {
   const left: LeftOpen[] = [];
   const { files, links } = readFolder(root, left);
-  left.push(...links.map(symbolicLink));
+  left.push(...linksInPlace(links, files).map(symbolicLink));
   const { snippets, subscriptions } = layoutOf(files);
   const read = readDescription(root);
   const company = "company" in read ? read.company : undefined;
@@ -76,10 +79,10 @@ export function generateTypes(root: string): LeftOpen[] {
   return left;
 }
 
-/** The files of the format; when one cannot be read, none is judged, or its absence would look like a mistake. */
+/** The files of the code the types are for; when one cannot be read, none is judged, or its absence would look like a mistake. */
 function readFolder(root: string, left: LeftOpen[]): Tree {
   try {
-    return readTree(root);
+    return readTree(root, [SHARED, SUBSCRIPTIONS]);
   } catch (error) {
     const { path, message } = error as NodeJS.ErrnoException;
     if (path === undefined) throw error;
