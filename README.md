@@ -10,6 +10,8 @@ npm install --save-dev @nus-wms/automation-kit
 Node 26 or later. The code runs around the same script WMS itself puts around it, and both sides run one set of
 [scenarios](scenarios), so what passes here behaves the same there, with these exceptions.
 
+The kit also checks that WMS can take the folder of the project, [print forms](#print-forms) included.
+
 ## What the kit does not imitate
 
 The check WMS makes when it takes your code is the final judge. The kit does not imitate:
@@ -27,6 +29,13 @@ The check WMS makes when it takes your code is the final judge. The kit does not
   [the check](#checking-the-project) finds it, a run does not.
 - **Some checks of a save.** WMS also warns of what looks like a secret in the code, and refuses syntax its engine does
   not know. It judges the files that changed, the kit all of them.
+- **The code of print forms.** The kit neither runs nor judges it, and `check` says so under "Not checked".
+- **A layout.** The kit finds the pictures it names and leaves the rest to WMS: its fields, its limits, how it prints. A
+  file that is JSON and no layout passes here.
+- **A picture**, beyond the name and the size of its file: whether it opens, is of the type its name says, stands upright
+  and has sides WMS takes.
+- **The size of the whole project.** WMS reads a limited number of files and bytes at once. The kit counts the
+  automations, the print forms, and each file by itself.
 
 The kit is no sandbox either: it runs your code with your rights.
 
@@ -49,7 +58,7 @@ Code without an `export default`, whose `return` stands outside a function, work
 
 ## The first test
 
-The project is the folder with `wms-automation.json`. Its `package.json`:
+The project is the folder with `wms-config.json`, which says `{ "format": 2 }`. Its `package.json`:
 
 ```json
 {
@@ -60,7 +69,7 @@ The project is the folder with `wms-automation.json`. Its `package.json`:
     "pretest": "wms-automation types",
     "test": "wms-automation check && node --test"
   },
-  "devDependencies": { "@nus-wms/automation-kit": "^1.2.0" }
+  "devDependencies": { "@nus-wms/automation-kit": "^2.0.0" }
 }
 ```
 
@@ -90,7 +99,7 @@ two runners keep the kit from setting it: with Vitest use `pool: "forks"`, and s
 
 ## Running code
 
-`loadProject(directory?)` finds the nearest folder with `wms-automation.json`, from the working directory up.
+`loadProject(directory?)` finds the nearest folder with `wms-config.json`, from the working directory up.
 
 - `project.subscription(key).run(options)` runs a subscription by the name of its folder.
 - `project.snippet(code).run({ input, … })` runs a shared snippet as a call with `input` does: its parameters are checked.
@@ -164,7 +173,8 @@ shared/printLabel/snippet.json:5  "params[1].type" must be one of STRING, NUMBER
 ```
 
 It tells what WMS would refuse the folder for. First comes the structure: a misplaced or misspelt descriptor, a name WMS
-does not take, a file too large. Once that is in order, the code:
+does not take, a file too large, a symbolic link, a missing file of a [print form](#print-forms). Once that is in order,
+the code of automations:
 
 - a field path of `event.get` that leads nowhere, or is not written as a plain text;
 - a connection, a variable or a shared snippet that is not there, or is named by a computed value;
@@ -191,6 +201,34 @@ exported the project may not read.
 
 The exit code is 1 when there are problems, and 2 when there is no project. In a test, `project.check()` answers the list
 of problems with `file`, `code`, `key`, `line` and `message`, and `project.review()` answers `{ problems, unchecked }`.
+
+## Print forms
+
+```
+print-forms/
+  library.books/          the table the form prints
+    shelf-tag/            the key of a form with a layout
+      form.json           kind, name, table; description, purpose, dataLanguage
+      layout.json
+      calculation.js      when the layout computes something
+    reader-card/          the key of a form that code prints
+      form.json
+      index.js
+  images/                 the pictures of all layouts
+    logo.png
+```
+
+The check of the structure knows these rules:
+
+- `kind` is `LAYOUT` or `SNIPPET`. A form has the files of its kind, named in lower case, and none of the other kind.
+- The folder of the table is the `table` of `form.json`. The key has a-z, digits and single hyphens between, at most 64
+  characters, and one key is one form, whatever its table.
+- A layout names a picture by its file in `print-forms/images/`: `"image": "logo.png"`. Several forms may name one file.
+- The name of a picture has a-z, digits, `-`, `_` and `.`, ends with `.png`, `.jpg` or `.jpeg`, and has at most 64
+  characters. A picture in use has at most 1 MB as PNG and 4 MB as JPEG, and no two of them have the same content.
+- `layout.json` has at most 4 MB, a file of code 64 KB, and a project 500 forms.
+
+WMS judges the rest when it takes the project: see [what the kit does not imitate](#what-the-kit-does-not-imitate).
 
 ## Types
 
@@ -239,6 +277,9 @@ caught error. `"lib"` keeps the types of a browser out, whose own `event` would 
 ## Versions
 
 A change that breaks tests written for the kit is a new major version.
+
+Version 2 reads projects of format 2, whose root has `wms-config.json`. A project with `wms-automation.json` is of
+format 1: export it from WMS again, or keep `"^1.2.0"` until your WMS exports format 2.
 
 [MIT](LICENSE). `runtime/decimal.mjs` is [decimal.js](https://github.com/MikeMcl/decimal.js), under its
 [own licence](runtime/decimal.LICENCE.md).

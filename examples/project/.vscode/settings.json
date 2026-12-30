@@ -16,6 +16,10 @@
     {
       "fileMatch": ["/subscriptions/*/*/subscription.json"],
       "url": "./.wms/schemas/subscription.schema.json"
+    },
+    {
+      "fileMatch": ["/print-forms/*/*/form.json"],
+      "url": "./.wms/schemas/form.schema.json"
     }
   ]
 }

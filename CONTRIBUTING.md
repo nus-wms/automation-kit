@@ -20,7 +20,7 @@ with the originals and fail on a difference.
 WMS runs these in its own tests, at a version of the kit it pins:
 
 - [scenarios](scenarios/README.md): what a run of the code does;
-- [structure cases](structure-cases/README.md): what is wrong with the folders and descriptors of a project;
+- [structure cases](structure-cases/README.md): what is wrong with the folders, descriptors and print forms of a project;
 - [source cases](source-cases/README.md): what is wrong with the code;
 - [path cases](path-cases/README.md): where a field path leads.
 

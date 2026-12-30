@@ -1,0 +1,7 @@
+{
+  "kind": "LAYOUT",
+  "name": "Shelf tag",
+  "description": "Goes on the shelf under the book.",
+  "table": "library.books",
+  "purpose": "label"
+}
