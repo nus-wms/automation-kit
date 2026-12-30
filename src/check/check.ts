@@ -38,11 +38,12 @@ export function checkFiles(files: Map<string, Uint8Array>, links: string[] = [])
   const limits = [limitProblem(layout), printFormLimit(forms)].filter((problem) => problem !== undefined);
   if (limits.length > 0) return limits;
   const linked = new Set(linksInPlace(links, files));
-  const problems = [...automationProblems(layout), ...printFormProblems(files, forms)];
-  // A link hides what is behind it: that it is not there is no problem of its own.
-  return [...[...linked].map(symbolicLink), ...problems.filter(({ file }) => !linked.has(file))]
-    .slice(0, MAX_PROBLEMS)
-    .sort(byPlace);
+  // Of each part no more than the limit, so that many problems of one do not hide those of the other.
+  const problems = [automationProblems(layout), printFormProblems(files, forms)]
+    .flatMap((part) => part.sort(byPlace).slice(0, MAX_PROBLEMS))
+    // A link hides what is behind it: that it is not there is no problem of its own.
+    .filter(({ file }) => !linked.has(file));
+  return [...[...linked].map(symbolicLink), ...problems].sort(byPlace).slice(0, MAX_PROBLEMS);
 }
 
 function automationProblems(layout: Layout): Problem[] {

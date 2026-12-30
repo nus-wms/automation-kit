@@ -1,4 +1,4 @@
-import { lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { symbolicLink } from "../check/check.js";
 import { reasonNoDescription, reasonNoEvent } from "../check/code.js";
@@ -37,7 +37,11 @@ export interface LeftOpen {
 export function generateTypes(root: string): LeftOpen[] {
   const left: LeftOpen[] = [];
   const { files, links } = readFolder(root, left);
-  left.push(...linksInPlace(links, files).map(symbolicLink));
+  left.push(
+    ...linksInPlace(links, files)
+      .filter((link) => mayHideCode(root, link))
+      .map(symbolicLink),
+  );
   const { snippets, subscriptions } = layoutOf(files);
   const read = readDescription(root);
   const company = "company" in read ? read.company : undefined;
@@ -78,6 +82,11 @@ export function generateTypes(root: string): LeftOpen[] {
   writeTypes(root, typeFiles(company, project));
   return left;
 }
+
+/** Whether the types could miss something behind the link: any other file is none of theirs. */
+const mayHideCode = (root: string, link: string): boolean =>
+  [SOURCE, SNIPPET_DESCRIPTOR, SUBSCRIPTION_DESCRIPTOR].includes(nameOf(link)) ||
+  !statSync(join(root, link), { throwIfNoEntry: false })?.isFile();
 
 /** The files of the code the types are for; when one cannot be read, none is judged, or its absence would look like a mistake. */
 function readFolder(root: string, left: LeftOpen[]): Tree {

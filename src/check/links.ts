@@ -6,7 +6,6 @@ import {
   MARKER,
   nameOf,
   type ObjectFolder,
-  parentOf,
   PICTURES,
   PRINT_FORMS,
   SHARED,
@@ -36,8 +35,9 @@ export function linksInPlace(links: string[], files: Map<string, Uint8Array>): s
     const depth = FOLDER_DEPTH[root];
     if (depth === undefined) return false;
     if (isDescriptorUnder(path, root) && !liesIn(path, root === PRINT_FORMS ? knownForms : known)) return true;
-    if (parentOf(path) === PICTURES) return isPicture(nameOf(path));
-    if (path.startsWith(`${PICTURES}/`)) return false;
+    if (root === PRINT_FORMS && segments.length > 2 && segments[1] === nameOf(PICTURES)) {
+      return segments.length === 3 && isPicture(nameOf(path));
+    }
     if (segments.length <= depth) return true;
     if (segments.length > depth + 1) return false;
     const name = nameOf(path);

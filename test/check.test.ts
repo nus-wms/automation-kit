@@ -14,6 +14,7 @@ type Content = string | { base64: string; bytes?: number } | { text: string; tim
 interface Case {
   about: string;
   files: Record<string, Content>;
+  links?: string[];
   problems: { code: string; file: string; key?: string }[];
 }
 
@@ -43,9 +44,11 @@ test("there are cases of both parts of a project", () => {
 
 for (const name of names) {
   test(`structure ${name}`, () => {
-    const { about, files, problems, ...unknown } = JSON.parse(readFileSync(new URL(name, CASES), "utf8")) as Case;
+    const { about, files, links, problems, ...unknown } = JSON.parse(
+      readFileSync(new URL(name, CASES), "utf8"),
+    ) as Case;
     assert.deepEqual(unknown, {});
-    const found = checkFiles(new Map(Object.entries(files).map(([path, content]) => [path, bytes(content)])));
+    const found = checkFiles(new Map(Object.entries(files).map(([path, content]) => [path, bytes(content)])), links);
     assert.deepEqual(compared(found), compared(problems), about);
     assert.deepEqual(
       found.map(({ file }) => file),
@@ -156,6 +159,62 @@ test("at most a thousand problems are reported", () => {
   const params = Array.from({ length: 5000 }, () => "{}").join();
   const text = `{ "name": "A", "params": [${params}] }`;
   assert.equal(check(["shared/a/snippet.json", text], ["shared/a/index.js", ""]).length, 1000);
+});
+
+test("many problems of the automations leave room for those of the print forms, which come first", () => {
+  const snippets = Array.from({ length: 300 }, (_, i): [string, string] => [
+    `shared/s${i}/snippet.json`,
+    '{ "a": 1, "b": 2, "c": 3 }',
+  ]);
+  const found = check(...snippets, [`${FORM}/form.json`, "{"]);
+  assert.equal(found.length, 1000);
+  assert.deepEqual([found[0]?.file, found[0]?.code], [`${FORM}/form.json`, "InvalidJson"]);
+});
+
+test("a name of characters nobody sees is blank in every descriptor", () => {
+  const problems = [
+    ...check(["shared/a/snippet.json", '{ "name": "\u200b" }'], ["shared/a/index.js", ""]),
+    ...check(
+      ["subscriptions/a.b/c/subscription.json", '{ "name": "\u200b", "event": "a.b.created" }'],
+      ["subscriptions/a.b/c/index.js", ""],
+    ),
+  ];
+  assert.deepEqual(
+    problems.map(({ code, key }) => [code, key]),
+    [
+      ["InvalidValue", "name"],
+      ["InvalidValue", "name"],
+    ],
+  );
+});
+
+test("a file of the folder of pictures that would stop the read is told, used or not", (context) => {
+  const images = "print-forms/images";
+  const root = folder(context, { [`${images}/source.psd`]: "x", [`${images}/notes.md`]: "x" });
+  writeFileSync(join(root, images, "source.psd"), Buffer.alloc(4_194_305));
+  writeFileSync(join(root, images, "poster.png"), Buffer.alloc(4_194_305));
+  writeFileSync(join(root, images, "largest.psd"), Buffer.alloc(4_194_304));
+  assert.deepEqual(
+    loadProject(root)
+      .check()
+      .map(({ file, code }) => [file, code]),
+    [
+      [`${images}/poster.png`, "FileTooLarge"],
+      [`${images}/source.psd`, "FileTooLarge"],
+    ],
+  );
+});
+
+test("a link named node_modules is a link, and a folder of that name is not looked into", (context) => {
+  const root = folder(context, { "notes.md": "", "shared/node_modules/a/snippet.json": "{" });
+  mkdirSync(join(root, "subscriptions"));
+  symlinkSync("../notes.md", join(root, "subscriptions/node_modules"));
+  assert.deepEqual(
+    loadProject(root)
+      .check()
+      .map(({ file, code }) => [file, code]),
+    [["subscriptions/node_modules", "SymbolicLink"]],
+  );
 });
 
 /** A folder on disk with `files`. */

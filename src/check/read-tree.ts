@@ -1,4 +1,4 @@
-import { type Dirent, readdirSync, readFileSync } from "node:fs";
+import { type Dirent, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
   FORM_FILES,
@@ -12,7 +12,7 @@ import {
   SUBSCRIPTION_DESCRIPTOR,
   SUBSCRIPTIONS,
 } from "./layout.js";
-import { isPicture } from "./pictures.js";
+import { isPicture, MAX_READ_BYTES } from "./pictures.js";
 
 /** What of a folder on disk the format is about. */
 export interface Tree {
@@ -35,16 +35,17 @@ export function readTree(root: string, roots: string[] = [SHARED, SUBSCRIPTIONS,
 }
 
 function add(tree: Tree, root: string, path: string, entry: Dirent): void {
-  if (entry.name === "node_modules") return;
   if (entry.isSymbolicLink()) {
     tree.links.push(path);
   } else if (entry.isDirectory()) {
+    if (entry.name === "node_modules") return;
     for (const child of entriesOf(join(root, path))) add(tree, root, `${path}/${child.name}`, child);
   } else if (path === MARKER || NAMES.includes(entry.name.toLowerCase()) || isPictureFile(path)) {
     tree.files.set(path, readFileSync(join(root, path)));
   } else if (parentOf(path) === PICTURES) {
-    // Its name alone is judged, once a layout takes it for a picture.
-    tree.files.set(path, new Uint8Array());
+    // Its name and size alone are judged, so what is in it is not read.
+    const { size } = statSync(join(root, path));
+    tree.files.set(path, new Uint8Array(Math.min(size, MAX_READ_BYTES + 1)));
   }
 }
 

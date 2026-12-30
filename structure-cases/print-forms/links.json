@@ -1,0 +1,31 @@
+{
+  "about": "A link where the format has a folder or a file; what is behind it is no problem of its own",
+  "files": {
+    "wms-config.json": "{ \"format\": 2 }",
+    "print-forms/workshop.orders/order-label/form.json": "{\"kind\": \"LAYOUT\", \"name\": \"Order label\", \"table\": \"workshop.orders\"}\n",
+    "print-forms/workshop.orders/order-label/calculation.js": "return { total: 1 };\n",
+    "print-forms/library.books/shelf-tag/form.json": "{\"kind\": \"SNIPPET\", \"name\": \"Shelf tag\", \"table\": \"library.books\"}\n",
+    "print-forms/library.books/shelf-tag/index.js": "return \"<h1>Shelf</h1>\";\n",
+    "print-forms/images/logo.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAAAAABX3VL4AAAADklEQVR42mNg+M/A8B8ABQEB/0ABe68AAAAASUVORK5CYII="
+    }
+  },
+  "links": [
+    "print-forms/README.md",
+    "print-forms/images/linked.png",
+    "print-forms/library.books/linked",
+    "print-forms/library.books/linked.md",
+    "print-forms/workshop.orders/order-label/layout.json",
+    "print-forms/library.books/shelf-tag/Layout.json",
+    "print-forms/images/old/form.json"
+  ],
+  "problems": [
+    { "code": "SymbolicLink", "file": "print-forms/README.md" },
+    { "code": "SymbolicLink", "file": "print-forms/images/linked.png" },
+    { "code": "SymbolicLink", "file": "print-forms/library.books/linked" },
+    { "code": "SymbolicLink", "file": "print-forms/library.books/linked.md" },
+    { "code": "SymbolicLink", "file": "print-forms/workshop.orders/order-label/layout.json" },
+    { "code": "SymbolicLink", "file": "print-forms/library.books/shelf-tag/Layout.json" },
+    { "code": "SymbolicLink", "file": "print-forms/images/old/form.json" }
+  ]
+}

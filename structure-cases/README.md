@@ -9,6 +9,7 @@ differ.
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `about`    | what the case shows                                                                                                                                         |
 | `files`    | the files by their paths: a text, `{ "text": …, "times": … }` for a repeated one, or `{ "base64": … }`, with `"bytes": …` filled up with zeros to that size |
+| `links`    | the paths that are symbolic links, if there are any                                                                                                         |
 | `problems` | the `code`, the `file` and, for a problem inside a descriptor, the `key`                                                                                    |
 
 Every problem is listed. The order within one file does not matter, and an unknown key fails the case on both sides.

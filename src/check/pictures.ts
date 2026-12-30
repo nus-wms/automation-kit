@@ -8,6 +8,8 @@ const NAME = /^[a-z0-9._-]+\.(png|jpg|jpeg)$/;
 const EXTENSION = /\.(png|jpg|jpeg)$/i;
 const MAX_PNG_BYTES = 1_048_576;
 const MAX_JPEG_BYTES = 4_194_304;
+/** WMS reads every file of the folder, whatever it is, and gives the whole read up at a larger one. */
+export const MAX_READ_BYTES = 4_194_304;
 
 /** Whether the file is taken for a picture, with a valid name or not. */
 export const isPicture = (name: string): boolean => EXTENSION.test(name);
@@ -44,6 +46,7 @@ export function pictureProblems(files: Map<string, Uint8Array>, uses: PictureUse
       problem(name, "DuplicatePicture", `${first} is the same picture: keep one, and name it in every layout`),
     ),
     ...printed.flatMap((name) => sizeProblems(name, folder.get(name)?.length ?? 0)),
+    ...[...folder].filter(([name, { length }]) => length > MAX_READ_BYTES && !printed.includes(name)).map(unreadable),
   ];
 }
 
@@ -57,6 +60,11 @@ const isValid = (name: string): boolean =>
 function missing({ layout, element, name }: PictureUse): Problem {
   const message = `The element "${element}" shows "${name}", and there is no such file in ${PICTURES}`;
   return { file: layout, code: "PictureMissing", message };
+}
+
+function unreadable([name]: [string, Uint8Array]): Problem {
+  const message = `WMS reads every file of this folder, used or not, of at most ${MAX_READ_BYTES} bytes: move this one out`;
+  return problem(name, "FileTooLarge", message);
 }
 
 function sizeProblems(name: string, bytes: number): Problem[] {

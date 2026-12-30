@@ -34,6 +34,8 @@ The check WMS makes when it takes your code is the final judge. The kit does not
   file that is JSON and no layout passes here.
 - **A picture**, beyond the name and the size of its file: whether it opens, is of the type its name says, stands upright
   and has sides WMS takes.
+- **JSON.** WMS also reads a descriptor with a line break or a tab inside a text. The kit calls it no JSON.
+- **A folder named `node_modules`** inside those of the project. The kit passes it by, WMS reads it as any other.
 - **The size of the whole project.** WMS reads a limited number of files and bytes at once. The kit counts the
   automations, the print forms, and each file by itself.
 
@@ -226,6 +228,7 @@ The check of the structure knows these rules:
 - A layout names a picture by its file in `print-forms/images/`: `"image": "logo.png"`. Several forms may name one file.
 - The name of a picture has a-z, digits, `-`, `_` and `.`, ends with `.png`, `.jpg` or `.jpeg`, and has at most 64
   characters. A picture in use has at most 1 MB as PNG and 4 MB as JPEG, and no two of them have the same content.
+- No other file in `print-forms/images/` is over 4 MB: WMS reads the folder whole and stops at a larger one.
 - `layout.json` has at most 4 MB, a file of code 64 KB, and a project 500 forms.
 
 WMS judges the rest when it takes the project: see [what the kit does not imitate](#what-the-kit-does-not-imitate).

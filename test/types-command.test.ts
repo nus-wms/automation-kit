@@ -330,7 +330,9 @@ test("a file the user may not read is told and does not fail an install", { skip
 test("a linked folder, which WMS does not read, is told", (context) => {
   const root = project(context, { "elsewhere/snippet.json": '{ "name": "Elsewhere" }', "elsewhere/index.js": right });
   symlinkSync(join(root, "elsewhere"), join(root, "shared/linked"), "junction");
+  symlinkSync(join(root, "elsewhere/snippet.json"), join(root, "shared/README.md"));
   const { status, out } = types(root);
   assert.equal(status, 0);
   assert.match(out, /Left open:\nshared\/linked {2}\S/);
+  assert.doesNotMatch(out, /README/);
 });

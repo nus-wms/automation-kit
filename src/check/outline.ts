@@ -27,7 +27,8 @@ interface Level {
   index: number;
 }
 
-export function outline(text: string): Outline {
+/** Of a descriptor with parameters, `withParams`, the keys of each parameter are told too. */
+export function outline(text: string, withParams = false): Outline {
   const lines = new Map<string, number>();
   const repeated = new Set<string>();
   const literals = new Map<string, string>();
@@ -52,7 +53,7 @@ export function outline(text: string): Outline {
     return true;
   };
   const open = (isObject: boolean): boolean => {
-    const prefix = prefixOf(levels, isObject);
+    const prefix = prefixOf(levels, isObject, withParams);
     if (!value()) return false;
     levels.push({ isObject, ...(prefix !== undefined && { prefix }), keys: new Set(), key: "", index: 0 });
     expected = isObject ? "key or }" : "value or ]";
@@ -115,9 +116,10 @@ export function outline(text: string): Outline {
 }
 
 /** What the paths inside a new level start with. A descriptor has its own keys and those of its parameters. */
-function prefixOf(levels: Level[], isObject: boolean): string | undefined {
+function prefixOf(levels: Level[], isObject: boolean, withParams: boolean): string | undefined {
   const parent = levels.at(-1);
   if (!parent) return isObject ? "" : undefined;
+  if (!withParams) return undefined;
   if (levels.length === 1 && !isObject && parent.prefix === "" && parent.key === PARAMS) return PARAMS;
   if (levels.length === 2 && isObject && parent.prefix === PARAMS) return `${PARAMS}[${parent.index}].`;
   return undefined;

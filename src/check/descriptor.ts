@@ -24,7 +24,7 @@ export function readDescriptor(file: string, content: Uint8Array, kind: Descript
   const decoded = textOf(content);
   if (decoded === undefined) return { problems: [notText(file)] };
   const text = decoded.replace(/^\uFEFF/, "");
-  const places = outline(text);
+  const places = outline(text, kind !== "form");
   let value: unknown;
   try {
     value = JSON.parse(text);
@@ -145,7 +145,8 @@ function contentProblems(value: object, kind: DescriptorKind): KeyProblem[] {
   const { params } = value as { params?: unknown };
   const list = Array.isArray(params) ? (params as unknown[]) : [];
   const names = new Set<string>();
-  const problems = unstorable(value, TEXTS[kind], "");
+  const problems = [...unstorable(value, TEXTS[kind], ""), ...invisible(value, NOT_BLANK[kind])];
+  if (kind === "form") return problems;
   list.forEach((param, index) => {
     if (typeof param !== "object" || param === null) return;
     problems.push(...unstorable(param, PARAM_TEXTS, `params[${index}].`));
@@ -164,6 +165,23 @@ const TEXTS: Record<DescriptorKind, string[]> = {
   subscription: ["$schema", "name", "event"],
   form: ["$schema", "name", "description", "table", "purpose", "dataLanguage"],
 };
+/** The texts WMS cleans of what nobody sees before it looks whether they are blank. */
+const NOT_BLANK: Record<DescriptorKind, string[]> = {
+  "wms-config": [],
+  snippet: ["name"],
+  subscription: ["name"],
+  form: ["name", "dataLanguage"],
+};
+const INVISIBLE = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/gu;
+
+function invisible(value: object, texts: string[]): KeyProblem[] {
+  return Object.entries(value)
+    .filter(
+      ([key, text]) => texts.includes(key) && typeof text === "string" && text.replace(INVISIBLE, " ").trim() === "",
+    )
+    .map(([key]) => ({ code: "InvalidValue", key, message: patternMessage(key, "\\S") }));
+}
+
 const PARAM_TEXTS = ["name", "type", "description"];
 
 function unstorable(value: object, texts: string[], inside: string): KeyProblem[] {
