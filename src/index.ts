@@ -19,6 +19,8 @@ export type {
   Frame,
   LogLine,
   ParameterFailure,
+  PrintRef,
+  PrintRow,
   Reply,
   SentRequest,
   Stub,

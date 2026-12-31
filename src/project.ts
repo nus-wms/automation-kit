@@ -4,9 +4,13 @@ import { checkFiles, EXPORT_AGAIN, type Problem } from "./check/check.js";
 import { type Review, reviewCode } from "./check/code.js";
 import { type DescriptorKind, readDescriptor } from "./check/descriptor.js";
 import {
+  CALCULATION,
+  FORM_DESCRIPTOR,
+  FORM_FILES,
   MARKER,
   nameOf,
   OLD_MARKER,
+  PRINT_FORMS,
   SHARED,
   SNIPPET_DESCRIPTOR,
   SOURCE,
@@ -26,6 +30,7 @@ import {
   type SharedSource,
   type Stub,
 } from "./run/execute.js";
+import { missingValue, object, PRINT_OPTIONS, printData, type PrintOptions } from "./run/print-data.js";
 import { type Places, SnippetError } from "./snippet-error.js";
 
 const TIME_LIMIT_MS = 5000;
@@ -52,11 +57,14 @@ export interface SnippetOptions extends Setup {
   input?: object;
 }
 
+/** The print data of a run beside what every run takes; the calculation of a layout has no `connections`. */
+export interface PrintFormOptions extends Setup, PrintOptions {}
+
 /** What the code did. */
 export interface Run {
   requests: SentRequest[];
   logs: LogLine[];
-  /** What a shared snippet returned; absent when it returned nothing. */
+  /** What a shared snippet or the calculation of a layout returned; absent when it returned nothing. */
   result?: unknown;
 }
 
@@ -70,11 +78,17 @@ export interface RunnableSnippet {
   run(options?: SnippetOptions): Run;
 }
 
-/** A folder with the code of a company's automations. */
+export interface RunnablePrintForm {
+  /** Runs the code of the form, or the calculation of its layout; throws a `SnippetError` for an error it did not catch. */
+  run(options?: PrintFormOptions): Run;
+}
+
+/** A folder with the code of a company's automations and print forms. */
 export interface Project {
   readonly root: string;
   subscription(key: string): RunnableSubscription;
   snippet(code: string): RunnableSnippet;
+  printForm(key: string): RunnablePrintForm;
   /** What WMS would refuse the folder for; nothing when it is in order. */
   check(): Problem[];
   /** The same problems with what could not be checked, such as field paths without a description of the company. */
@@ -105,16 +119,10 @@ class Folder implements Project {
   }
 
   subscription(key: string): RunnableSubscription {
-    const found = this.#folders(SUBSCRIPTIONS).flatMap((entity) =>
-      this.#folders(`${SUBSCRIPTIONS}/${entity}`, SUBSCRIPTION_DESCRIPTOR).map((name) => `${entity}/${name}`),
-    );
-    const alike = found.filter((path) => nameOf(path) === key);
-    const [folder] = alike;
-    if (folder === undefined) throw unknown("subscription", key, found.map(nameOf));
-    if (alike.length > 1) throw new KitError(`Subscription "${key}" is there twice: ${alike.map(under).join(", ")}`);
-    const file = `${under(folder)}/index.js`;
-    const source = { file: join(this.root, file), code: this.#text(file) };
-    const { event: type } = this.#descriptor(`${under(folder)}/subscription.json`, "subscription", "event");
+    const folder = this.#keyed(SUBSCRIPTIONS, [SUBSCRIPTION_DESCRIPTOR, SOURCE], "subscription", key);
+    const file = `${folder}/${SOURCE}`;
+    const source = this.#source(file);
+    const { event: type } = this.#descriptor(`${folder}/${SUBSCRIPTION_DESCRIPTOR}`, "subscription", ["event"]);
     return {
       run: (options = {}) => {
         const { event = {}, fields = {}, ...setup } = known(options, ["event", "fields"]);
@@ -143,6 +151,26 @@ class Folder implements Project {
     };
   }
 
+  printForm(key: string): RunnablePrintForm {
+    const folder = this.#keyed(PRINT_FORMS, FORM_FILES, "print form", key);
+    const { kind, name } = this.#descriptor(`${folder}/${FORM_DESCRIPTOR}`, "form", ["kind", "name"]);
+    const compute = kind === "LAYOUT";
+    const file = `${folder}/${compute ? CALCULATION : SOURCE}`;
+    if (compute && !existsSync(join(this.root, file))) {
+      throw new KitError(`Print form "${key}" has no code to run: a layout has it in ${file}`);
+    }
+    const source = this.#source(file);
+    return {
+      run: (options = {}) => {
+        if (compute && Object.hasOwn(options, "connections")) {
+          throw new KitError(`A run of "${key}" has no option "connections": the calculation of a layout calls none`);
+        }
+        const input = printData(known(options, PRINT_OPTIONS), String(name));
+        return this.#run({ kind: "form", source, input, compute }, options, file);
+      },
+    };
+  }
+
   check(): Problem[] {
     return this.review().problems;
   }
@@ -164,6 +192,8 @@ class Folder implements Project {
     const { error, ...outcome } = execute({ entry, snippets: this.#shared(), variables, connections, limitMs });
     const { requests, logs, result } = outcome;
     if (!error) return { requests, logs, ...(result !== undefined && { result }) };
+    const missing = entry.kind === "form" ? missingValue(error.message) : undefined;
+    if (missing) throw missing;
     const places: Places = {
       root: this.root,
       fileOf: (frame) => (frame?.snippet === undefined ? file : sharedFile(frame.snippet)),
@@ -173,24 +203,37 @@ class Folder implements Project {
 
   /** Every shared snippet of the working tree: the code may call any of them. */
   #shared(): SharedSource[] {
-    this.#snippets ??= this.#folders(SHARED, SNIPPET_DESCRIPTOR).map((snippet) => {
-      const { params = [] } = this.#descriptor(`${SHARED}/${snippet}/snippet.json`, "snippet", "params");
-      const file = sharedFile(snippet);
-      return { snippet, params: params as SharedSource["params"], file: join(this.root, file), code: this.#text(file) };
+    this.#snippets ??= this.#folders(SHARED, [SNIPPET_DESCRIPTOR, SOURCE]).map((snippet) => {
+      const { params = [] } = this.#descriptor(`${SHARED}/${snippet}/snippet.json`, "snippet", ["params"]);
+      return { snippet, params: params as SharedSource["params"], ...this.#source(sharedFile(snippet)) };
     });
     return this.#snippets;
   }
 
-  /** The names of the folders in `path`; with a `descriptor`, of those WMS reads: they hold it or the code. */
-  #folders(path: string, descriptor?: string): string[] {
+  /** The folder named `key` two levels under `root`; a key is unique whatever the folder above it. */
+  #keyed(root: string, files: string[], what: string, key: string): string {
+    const found = this.#folders(root).flatMap((group) =>
+      this.#folders(`${root}/${group}`, files).map((name) => `${root}/${group}/${name}`),
+    );
+    const alike = found.filter((path) => nameOf(path) === key);
+    const [folder] = alike;
+    if (folder === undefined) throw unknown(what, key, found.map(nameOf));
+    if (alike.length > 1) throw new KitError(`The ${what} "${key}" is there twice: ${alike.join(", ")}`);
+    return folder;
+  }
+
+  #source(file: string): { file: string; code: string } {
+    return { file: join(this.root, file), code: this.#text(file) };
+  }
+
+  /** The names of the folders in `path`; with `files`, of those WMS reads: they hold any of these. */
+  #folders(path: string, files?: string[]): string[] {
     const names = this.#entries(path)
       .filter((entry) => entry.isDirectory())
       .map(({ name }) => name)
       .sort();
-    if (descriptor === undefined) return names;
-    return names.filter((name) =>
-      this.#entries(`${path}/${name}`).some((entry) => [descriptor, SOURCE].includes(entry.name)),
-    );
+    if (files === undefined) return names;
+    return names.filter((name) => this.#entries(`${path}/${name}`).some((entry) => files.includes(entry.name)));
   }
 
   #entries(path: string): Dirent[] {
@@ -202,10 +245,12 @@ class Folder implements Project {
     }
   }
 
-  /** The descriptor, once `key`, the one the run needs, is in order; the rest is for the check to judge. */
-  #descriptor(file: string, kind: DescriptorKind, key: string): Record<string, unknown> {
+  /** The descriptor, once the `keys` the run needs are in order; the rest is for the check to judge. */
+  #descriptor(file: string, kind: DescriptorKind, keys: string[]): Record<string, unknown> {
     const { value, problems } = readDescriptor(file, this.#bytes(file), kind);
-    const problem = problems.find((found) => found.key === undefined || new RegExp(`^${key}\\b`).test(found.key));
+    const problem = problems.find(
+      (found) => found.key === undefined || new RegExp(`^(${keys.join("|")})\\b`).test(found.key),
+    );
     if (!value || problem) throw new KitError(problem ? `${placeOf(problem)}  ${problem.message}` : file);
     return value;
   }
@@ -224,7 +269,6 @@ class Folder implements Project {
   }
 }
 
-const under = (path: string): string => `${SUBSCRIPTIONS}/${path}`;
 const sharedFile = (snippet: string): string => `${SHARED}/${snippet}/index.js`;
 
 /** The event with what WMS puts into every one. */
@@ -247,11 +291,6 @@ function known<T extends Setup>(options: T, own: string[]): T {
   const wrong = Object.keys(object("The options of a run", options)).find((key) => !keys.includes(key));
   if (wrong !== undefined) throw new KitError(`A run has no option "${wrong}": it takes ${keys.join(", ")}`);
   return options;
-}
-
-function object(what: string, value: unknown): object {
-  if (typeof value === "object" && value !== null && !Array.isArray(value)) return value;
-  throw new KitError(`${what}: an object is expected, not ${Array.isArray(value) ? "a list" : String(value)}`);
 }
 
 function unknown(what: string, name: string, there: string[]): KitError {
