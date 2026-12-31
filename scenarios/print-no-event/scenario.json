@@ -1,0 +1,23 @@
+{
+  "about": "a print form has no event",
+  "entry": {
+    "print": {
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "undefined object"
+      }
+    ]
+  }
+}

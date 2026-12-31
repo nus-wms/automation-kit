@@ -1,0 +1,83 @@
+{
+  "about": "input gives the code of a print form its header, labels, lists, pages, copies, user, form and language",
+  "entry": {
+    "print": {
+      "fields": {
+        "title": "Dune",
+        "title[uk]": "Дюна",
+        "state": "LOANED",
+        "shelfId.code": null
+      },
+      "labels": {
+        "state": "On loan",
+        "shelfId.code": null
+      },
+      "lists": {
+        "loans": [
+          {
+            "fields": {
+              "readerId.name": "Ann",
+              "days": 3
+            },
+            "labels": {
+              "days": "3 days"
+            }
+          },
+          {
+            "fields": {
+              "readerId.name": "Bob",
+              "days": 0
+            },
+            "labels": {
+              "days": null
+            }
+          }
+        ],
+        "holds": []
+      },
+      "pages": [
+        {
+          "code": "B-1"
+        },
+        {
+          "code": "B-2",
+          "note": "fragile"
+        }
+      ],
+      "copies": 2,
+      "language": "uk",
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "Dune Дюна LOANED On loan"
+      },
+      {
+        "level": "INFO",
+        "text": "null null"
+      },
+      {
+        "level": "INFO",
+        "text": "[[\"Ann\",3,\"3 days\"],[\"Bob\",0,null]]"
+      },
+      {
+        "level": "INFO",
+        "text": "0 [{\"code\":\"B-1\"},{\"code\":\"B-2\",\"note\":\"fragile\"}] 2"
+      },
+      {
+        "level": "INFO",
+        "text": "{\"id\":\"u-1\",\"name\":\"Ann\"} {\"id\":\"f-1\",\"name\":\"Reader's card\"} uk"
+      }
+    ]
+  }
+}

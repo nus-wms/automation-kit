@@ -1,0 +1,36 @@
+{
+  "about": "an uncaught error of input fails the run at its line",
+  "entry": {
+    "print": {
+      "fields": {
+        "title": "Dune"
+      },
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: Field \"shelfId.code\" is not in this print's input",
+      "line": 3,
+      "frames": [
+        {
+          "line": 3
+        }
+      ]
+    },
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "Dune"
+      }
+    ]
+  }
+}

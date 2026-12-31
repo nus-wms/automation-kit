@@ -1,0 +1,55 @@
+{
+  "about": "a field, a label, a list or a value of a row the input does not hold is an error that names it",
+  "entry": {
+    "print": {
+      "fields": {
+        "title": "Dune"
+      },
+      "lists": {
+        "loans": [
+          {
+            "fields": {
+              "readerId.name": "Ann"
+            }
+          }
+        ]
+      },
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "Error: Field \"shelfId.code\" is not in this print's input"
+      },
+      {
+        "level": "INFO",
+        "text": "Error: Label of \"title\" is not in this print's input"
+      },
+      {
+        "level": "INFO",
+        "text": "Error: List \"holds\" is not in this print's input"
+      },
+      {
+        "level": "INFO",
+        "text": "Error: Field \"title\" is not in the rows of list \"loans\""
+      },
+      {
+        "level": "INFO",
+        "text": "Error: Label of \"readerId.name\" is not in the rows of list \"loans\""
+      },
+      {
+        "level": "INFO",
+        "text": "Error: Field \"undefined\" is not in this print's input"
+      }
+    ]
+  }
+}

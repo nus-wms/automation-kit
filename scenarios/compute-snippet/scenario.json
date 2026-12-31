@@ -1,0 +1,78 @@
+{
+  "about": "a calculation calls shared snippets and reads variables",
+  "entry": {
+    "compute": {
+      "fields": {
+        "title": "Dune",
+        "title[uk]": "Дюна",
+        "state": "LOANED",
+        "shelfId.code": null
+      },
+      "labels": {
+        "state": "On loan",
+        "shelfId.code": null
+      },
+      "lists": {
+        "loans": [
+          {
+            "fields": {
+              "readerId.name": "Ann",
+              "days": 3
+            },
+            "labels": {
+              "days": "3 days"
+            }
+          },
+          {
+            "fields": {
+              "readerId.name": "Bob",
+              "days": 0
+            },
+            "labels": {
+              "days": null
+            }
+          }
+        ],
+        "holds": []
+      },
+      "pages": [
+        {
+          "code": "B-1"
+        },
+        {
+          "code": "B-2",
+          "note": "fragile"
+        }
+      ],
+      "copies": 2,
+      "language": "uk",
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "snippets": {
+    "shelf": [
+      {
+        "name": "code",
+        "type": "STRING",
+        "required": true
+      }
+    ]
+  },
+  "variables": {
+    "HALL": ", hall 2"
+  },
+  "expect": {
+    "result": {
+      "fields": {
+        "shelf": "shelf B-1, hall 2"
+      }
+    }
+  }
+}

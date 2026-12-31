@@ -1,0 +1,22 @@
+{
+  "about": "a value that cannot be written as JSON fails the calculation",
+  "entry": {
+    "compute": {
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": null,
+      "frames": []
+    }
+  }
+}

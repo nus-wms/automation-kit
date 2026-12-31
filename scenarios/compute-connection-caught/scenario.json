@@ -1,0 +1,25 @@
+{
+  "about": "a calculation that catches the refusal still answers its value",
+  "entry": {
+    "compute": {
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "connections": {
+    "print-server": [{}]
+  },
+  "expect": {
+    "result": {
+      "fields": {
+        "refused": "A print form's calculation cannot call connections"
+      }
+    }
+  }
+}

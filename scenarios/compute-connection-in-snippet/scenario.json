@@ -1,0 +1,38 @@
+{
+  "about": "a shared snippet a calculation calls cannot call a connection either",
+  "entry": {
+    "compute": {
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "snippets": {
+    "send": []
+  },
+  "connections": {
+    "print-server": [{}]
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: A print form's calculation cannot call connections",
+      "line": 1,
+      "frames": [
+        {
+          "snippet": "send",
+          "line": 2
+        },
+        {
+          "line": 1
+        }
+      ],
+      "connection": "print-server"
+    }
+  }
+}

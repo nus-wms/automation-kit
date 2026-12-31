@@ -1,0 +1,31 @@
+{
+  "about": "a calculation cannot call a connection",
+  "entry": {
+    "compute": {
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "connections": {
+    "print-server": [{}]
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: A print form's calculation cannot call connections",
+      "line": 2,
+      "frames": [
+        {
+          "line": 2
+        }
+      ],
+      "connection": "print-server"
+    }
+  }
+}

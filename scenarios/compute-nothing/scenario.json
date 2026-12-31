@@ -1,0 +1,23 @@
+{
+  "about": "a calculation that returns nothing has no result",
+  "entry": {
+    "compute": {
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "ran"
+      }
+    ]
+  }
+}
