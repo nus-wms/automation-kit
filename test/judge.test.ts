@@ -1,16 +1,25 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { judge, type PathVerdict, type SourceProblem, type Surroundings } from "../src/check/source/judge.js";
+import {
+  type Code,
+  judge,
+  type PathVerdict,
+  type SourceProblem,
+  type Surroundings,
+} from "../src/check/source/judge.js";
 
 const around: Surroundings = {
   connections: new Set(["chat"]),
   variables: new Set(["PRINTER"]),
   snippets: new Map(),
-  path: () => ({ ok: true }),
 };
+const right = (): PathVerdict => ({ ok: true });
 
+const subscription = (code: string, path: (path: string) => PathVerdict = right): Code => {
+  return { kind: "subscription", code, file: "index.js", path };
+};
 const problems = (code: string, more: Partial<Surroundings> = {}): SourceProblem[] =>
-  judge({ code, file: "index.js" }, { ...around, ...more }).problems;
+  judge(subscription(code), { ...around, ...more }).problems;
 
 const brief = (found: SourceProblem[]): [string, number | undefined][] => found.map(({ code, line }) => [code, line]);
 
@@ -26,14 +35,14 @@ test("without the company's names only the way they are written is judged", () =
   const { connections, variables, ...unnamed } = around;
   assert.ok(connections && variables);
   const code = "wms.connections.fax.get('/');\nwms.connections[name].get('/');\nwms.log(wms.variables.NONE);";
-  assert.deepEqual(brief(judge({ code, file: "index.js" }, unnamed).problems), [["DynamicConnection", 2]]);
+  assert.deepEqual(brief(judge(subscription(code), unnamed).problems), [["DynamicConnection", 2]]);
 });
 
 test("a path that cannot be judged is told once and is no problem", () => {
   const path = (asked: string): PathVerdict =>
     asked === "data.lotId.name" ? { unchecked: "no such object" } : { ok: true };
   const code = "event.get('data.code');\nevent.get('data.lotId.name');\nevent.get('data.lotId.name');";
-  assert.deepEqual(judge({ code, file: "index.js" }, { ...around, path }), {
+  assert.deepEqual(judge(subscription(code, path), around), {
     problems: [],
     unchecked: [{ line: 2, path: "data.lotId.name", reason: "no such object" }],
   });
@@ -42,7 +51,9 @@ test("a path that cannot be judged is told once and is no problem", () => {
 test("a path that leads to no field is a problem where it is read first", () => {
   const path = (): PathVerdict => ({ code: "UnknownField", message: "There is no such field" });
   const code = "\nevent.get('data.cod');\nevent.get('data.cod');";
-  assert.deepEqual(problems(code, { path }), [{ code: "UnknownField", line: 2, message: "There is no such field" }]);
+  assert.deepEqual(judge(subscription(code, path), around).problems, [
+    { code: "UnknownField", line: 2, message: "There is no such field" },
+  ]);
 });
 
 test("an unknown name tells what there is and to export again", () => {
@@ -65,6 +76,9 @@ test("the shared snippets of a large project are judged in a moment of work", ()
     imports: [],
     dynamicImports: [],
     inputUses: [],
+    printCalls: [],
+    dynamicPrintCalls: [],
+    returns: [],
     references: calls.map((name) => ({ line: 1, kind: "snippet" as const, name })),
   });
   const names = Array.from({ length: 30 }, (_, index) => `s${index}`);
@@ -76,4 +90,40 @@ test("the shared snippets of a large project are judged in a moment of work", ()
     ["TooDeepChain", 1],
     ["TooManySnippets", undefined],
   ]);
+});
+
+test("a row's path is judged by the lists of the table the code opens", () => {
+  const asked: unknown[] = [];
+  const row = (lists: string[], path: string): PathVerdict => {
+    asked.push([lists, path]);
+    return path === "days" ? { ok: true } : { code: "UnknownField", message: "There is no such field" };
+  };
+  const code =
+    'const rows = [input.rows("loans"), input.rows("holds"), input.rows("none")];\nr.field("days");\nr.label("day");';
+  const form = (scope: object): Code => ({
+    kind: "form",
+    code,
+    file: "index.js",
+    scope: { path: right, row, ...scope },
+  });
+  assert.deepEqual(brief(judge(form({ lists: new Set(["loans", "holds"]) }), around).problems), [
+    ["UnknownList", 1],
+    ["UnknownField", 3],
+  ]);
+  assert.deepEqual(asked, [
+    [["loans", "holds"], "days"],
+    [["loans", "holds"], "day"],
+  ]);
+  // With nothing known of the table every list may be there.
+  assert.deepEqual(brief(judge(form({ row: right }), around).problems), []);
+});
+
+test("what a calculation returns is not judged while nobody knows what its layout declares", () => {
+  const scope = { path: right, row: right };
+  const code = "return { fields: { total: 1 }, totals: 2 };";
+  assert.deepEqual(judge({ kind: "calculation", code, file: "calculation.js", scope }, around).problems, []);
+  const computed = { header: new Set(["sum"]), pages: new Set<string>(), rows: new Map<string, Set<string>>() };
+  const [field, section] = judge({ kind: "calculation", code, file: "a.js", scope, computed }, around).problems;
+  assert.match(field?.message ?? "", /"total".*header.*sum/);
+  assert.match(section?.message ?? "", /"totals"/);
 });

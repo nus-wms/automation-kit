@@ -1,0 +1,14 @@
+{
+  "about": "A form with an input of its own is judged by none of the rules for print data",
+  "form": "const input = wms.snippets.load({});\ninput.get(wms.variables.HALL);\ninput.rows(\"shelves\");\ninput.pages[0].field(\"code\");\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {
+    "load": {
+      "params": [],
+      "code": "return { get() {} };\n"
+    }
+  },
+  "problems": []
+}

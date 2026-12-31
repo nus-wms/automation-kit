@@ -15,7 +15,7 @@ import {
 import { printFormsOf } from "./print-forms.js";
 import { byPlace, MAX_PROBLEMS, type Problem } from "./problem.js";
 import { extract } from "./source/extract.js";
-import { judge, type Surroundings } from "./source/judge.js";
+import { type Code, judge, type PathVerdict, type Surroundings } from "./source/judge.js";
 
 /** Something the check could not judge, and why; it is no problem. */
 export interface Unchecked {
@@ -57,21 +57,21 @@ export function reviewCode(files: Map<string, Uint8Array>, description: Uint8Arr
   const around: Surroundings = {
     ...(company && { connections: company.connections, variables: company.variables }),
     snippets,
-    path: () => ({ ok: true }),
   };
-  const review = (folder: ObjectFolder, more: { snippet?: string; path?: Surroundings["path"] }): void => {
-    const file = `${folder.path}/${SOURCE}`;
-    const { path = around.path, ...own } = more;
-    const found = judge({ code: codeOf(folder), file, ...own }, { ...around, path });
+  const review = (source: Code): void => {
+    const { file } = source;
+    const found = judge(source, around);
     problems.push(...found.problems.map((problem) => ({ file, ...problem })));
     unchecked.push(...found.unchecked.map(({ line, path: what, reason }) => ({ file, line, what, reason })));
   };
-  for (const folder of layout.snippets) review(folder, { snippet: nameOf(folder.path) });
+  const codeIn = (folder: ObjectFolder) => ({ code: codeOf(folder), file: `${folder.path}/${SOURCE}` });
+  for (const folder of layout.snippets) review({ kind: "snippet", snippet: nameOf(folder.path), ...codeIn(folder) });
   for (const folder of layout.subscriptions) {
     const { value, outline } = descriptorOf(folder, SUBSCRIPTION_DESCRIPTOR);
     const { event } = value as { event: string };
     const isKnown = company?.objects.has(company.events.get(event) ?? "") ?? false;
-    review(folder, company && isKnown ? { path: (path) => eventPath(company, event, path) } : {});
+    const path = (path: string): PathVerdict => (company && isKnown ? eventPath(company, event, path) : { ok: true });
+    review({ kind: "subscription", path, ...codeIn(folder) });
     if (!company || isKnown) continue;
     const line = outline?.lines.get("event");
     unchecked.push({

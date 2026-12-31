@@ -1,7 +1,17 @@
 import type { Scan } from "./scan.js";
 
-/** The line of the parameters of the function the code exports by default; nothing when it has none. */
-export function parametersLine(scan: Scan): number | undefined {
+/** What the code exports by default. */
+export interface Exported {
+  /** The line of the function's parameters; absent when it has none. */
+  parametersLine?: number;
+  /** The brace that opens the body of the function. */
+  body?: number;
+  /** The brace of the object an arrow function gives without a body. */
+  value?: number;
+}
+
+/** The `export default` of the code; nothing when it has none and returns outside a function. */
+export function readExported(scan: Scan): Exported | undefined {
   const start = exportIndex(scan);
   if (start < 0) return undefined;
   const next = start + 2;
@@ -24,15 +34,34 @@ function exportIndex(scan: Scan): number {
   });
 }
 
-function ofFunction(scan: Scan, keyword: number): number | undefined {
+function ofFunction(scan: Scan, keyword: number): Exported {
   const open = scan.wordAt(keyword + 1) === undefined ? keyword + 1 : keyword + 2;
-  return scan.isPunct(open, "(") && !scan.isPunct(open + 1, ")") ? scan.line(open) : undefined;
+  if (!scan.isPunct(open, "(")) return {};
+  const body = scan.closing(scan.closingParens, open) + 1;
+  return {
+    ...(!scan.isPunct(open + 1, ")") && { parametersLine: scan.line(open) }),
+    ...(body > 0 && scan.isPunct(body, "{") && { body }),
+  };
 }
 
-function ofArrow(scan: Scan, first: number): number | undefined {
+function ofArrow(scan: Scan, first: number): Exported {
   const isList = scan.isPunct(first, "(");
-  if (!isList && scan.wordAt(first) === undefined) return undefined;
+  if (!isList && scan.wordAt(first) === undefined) return {};
   const arrow = isList ? scan.closing(scan.closingParens, first) + 1 : first + 1;
-  if (arrow === 0 || !scan.isArrow(arrow)) return undefined;
-  return isList && scan.isPunct(first + 1, ")") ? undefined : scan.line(first);
+  if (arrow === 0 || !scan.isArrow(arrow)) return {};
+  const given = arrow + 2;
+  return {
+    ...(!(isList && scan.isPunct(first + 1, ")")) && { parametersLine: scan.line(first) }),
+    ...(scan.isPunct(given, "{") && { body: given }),
+    ...(isWholeObject(scan, given) && { value: given + 1 }),
+  };
+}
+
+/** Whether `open` opens `({ … })` that ends its statement. */
+function isWholeObject(scan: Scan, open: number): boolean {
+  if (!scan.isPunct(open, "(") || !scan.isPunct(open + 1, "{")) return false;
+  const close = scan.closing(scan.closingParens, open);
+  if (close < 0 || scan.closing(scan.closingBraces, open + 1) !== close - 1) return false;
+  const after = scan.tokens[close + 1];
+  return !after || scan.isPunct(close + 1, ";") || (after.kind === "word" && after.line > scan.line(close));
 }

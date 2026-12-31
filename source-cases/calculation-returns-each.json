@@ -1,0 +1,25 @@
+{
+  "about": "Every return of the calculation is judged, in a block too",
+  "calculation": "if (!input.get(\"title\")) {\n  return { field: {} };\n}\nreturn { fields: { heading: 1 }, rows: { loans: [{ day: 1 }] } };\n",
+  "lists": ["loans", "holds"],
+  "computed": {
+    "header": ["heading"],
+    "pages": ["mark"],
+    "rows": {
+      "loans": ["weeks"]
+    }
+  },
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "ReturnUnknownSection",
+      "line": 2
+    },
+    {
+      "code": "ReturnUndeclaredField",
+      "line": 4
+    }
+  ]
+}

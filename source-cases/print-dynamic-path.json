@@ -1,0 +1,30 @@
+{
+  "about": "A path, a label or a list that is no plain text is refused on its line",
+  "form": "const row = input.rows(wms.variables.HALL)[0];\ninput.get(\"shelf\" + 1);\ninput.label();\nrow.field(input.copies);\nrow.label(`${1}`);\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "DynamicPrintPath",
+      "line": 1
+    },
+    {
+      "code": "DynamicPrintPath",
+      "line": 2
+    },
+    {
+      "code": "DynamicPrintPath",
+      "line": 3
+    },
+    {
+      "code": "DynamicPrintPath",
+      "line": 4
+    },
+    {
+      "code": "DynamicPrintPath",
+      "line": 5
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "about": "A layout that declares nothing takes nothing",
+  "calculation": "return { fields: { heading: 1 }, rows: { loans: [] } };\n",
+  "lists": ["loans", "holds"],
+  "computed": {
+    "header": [],
+    "pages": [],
+    "rows": {}
+  },
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "ReturnUndeclaredField",
+      "line": 1
+    },
+    {
+      "code": "ReturnUndeclaredList",
+      "line": 1
+    }
+  ]
+}

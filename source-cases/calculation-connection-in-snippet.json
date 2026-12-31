@@ -1,0 +1,38 @@
+{
+  "about": "A shared snippet that reaches a connection down its chain is refused at its first call",
+  "calculation": "wms.snippets.shelf({});\nwms.snippets.outer({});\nwms.snippets.send({});\nwms.snippets.send({});\n",
+  "lists": ["loans", "holds"],
+  "computed": {
+    "header": ["heading"],
+    "pages": ["mark"],
+    "rows": {
+      "loans": ["weeks"]
+    }
+  },
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {
+    "outer": {
+      "params": [],
+      "code": "return wms.snippets.send({});\n"
+    },
+    "send": {
+      "params": [],
+      "code": "return wms.connections[\"print-server\"].get(\"/\").status;\n"
+    },
+    "shelf": {
+      "params": [],
+      "code": "return 1;\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "SnippetReachesConnection",
+      "line": 2
+    },
+    {
+      "code": "SnippetReachesConnection",
+      "line": 3
+    }
+  ]
+}

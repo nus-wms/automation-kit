@@ -1,0 +1,23 @@
+{
+  "about": "A value of a row needs a list the code opens; a path is named once",
+  "form": "const rows = wms.snippets.load({});\nrows[0].field(\"days\");\nrows[1].label(\"days\");\nrows[1].label(\"state\");\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {
+    "load": {
+      "params": [],
+      "code": "return [];\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "RowPathWithoutList",
+      "line": 2
+    },
+    {
+      "code": "RowPathWithoutList",
+      "line": 4
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "about": "The returns of the exported function are judged with its parameters",
+  "calculation": "export default (data) => ({\n  fields: { heading: 1, footing: 2 },\n});\n",
+  "lists": ["loans", "holds"],
+  "computed": {
+    "header": ["heading"],
+    "pages": ["mark"],
+    "rows": {
+      "loans": ["weeks"]
+    }
+  },
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "ExportedFunctionParameters",
+      "line": 1
+    },
+    {
+      "code": "ReturnUndeclaredField",
+      "line": 2
+    }
+  ]
+}

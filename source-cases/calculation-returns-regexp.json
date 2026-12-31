@@ -1,0 +1,16 @@
+{
+  "about": "With a regular expression in the code its returns are not judged",
+  "calculation": "const heading = input.get(\"title\").replace(/\\s+/g, \" \");\nreturn { fields: { heading, footing: 1 } };\n",
+  "lists": ["loans", "holds"],
+  "computed": {
+    "header": ["heading"],
+    "pages": ["mark"],
+    "rows": {
+      "loans": ["weeks"]
+    }
+  },
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": []
+}

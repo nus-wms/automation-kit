@@ -1,0 +1,14 @@
+{
+  "about": "A form imports what the sandbox has",
+  "form": "import xml from \"xml.js\";\n\nexport default () => xml(input.get(\"title\"));\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "UnknownLibrary",
+      "line": 1
+    }
+  ]
+}

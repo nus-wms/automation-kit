@@ -1,0 +1,14 @@
+{
+  "about": "The values of the rows of an unknown list are not refused beside the list",
+  "form": "input.rows(\"shelves\")[0].field(\"days\");\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "UnknownList",
+      "line": 1
+    }
+  ]
+}
