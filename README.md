@@ -1,6 +1,7 @@
 # WMS automation kit
 
-Runs the code of WMS automations, event subscriptions and shared snippets, on your machine. A project exported from WMS
+Runs the code of WMS automations and print forms on your machine: event subscriptions, shared snippets, forms that code
+prints and the calculations of layouts. A project exported from WMS
 gets ordinary tests: `npm test` in the terminal, in the editor, in CI, or in the loop of a coding agent.
 
 ```bash
@@ -29,9 +30,12 @@ The check WMS makes when it takes your code is the final judge. The kit does not
   [the check](#checking-the-project) finds it, a run does not.
 - **Some checks of a save.** WMS also warns of what looks like a secret in the code, and refuses syntax its engine does
   not know. It judges the files that changed, the kit all of them.
-- **The code of print forms.** The kit neither runs nor judges it, and `check` says so under "Not checked".
-- **A layout.** The kit finds the pictures it names and leaves the rest to WMS: its fields, its limits, how it prints. A
-  file that is JSON and no layout passes here.
+- **A layout.** The kit finds the pictures it names and the computed values it declares, and leaves the rest to WMS: its
+  fields, its limits, how it prints. A file that is JSON and no layout passes here.
+- **What a calculation returns.** WMS checks the types of the values and how many pages and rows there are when it prints.
+  In a test you see them in `result`.
+- **A value your test leaves out of the print data.** WMS gives everything the code names. In a test the code can catch the
+  error of a missing one, and then the run goes on.
 - **A picture**, beyond the name and the size of its file: whether it opens, is of the type its name says, stands upright
   and has sides WMS takes.
 - **JSON.** WMS also reads a descriptor with a line break or a tab inside a text. The kit calls it no JSON.
@@ -53,7 +57,7 @@ export default function () {
 
 WMS runs the function the code exports by default, and a shared snippet answers what it returns. The function may be
 `async`, though the caller of a shared snippet does not wait for it. It takes no parameters: `event`, `input` and `wms`
-are around it. Imports open the code; constants and functions of your own may stand before and after the exported one,
+are around it, `event` in a subscription, `input` in a shared snippet and in a print form. Imports open the code; constants and functions of your own may stand before and after the exported one,
 and run anew on every call.
 
 Code without an `export default`, whose `return` stands outside a function, works too.
@@ -71,7 +75,7 @@ The project is the folder with `wms-config.json`, which says `{ "format": 2 }`. 
     "pretest": "wms-automation types",
     "test": "wms-automation check && node --test"
   },
-  "devDependencies": { "@nus-wms/automation-kit": "^2.0.0" }
+  "devDependencies": { "@nus-wms/automation-kit": "^2.1.0" }
 }
 ```
 
@@ -105,6 +109,7 @@ two runners keep the kit from setting it: with Vitest use `pool: "forks"`, and s
 
 - `project.subscription(key).run(options)` runs a subscription by the name of its folder.
 - `project.snippet(code).run({ input, … })` runs a shared snippet as a call with `input` does: its parameters are checked.
+- `project.printForm(key).run(options)` runs [the code of a print form](#running-a-print-form).
 
 A run is synchronous, and nothing leaks from one to the next. It answers:
 
@@ -112,7 +117,7 @@ A run is synchronous, and nothing leaks from one to the next. It answers:
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `requests` | what the code sent: `connection`, `method`, `path` with the query, `headers` in lower case, `body`, and `json` when the body is JSON |
 | `logs`     | `level`, `text` and, for a line of a shared snippet, its code in `source`                                                            |
-| `result`   | what a shared snippet returned                                                                                                       |
+| `result`   | what a shared snippet or the calculation of a layout returned                                                                        |
 
 The options, each of them optional:
 
@@ -146,6 +151,40 @@ const connections = {
 `unreachable` takes `DNS`, `REFUSED`, `TIMEOUT` or `TLS`. The rules of a call are those of WMS: at most 20 calls in a run,
 1 MB in a request or an answer, no full address, no way out of the connection's address.
 
+### Running a print form
+
+`project.printForm(key)` takes the name of the form's folder. A form that code prints runs its `index.js`, a layout its
+`calculation.js`. The options are the print data beside `variables`, `connections` and `limitMs`; a calculation calls no
+connection, so it takes no `connections`:
+
+```js
+const { requests } = project.printForm("reader-card").run({
+  fields: { title: "Dune", "authorId.name": "Frank Herbert" },
+  labels: { state: "On loan" },
+  lists: { loans: [{ fields: { "readerId.name": "Ann" }, labels: { takenOn: "5 March" } }] },
+  connections: { "print-server": {} },
+});
+```
+
+|            |                                                                                                |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `fields`   | the values of `input.get` by path; `null` for an empty field                                   |
+| `labels`   | the texts of `input.label` by path                                                             |
+| `lists`    | the rows of `input.rows` by the code of the list, each with its own `fields` and `labels`      |
+| `pages`    | `input.pages`: the parameters of each page, all of them texts; one page without any by default |
+| `copies`   | `input.copies`, 1 by default                                                                   |
+| `user`     | `input.user`: `id` and `name` of who prints                                                    |
+| `form`     | `input.form`: `id` and `name` of the form; the name is that of `form.json` by default          |
+| `language` | `input.language`: the data language of the print, `null` by default                            |
+
+A field, a label or a list the code asks for and the test does not give is a mistake of the test, and the message says
+where to add it. The test of a calculation reads `result`:
+
+```js
+const { result } = project.printForm("shelf-tag").run({ fields: { shelf: "B4", "authorId.name": "Herbert" } });
+assert.equal(result.fields.shelfMark, "B4-HER");
+```
+
 ### Errors
 
 An error the code does not catch is thrown from `run` as a `SnippetError`, so a test that forgets about it is red. Its
@@ -165,7 +204,7 @@ assert.throws(() => run({ connections: { "print-server": { status: 503 } } }), {
 until the error.
 
 A mistake of the test itself is a `KitError`, and `run` throws it even if the code caught it: a field neither the event nor
-`fields` answers, an exception inside your stub, more calls than answers.
+`fields` answers, a part of the print data that is missing, an exception inside your stub, more calls than answers.
 
 ## Checking the project
 
@@ -176,15 +215,22 @@ shared/printLabel/snippet.json:5  "params[1].type" must be one of STRING, NUMBER
 
 It tells what WMS would refuse the folder for. First comes the structure: a misplaced or misspelt descriptor, a name WMS
 does not take, a file too large, a symbolic link, a missing file of a [print form](#print-forms). Once that is in order,
-the code of automations:
+the code of automations and print forms:
 
 - a field path of `event.get` that leads nowhere, or is not written as a plain text;
 - a connection, a variable or a shared snippet that is not there, or is named by a computed value;
 - a missing or unknown parameter in a call of a shared snippet, and one the snippet reads but does not declare;
+- in the code of a print form, a field or a list of `input` that the form's table does not have, a field of a row while the
+  code opens no list, a use of `event`, and a table WMS does not print;
+- in the calculation of a layout, a call of a connection, its own or through a shared snippet, and a returned value that
+  `computed` of `layout.json` does not declare;
 - an import of an unknown library, parameters of the exported function, snippets that call one another in a circle, too
   many paths, snippets, connections or variables.
 
-The fields of events and the names of connections and variables come from `.wms/company.json`, the description of your
+A field of a row is right when any of the lists the code opens has it. The returned values are judged as far as the code
+writes them out: `{ fields: { … } }`, a list of such objects, or `rows.map((row) => ({ … }))`.
+
+The fields of events and of printed tables, and the names of connections and variables come from `.wms/company.json`, the description of your
 company that an export from WMS puts into the project. Shared snippets are read from `shared/`. **After a change in WMS,
 such as a new connection or attribute, export the project again**: until then the check takes the new name for a mistake.
 
@@ -198,8 +244,8 @@ Not checked:
 subscriptions/catalog.barcode/label/index.js:3  context.userId.name: the description of the company does not show what "context.userId" leads to
 ```
 
-That happens without the description, for an event it does not have, and for a path into an object that the user who
-exported the project may not read.
+That happens without the description, for an event it does not have, for a path into an object that the user who exported
+the project may not read, and for print forms when the description is older than they are.
 
 The exit code is 1 when there are problems, and 2 when there is no project. In a test, `project.check()` answers the list
 of problems with `file`, `code`, `key`, `line` and `message`, and `project.review()` answers `{ problems, unchecked }`.
@@ -240,8 +286,8 @@ npx wms-automation types
 ```
 
 It writes the types of your company into `.wms/types`, by the same description and the shared snippets of the project. The
-editor then suggests a field path step by step, the names of connections and variables, the parameters of snippets, and
-marks what is wrong as you type. The project's `jsconfig.json`:
+editor then suggests a field path step by step, the lists of a printed table, the names of connections and variables, the
+parameters of snippets, and marks what is wrong as you type. The project's `jsconfig.json`:
 
 ```json
 { "files": [], "references": [{ "path": ".wms/types" }] }
@@ -255,7 +301,9 @@ The check has the last word where the two differ:
 
 - a `return` outside a function, which WMS allows in code without an `export default`, is an error in the editor only;
 - a data language in capitals, `name[EN]`, is an error in the editor only;
-- a path over more than four references is an error in the check only.
+- a path over more than four references is an error in the check only;
+- a field of a row that only another list has is an error in the editor, and what a calculation returns beside `computed`
+  is one in the check.
 
 Without a description, these types give the editor `wms`, `event`, `input` and `console`, and take any name:
 
@@ -283,6 +331,9 @@ A change that breaks tests written for the kit is a new major version.
 
 Version 2 reads projects of format 2, whose root has `wms-config.json`. A project with `wms-automation.json` is of
 format 1: export it from WMS again, or keep `"^1.2.0"` until your WMS exports format 2.
+
+Version 2.1 runs, checks and describes the code of print forms, so `check` may now find mistakes in it. When it lists the
+forms under "Not checked", export the project again: their tables are not in an older description.
 
 [MIT](LICENSE). `runtime/decimal.mjs` is [decimal.js](https://github.com/MikeMcl/decimal.js), under its
 [own licence](runtime/decimal.LICENCE.md).
