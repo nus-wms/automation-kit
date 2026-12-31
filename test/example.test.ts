@@ -30,7 +30,7 @@ test("a misspelt field of a print form is told with its file and line", (context
   misspell(project, TAG, "shelfMark:", "shelfMrak:");
   const { status, stdout } = spawnSync(process.execPath, [CLI, "check", project], { encoding: "utf8" });
   assert.equal(status, 1);
-  assert.match(stdout, new RegExp(`^${CARD}:2 {2}"readerId" has no field "nam"`, "m"));
+  assert.match(stdout, new RegExp(`^${CARD}:2 {2}.*"loans".*"readerId" has no field "nam"`, "m"));
   assert.match(stdout, new RegExp(`^${TAG}:3 {2}.*"shelfMrak".*shelfMark`, "m"));
 });
 

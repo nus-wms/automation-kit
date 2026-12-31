@@ -34,8 +34,8 @@ The check WMS makes when it takes your code is the final judge. The kit does not
   fields, its limits, how it prints. A file that is JSON and no layout passes here.
 - **What a calculation returns.** WMS checks the types of the values and how many pages and rows there are when it prints.
   In a test you see them in `result`.
-- **A value your test leaves out of the print data.** WMS gives everything the code names. In a test the code can catch the
-  error of a missing one, and then the run goes on.
+- **A value your test leaves out of the print data.** WMS gives every field, label and list it finds in the code. In a test
+  the code can catch the error of a missing one, and then the run goes on.
 - **A picture**, beyond the name and the size of its file: whether it opens, is of the type its name says, stands upright
   and has sides WMS takes.
 - **JSON.** WMS also reads a descriptor with a line break or a tab inside a text. The kit calls it no JSON.
@@ -159,11 +159,13 @@ connection, so it takes no `connections`:
 
 ```js
 const { requests } = project.printForm("reader-card").run({
-  fields: { title: "Dune", "authorId.name": "Frank Herbert" },
-  labels: { state: "On loan" },
+  fields: { title: "Dune" },
   lists: { loans: [{ fields: { "readerId.name": "Ann" }, labels: { takenOn: "5 March" } }] },
+  copies: 2,
+  variables: { PRINTER: "P-7" },
   connections: { "print-server": {} },
 });
+assert.deepEqual(requests[0].json.readers, ["Ann, 5 March"]);
 ```
 
 |            |                                                                                                |
@@ -177,8 +179,14 @@ const { requests } = project.printForm("reader-card").run({
 | `form`     | `input.form`: `id` and `name` of the form; the name is that of `form.json` by default          |
 | `language` | `input.language`: the data language of the print, `null` by default                            |
 
-A field, a label or a list the code asks for and the test does not give is a mistake of the test, and the message says
-where to add it. The test of a calculation reads `result`:
+WMS collects the print data before the run, by the calls it finds in the text of the code: `input.get("…")`,
+`input.label("…")`, `input.rows("…")`, and `.field("…")` or `.label("…")` of a row. The code gets nothing else, here as
+there: after `const { get } = input` a call `get("title")` fails, whatever the test gives.
+
+A field, a label or a list the test leaves out is a mistake of the test, a `KitError` that says where to add it. A field of
+a row that its list does not have fails in WMS too, so do not add it: read it from the rows of the right list.
+
+The test of a calculation reads `result`:
 
 ```js
 const { result } = project.printForm("shelf-tag").run({ fields: { shelf: "B4", "authorId.name": "Herbert" } });
@@ -204,7 +212,7 @@ assert.throws(() => run({ connections: { "print-server": { status: 503 } } }), {
 until the error.
 
 A mistake of the test itself is a `KitError`, and `run` throws it even if the code caught it: a field neither the event nor
-`fields` answers, a part of the print data that is missing, an exception inside your stub, more calls than answers.
+`fields` answers, an exception inside your stub, more calls than answers.
 
 ## Checking the project
 
@@ -244,8 +252,9 @@ Not checked:
 subscriptions/catalog.barcode/label/index.js:3  context.userId.name: the description of the company does not show what "context.userId" leads to
 ```
 
-That happens without the description, for an event it does not have, for a path into an object that the user who exported
-the project may not read, and for print forms when the description is older than they are.
+That happens without the description, for an event it does not have, for an object or a printed table that the user who
+exported the project may not read, for print forms when the description is older than they are, and for the values of a
+calculation when `computed` of its layout is not written as the kit knows it.
 
 The exit code is 1 when there are problems, and 2 when there is no project. In a test, `project.check()` answers the list
 of problems with `file`, `code`, `key`, `line` and `message`, and `project.review()` answers `{ problems, unchecked }`.

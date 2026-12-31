@@ -258,7 +258,12 @@ test("a row's path is right when any list the code opens has it", (context) => {
   const code = (path: string): string =>
     `const rows = [...input.rows("loans"), ...input.rows("holds")];\nrows[0].field("${path}");`;
   assert.deepEqual(briefly(project(context, card(code("since"))).review()), []);
-  assert.deepEqual(briefly(project(context, card(code("until"))).review()), [["UnknownField", `${CARD}/index.js`, 2]]);
+  const { problems } = project(context, card(code("until"))).review();
+  assert.deepEqual(
+    problems.map(({ code, line }) => [code, line]),
+    [["UnknownField", 2]],
+  );
+  assert.match(problems[0]?.message ?? "", /"loans", "holds".*"until"/);
 });
 
 test("a table WMS does not print is told at the descriptor, and the code is not judged", (context) => {

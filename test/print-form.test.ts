@@ -88,7 +88,7 @@ test("what the test leaves out of the print data has a default", (context) => {
     context,
     "wms.log([input.pages, input.copies, input.language, input.form.name, typeof input.user.name, typeof event]);",
   );
-  const [first, second] = [form.run(), form.run({ pages: [] })].map(({ logs }) => logs[0]?.text);
+  const [first, second] = [form.run(), form.run({ pages: [], language: null })].map(({ logs }) => logs[0]?.text);
   assert.equal(first, JSON.stringify([[{}], 1, null, "Reader's card", "string", "undefined"]));
   assert.equal(second, first);
 });
@@ -156,6 +156,35 @@ test("a value the test does not give is a mistake of the test", (context) => {
   mistake(() => tag(context, 'return { fields: { a: input.get("author") } };').run(given), "author");
 });
 
+test("a value WMS would not collect is not there, though the test gives it", (context) => {
+  const given = {
+    fields: { title: "Dune" },
+    labels: { state: "On loan" },
+    lists: { loans: [{ fields: { days: 3 }, labels: { state: "Late" } }] },
+  };
+  const run = (code: string) => () => card(context, code).run(given);
+  mistake(run('const { get } = input;\nget("title");'), "WMS", 'input.get("title")', "before the run");
+  mistake(run('input?.get("title");'), 'input.get("title")', "before the run");
+  mistake(run('const data = input;\ndata.get("title");'), 'input.get("title")', "before the run");
+  mistake(run('const path = "title";\ninput.get(path);'), 'input.get("title")', "before the run");
+  mistake(run('const { label } = input;\nlabel("state");'), 'input.label("state")', "before the run");
+  mistake(run('const { rows } = input;\nrows("loans");'), 'input.rows("loans")', "before the run");
+  mistake(run('input.rows("loans").map(({ field }) => field("days"));'), '.field("days")', '"loans"', "before the run");
+  mistake(run('input.rows("loans").map(({ label }) => label("state"));'), '.label("state")', "before the run");
+  // A field read by its value is no label, and a label no value.
+  mistake(run('input.label("title");'), 'labels: { "title": … }');
+  // The code may catch it, as in WMS.
+  const caught = card(context, 'const { get } = input;\ntry { get("title"); } catch { wms.log("none"); }').run(given);
+  assert.equal(caught.logs[0]?.text, "none");
+  assert.doesNotThrow(run('input.rows("loans")[0].field("days") + input.get("title") + input.label("state");'));
+});
+
+test("a field that only another list has is told as one WMS fails on", (context) => {
+  const lists = { loans: [{ fields: { days: 3 } }], holds: [{ fields: { since: "2026-03-05" } }] };
+  const code = 'for (const row of [...input.rows("loans"), ...input.rows("holds")]) row.field("days");';
+  mistake(() => card(context, code).run({ lists }), 'field("days")', '"holds"', "the list has no such field");
+});
+
 test("an empty value is null, and an error of input the code catches stays with it", (context) => {
   const empty = card(context, 'wms.log(String(input.get("author")));').run({ fields: { author: null } });
   assert.equal(empty.logs[0]?.text, "null");
@@ -175,7 +204,10 @@ test("options of a wrong name or shape are the test's mistake", (context) => {
   mistake(run({ lists: { loans: [{ field: {} }] } }), '"loans"', '"field"', "fields, labels");
   mistake(run({ pages: {} }), "pages");
   mistake(run({ pages: [{ code: 5 }] }), "pages", '"code"');
-  for (const copies of [0, 1.5, "2"]) mistake(run({ copies }), "copies");
+  for (const copies of [0, 1.5]) mistake(run({ copies }), `copies is ${copies}`);
+  mistake(run({ copies: "2" }), "copies is a string");
+  mistake(() => form.run(null as never), "null");
+  mistake(() => tag(context, "").run(null as never), "null");
   mistake(run({ user: { login: "a" } }), "user", '"login"', "id, name");
   mistake(run({ form: { name: 5 } }), "form.name");
   mistake(run({ language: 5 }), "language");

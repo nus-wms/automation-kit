@@ -42,12 +42,10 @@ function rowPath(company: Company, { lists }: PrintTable, opened: string[], path
     }
     return walk(company, list.object, path.split("."), list.depth);
   });
-  return (
-    verdicts.find((verdict) => "ok" in verdict) ??
-    verdicts.find((verdict) => "unchecked" in verdict) ??
-    verdicts[0] ??
-    OK
-  );
+  const verdict =
+    verdicts.find((one) => "ok" in one) ?? verdicts.find((one) => "unchecked" in one) ?? verdicts[0] ?? OK;
+  if (!("code" in verdict)) return verdict;
+  return { ...verdict, message: `In the rows of ${opened.map((code) => `"${code}"`).join(", ")}: ${verdict.message}` };
 }
 
 /** WMS starts a path from a value of the event or from a reference to one kind of objects, and from nothing else. */

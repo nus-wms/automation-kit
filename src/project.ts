@@ -18,6 +18,7 @@ import {
   SUBSCRIPTIONS,
 } from "./check/layout.js";
 import { placeOf } from "./check/problem.js";
+import { extract } from "./check/source/extract.js";
 import { readTree } from "./check/read-tree.js";
 import { DESCRIPTION } from "./company/description.js";
 import { KitError } from "./errors.js";
@@ -30,7 +31,7 @@ import {
   type SharedSource,
   type Stub,
 } from "./run/execute.js";
-import { missingValue, object, PRINT_OPTIONS, printData, type PrintOptions } from "./run/print-data.js";
+import { collected, missingValue, object, PRINT_OPTIONS, printData, type PrintOptions } from "./run/print-data.js";
 import { type Places, SnippetError } from "./snippet-error.js";
 
 const TIME_LIMIT_MS = 5000;
@@ -160,13 +161,16 @@ class Folder implements Project {
       throw new KitError(`Print form "${key}" has no code to run: a layout has it in ${file}`);
     }
     const source = this.#source(file);
+    const extraction = extract(source.code);
     return {
       run: (options = {}) => {
+        const given = printData(known(options, PRINT_OPTIONS), String(name));
         if (compute && Object.hasOwn(options, "connections")) {
           throw new KitError(`A run of "${key}" has no option "connections": the calculation of a layout calls none`);
         }
-        const input = printData(known(options, PRINT_OPTIONS), String(name));
-        return this.#run({ kind: "form", source, input, compute }, options, file);
+        const input = collected(given, extraction);
+        const mistake = (message: string) => missingValue(message, given, input);
+        return this.#run({ kind: "form", source, input, compute }, options, file, mistake);
       },
     };
   }
@@ -183,7 +187,13 @@ class Folder implements Project {
     return reviewCode(files, existsSync(join(this.root, DESCRIPTION)) ? this.#bytes(DESCRIPTION) : undefined);
   }
 
-  #run(entry: Job["entry"], { variables = {}, connections = {}, limitMs = TIME_LIMIT_MS }: Setup, file: string): Run {
+  /** `mistake` tells an error of the run that is one of the test. */
+  #run(
+    entry: Job["entry"],
+    { variables = {}, connections = {}, limitMs = TIME_LIMIT_MS }: Setup,
+    file: string,
+    mistake?: (message: string) => KitError | undefined,
+  ): Run {
     object("connections", connections);
     for (const [name, value] of Object.entries(object("variables", variables))) {
       if (typeof value !== "string") throw new KitError(`Variable "${name}" is ${typeof value}; WMS keeps a string`);
@@ -192,8 +202,8 @@ class Folder implements Project {
     const { error, ...outcome } = execute({ entry, snippets: this.#shared(), variables, connections, limitMs });
     const { requests, logs, result } = outcome;
     if (!error) return { requests, logs, ...(result !== undefined && { result }) };
-    const missing = entry.kind === "form" ? missingValue(error.message) : undefined;
-    if (missing) throw missing;
+    const own = mistake?.(error.message);
+    if (own) throw own;
     const places: Places = {
       root: this.root,
       fileOf: (frame) => (frame?.snippet === undefined ? file : sharedFile(frame.snippet)),

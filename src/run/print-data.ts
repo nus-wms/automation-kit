@@ -1,3 +1,4 @@
+import type { Extraction, PrintCall } from "../check/source/extract.js";
 import { KitError } from "../errors.js";
 import type { PrintData, PrintRef, PrintRow } from "./model.js";
 
@@ -17,8 +18,8 @@ export interface PrintOptions {
   user?: Partial<PrintRef>;
   /** The form itself; its name is that of `form.json` by default. */
   form?: Partial<PrintRef>;
-  /** The data language of the print. */
-  language?: string;
+  /** The data language of the print; `null` by default. */
+  language?: string | null;
 }
 
 /** The options of a run that make its print data. */
@@ -29,10 +30,10 @@ const FORM_ID = "00000000-0000-0000-0000-000000000002";
 
 /** The whole print data; throws a `KitError` for a part of a wrong shape. */
 export function printData(options: PrintOptions, formName: string): PrintData {
-  const { fields = {}, labels = {}, lists = {}, pages = [], copies = 1, language } = options;
-  if (!Number.isInteger(copies) || copies < 1)
-    throw new KitError(`copies is ${String(copies)}, not a number of copies`);
-  if (language !== undefined && typeof language !== "string") {
+  const { fields = {}, labels = {}, lists = {}, pages = [], copies = 1, language = null } = options;
+  if (typeof copies !== "number") throw new KitError(`copies is a ${typeof copies}, not a number`);
+  if (!Number.isInteger(copies) || copies < 1) throw new KitError(`copies is ${copies}, not a number of copies`);
+  if (language !== null && typeof language !== "string") {
     throw new KitError(`language is ${String(language)}, not a language code such as "en"`);
   }
   const data: PrintData = {
@@ -45,7 +46,7 @@ export function printData(options: PrintOptions, formName: string): PrintData {
     copies,
     user: reference("user", options.user, USER),
     form: reference("form", options.form, { id: FORM_ID, name: formName }),
-    language: language ?? null,
+    language,
   };
   // A print without parameters of pages still has a page, as in WMS.
   if (data.pages.length === 0) data.pages.push({});
@@ -113,37 +114,90 @@ export function object(what: string, value: unknown): Record<string, unknown> {
   throw new KitError(`${what}: an object is expected, not ${Array.isArray(value) ? "a list" : String(value)}`);
 }
 
-// The words of the prelude for what `input` does not hold.
-const MISSING: [RegExp, (name: string, list: string) => string][] = [
-  [
-    /Field "(.*)" is not in this print's input/s,
-    (name) => `input.get("${name}"): add it to fields: { "${name}": … }, null when it is empty`,
-  ],
-  [
-    /Label of "(.*)" is not in this print's input/s,
-    (name) => `input.label("${name}"): add it to labels: { "${name}": … }, null when it is empty`,
-  ],
-  [
-    /List "(.*)" is not in this print's input/s,
-    (name) => `input.rows("${name}"): add it to lists: { "${name}": [ … ] }, [] when it has no rows`,
-  ],
-  [
-    /Field "(.*)" is not in the rows of list "(.*)"/s,
-    (name, code) => `field("${name}") of a row of "${code}": add it to the fields of the row, null when it is empty`,
-  ],
-  [
-    /Label of "(.*)" is not in the rows of list "(.*)"/s,
-    (name, code) => `label("${name}") of a row of "${code}": add it to the labels of the row, null when it is empty`,
-  ],
+/**
+ * The data as the code gets it. WMS collects the values before the run by the calls it finds in the text of the code, so
+ * what is asked for in another way is not there.
+ */
+export function collected(data: PrintData, { printCalls }: Pick<Extraction, "printCalls">): PrintData {
+  const pick = <T>(from: Record<string, T>, ...kinds: PrintCall["kind"][]): Record<string, T> => {
+    const named = new Set(printCalls.filter(({ kind }) => kinds.includes(kind)).map(({ path }) => path));
+    return Object.fromEntries(Object.entries(from).filter(([name]) => named.has(name)));
+  };
+  const lists = Object.entries(pick(data.lists, "list")).map(([code, rows]) => {
+    const read = rows.map(({ fields = {}, labels = {} }) => {
+      return { fields: pick(fields, "row"), labels: pick(labels, "rowLabel") };
+    });
+    return [code, read] as const;
+  });
+  return {
+    ...data,
+    fields: pick(data.fields, "header"),
+    labels: pick(data.labels, "headerLabel"),
+    lists: Object.fromEntries(lists),
+  };
+}
+
+/** What `input` does not hold, in the words of the prelude, and where a test gives it. */
+interface Missing {
+  words: RegExp;
+  call: (name: string) => string;
+  isGiven: (data: PrintData, name: string, list: string) => boolean;
+  where: (name: string, list: string) => string;
+}
+
+const has = (values: object | undefined, name: string): boolean => values !== undefined && Object.hasOwn(values, name);
+
+const elsewhere = (list: string): string =>
+  `null when it is empty; if the list has no such field, do not read it from a row of "${list}", for WMS fails there too`;
+
+const MISSING: Missing[] = [
+  {
+    words: /Field "(.*)" is not in this print's input/s,
+    call: (name) => `input.get("${name}")`,
+    isGiven: ({ fields }, name) => has(fields, name),
+    where: (name) => `add it to fields: { "${name}": … }, null when it is empty`,
+  },
+  {
+    words: /Label of "(.*)" is not in this print's input/s,
+    call: (name) => `input.label("${name}")`,
+    isGiven: ({ labels }, name) => has(labels, name),
+    where: (name) => `add it to labels: { "${name}": … }, null when it is empty`,
+  },
+  {
+    words: /List "(.*)" is not in this print's input/s,
+    call: (name) => `input.rows("${name}")`,
+    isGiven: ({ lists }, name) => has(lists, name),
+    where: (name) => `add it to lists: { "${name}": [ … ] }, [] when it has no rows`,
+  },
+  {
+    words: /Field "(.*)" is not in the rows of list "(.*)"/s,
+    call: (name) => `row.field("${name}")`,
+    isGiven: ({ lists }, name, list) => lists[list]?.some(({ fields }) => has(fields, name)) ?? false,
+    where: (_, list) => `add it to the fields of the row, ${elsewhere(list)}`,
+  },
+  {
+    words: /Label of "(.*)" is not in the rows of list "(.*)"/s,
+    call: (name) => `row.label("${name}")`,
+    isGiven: ({ lists }, name, list) => lists[list]?.some(({ labels }) => has(labels, name)) ?? false,
+    where: (_, list) => `add it to the labels of the row, ${elsewhere(list)}`,
+  },
 ];
 
-/** The mistake of the test behind an error of `input`: WMS always gives what the code names, empty or not. */
-export function missingValue(message: string): KitError | undefined {
-  for (const [words, hint] of MISSING) {
-    const found = words.exec(message);
-    if (found) {
-      return new KitError(`The test gives nothing for ${hint(found[1] ?? "", found[2] ?? "")}`);
+/**
+ * What is behind an error of `input`: the test gives no such value, or it does and the code asks for it in a way WMS does
+ * not collect values by. `given` is the data before `collected`, `got` after it.
+ */
+export function missingValue(message: string, given: PrintData, got: PrintData): KitError | undefined {
+  for (const { words, call, isGiven, where } of MISSING) {
+    const [found, name = "", list = ""] = words.exec(message) ?? [];
+    if (found === undefined) continue;
+    const of = list === "" ? "" : ` of a row of "${list}"`;
+    if (isGiven(given, name, list) && !isGiven(got, name, list)) {
+      return new KitError(
+        `The code gets no ${call(name)}${of}: WMS collects the print data before the run, by the calls it finds in the code, so write it out as ${call(name)}`,
+      );
     }
+    return new KitError(`The test gives nothing for ${call(name)}${of}: ${where(name, list)}`);
   }
   return undefined;
 }
