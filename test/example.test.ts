@@ -12,12 +12,12 @@ const CLI = fileURLToPath(new URL("../src/cli.js", import.meta.url));
 const EXAMPLE = join(KIT, "examples/project");
 const ALARM = "subscriptions/pdt.discrepancy/discrepancy-alarm/index.js";
 
-test("the example project is in order, and all of it but the code of print forms is checked", () => {
+test("the example project is in order, and the tables its description lacks are told", () => {
   const { problems, unchecked } = loadProject(EXAMPLE).review();
   assert.deepEqual(problems, []);
   assert.deepEqual(
     unchecked.map(({ file }) => file),
-    ["print-forms"],
+    ["print-forms/library.books/reader-card/form.json", "print-forms/library.books/shelf-tag/form.json"],
   );
 });
 

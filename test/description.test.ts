@@ -103,6 +103,12 @@ test("a part of another shape is named by its key", () => {
     [{ ...EMPTY, connections: "chat" }, "connections"],
     [{ ...EMPTY, events: [{ key: "a.b.c" }] }, "events[0].object"],
     [{ ...EMPTY, objects: { place: {} } }, "objects.place.fields"],
+    [{ ...EMPTY, printTables: {} }, "printTables"],
+    [{ ...EMPTY, printTables: [{ table: "a", object: "b" }] }, "printTables[0].lists"],
+    [
+      { ...EMPTY, printTables: [{ table: "a", object: "b", lists: [{ code: "c", object: "d" }] }] },
+      "printTables[0].lists[0].depth",
+    ],
     [objects(field, { type: "TEXT" }), "objects.place.fields[1].code"],
     [objects({ ...field, target: 1 }), "objects.place.fields[0].target"],
     [objects({ ...field, targets: [{ when: "A" }] }), "objects.place.fields[0].targets[0].object"],
@@ -112,4 +118,14 @@ test("a part of another shape is named by its key", () => {
     const found = problem(value);
     assert.deepEqual([found.code, found.key], ["InvalidDescription", key]);
   }
+});
+
+test("the tables of print forms are read when the description has them", () => {
+  assert.equal(company({}).printTables, undefined);
+  const lists = [{ code: "loans", title: "Loans", object: "library.loan", depth: 3 }];
+  const { printTables } = company({ printTables: [{ table: "library.books", object: "library.book", lists }] });
+  assert.deepEqual(printTables?.get("library.books"), {
+    object: "library.book",
+    lists: new Map([["loans", { object: "library.loan", depth: 3 }]]),
+  });
 });

@@ -1,13 +1,15 @@
-import { DESCRIPTION, readCompany } from "../company/description.js";
-import { eventPath } from "../company/paths.js";
+import { type Company, DESCRIPTION, readCompany } from "../company/description.js";
+import { eventPath, printScope } from "../company/paths.js";
 import type { Param } from "../run/model.js";
-import { readDescriptor, textOf } from "./descriptor.js";
+import { computedOf } from "./computed.js";
+import { type DescriptorKind, readDescriptor, textOf } from "./descriptor.js";
 import {
   CALCULATION,
+  FORM_DESCRIPTOR,
+  LAYOUT,
   layoutOf,
   nameOf,
   type ObjectFolder,
-  PRINT_FORMS,
   SNIPPET_DESCRIPTOR,
   SOURCE,
   SUBSCRIPTION_DESCRIPTOR,
@@ -15,7 +17,8 @@ import {
 import { printFormsOf } from "./print-forms.js";
 import { byPlace, MAX_PROBLEMS, type Problem } from "./problem.js";
 import { extract } from "./source/extract.js";
-import { type Code, judge, type PathVerdict, type Surroundings } from "./source/judge.js";
+import { type Code, EXPORT_AGAIN, judge, type PathVerdict, type Surroundings } from "./source/judge.js";
+import type { PrintScope } from "./source/print.js";
 
 /** Something the check could not judge, and why; it is no problem. */
 export interface Unchecked {
@@ -36,7 +39,10 @@ export const reasonNoDescription = "there is no such file: export the project fr
 export const reasonNoEvent =
   "the description has no such event: it is misspelt, or the user who exported the project may not read it, or it is newer than the description: then export the project again";
 
-const reasonPrintForms = "the kit checks the files of a form and not its code, which WMS judges when it takes it";
+const reasonNoTables = "the description of the company is older than print forms: export the project from WMS again";
+const reasonNoTable =
+  "the description of the company does not show its fields: the user who exported the project may not read them";
+const reasonNoComputed = `"computed" is not written as the kit knows it, and WMS judges the layout`;
 
 /**
  * Judges the code of a folder whose structure is in order, by the `description` of the company and by the shared snippets
@@ -64,7 +70,9 @@ export function reviewCode(files: Map<string, Uint8Array>, description: Uint8Arr
     problems.push(...found.problems.map((problem) => ({ file, ...problem })));
     unchecked.push(...found.unchecked.map(({ line, path: what, reason }) => ({ file, line, what, reason })));
   };
-  const codeIn = (folder: ObjectFolder) => ({ code: codeOf(folder), file: `${folder.path}/${SOURCE}` });
+  const codeIn = (folder: ObjectFolder, name = SOURCE) => {
+    return { code: codeOf(folder, name), file: `${folder.path}/${name}` };
+  };
   for (const folder of layout.snippets) review({ kind: "snippet", snippet: nameOf(folder.path), ...codeIn(folder) });
   for (const folder of layout.subscriptions) {
     const { value, outline } = descriptorOf(folder, SUBSCRIPTION_DESCRIPTOR);
@@ -81,24 +89,61 @@ export function reviewCode(files: Map<string, Uint8Array>, description: Uint8Arr
       reason: reasonNoEvent,
     });
   }
-  if (printFormsOf(files).forms.some((form) => form.files.has(SOURCE) || form.files.has(CALCULATION))) {
-    unchecked.push({ file: PRINT_FORMS, what: "the code of print forms", reason: reasonPrintForms });
+  const { forms } = printFormsOf(files);
+  for (const form of forms) {
+    const table = tableOf(form, company);
+    problems.push(...table.problems);
+    unchecked.push(...table.unchecked);
+    const { scope } = table;
+    if (!scope) continue;
+    if (form.files.has(SOURCE)) review({ kind: "form", scope, ...codeIn(form) });
+    if (!form.files.has(CALCULATION)) continue;
+    const computed = computedOf(form.files.get(LAYOUT) ?? new Uint8Array());
+    review({ kind: "calculation", scope, ...(computed && { computed }), ...codeIn(form, CALCULATION) });
+    if (computed) continue;
+    unchecked.push({ file: `${form.path}/${LAYOUT}`, what: "what the calculation returns", reason: reasonNoComputed });
   }
-  if ("absent" in read && layout.snippets.length + layout.subscriptions.length > 0) {
+  const isCode = (form: ObjectFolder) => form.files.has(SOURCE) || form.files.has(CALCULATION);
+  if ("absent" in read && layout.snippets.length + layout.subscriptions.length + forms.filter(isCode).length > 0) {
     const what = "field paths and the names of connections and variables";
     unchecked.push({ file: DESCRIPTION, what, reason: reasonNoDescription });
   }
   return { problems: problems.sort(byPlace).slice(0, MAX_PROBLEMS), unchecked: unchecked.sort(byPlace) };
 }
 
-const codeOf = ({ files }: ObjectFolder): string => textOf(files.get(SOURCE) ?? new Uint8Array()) ?? "";
+/** Every path and every list is taken. */
+const ANY: PrintScope = { path: () => ({ ok: true }), row: () => ({ ok: true }) };
 
-const descriptorOf = (
-  { path, files }: ObjectFolder,
-  name: typeof SNIPPET_DESCRIPTOR | typeof SUBSCRIPTION_DESCRIPTOR,
-) =>
-  readDescriptor(
-    `${path}/${name}`,
-    files.get(name) ?? new Uint8Array(),
-    name === SNIPPET_DESCRIPTOR ? "snippet" : "subscription",
-  );
+/** What the code of the form reads by the table of the form; no scope when WMS prints no such table. */
+function tableOf(form: ObjectFolder, company: Company | undefined): Review & { scope?: PrintScope } {
+  const { value, outline } = descriptorOf(form, FORM_DESCRIPTOR);
+  const { table, kind } = value as { table: string; kind: string };
+  const line = outline?.lines.get("table");
+  const place = { file: `${form.path}/${FORM_DESCRIPTOR}`, ...(line !== undefined && { line }) };
+  if (!company) return { problems: [], unchecked: [], scope: ANY };
+  if (!company.printTables) {
+    const what = `the table ${table}, its fields and lists`;
+    return { problems: [], unchecked: [{ ...place, what, reason: reasonNoTables }], scope: ANY };
+  }
+  const found = company.printTables.get(table);
+  if (!found) {
+    const there = [...company.printTables.keys()].sort().join(", ") || "none";
+    const message = `WMS has no print forms of the table "${table}": it has them of ${there}. ${EXPORT_AGAIN}`;
+    const code = kind === "LAYOUT" ? "LayoutTableUnsupported" : "SnippetTableUnsupported";
+    return { problems: [{ ...place, code, key: "table", message }], unchecked: [] };
+  }
+  const isShown = company.objects.has(found.object) || !(form.files.has(SOURCE) || form.files.has(CALCULATION));
+  const unchecked = isShown ? [] : [{ ...place, what: `the field paths of ${table}`, reason: reasonNoTable }];
+  return { problems: [], unchecked, scope: printScope(company, found) };
+}
+
+const codeOf = ({ files }: ObjectFolder, name = SOURCE): string => textOf(files.get(name) ?? new Uint8Array()) ?? "";
+
+const KINDS = {
+  [SNIPPET_DESCRIPTOR]: "snippet",
+  [SUBSCRIPTION_DESCRIPTOR]: "subscription",
+  [FORM_DESCRIPTOR]: "form",
+} satisfies Record<string, DescriptorKind>;
+
+const descriptorOf = ({ path, files }: ObjectFolder, name: keyof typeof KINDS) =>
+  readDescriptor(`${path}/${name}`, files.get(name) ?? new Uint8Array(), KINDS[name]);

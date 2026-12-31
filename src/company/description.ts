@@ -21,6 +21,14 @@ export interface CompanyField {
   attribute: boolean;
 }
 
+/** A table print forms are written for. */
+export interface PrintTable {
+  /** The object a path of the header starts from. */
+  object: string;
+  /** By the code of a list, the object a path of its row starts from and how many references such a path may follow. */
+  lists: Map<string, { object: string; depth: number }>;
+}
+
 /** What the description says of a company. */
 export interface Company {
   /** The data languages, in lower case. */
@@ -30,6 +38,8 @@ export interface Company {
   objects: Map<string, CompanyField[]>;
   connections: Set<string>;
   variables: Set<string>;
+  /** By the name of the table; absent in a description older than print forms. */
+  printTables?: Map<string, PrintTable>;
 }
 
 export type CompanyFile = { company: Company } | { problem: Problem } | { absent: true };
@@ -75,7 +85,15 @@ function company(root: Part): Company {
     objects: new Map(objects),
     connections: new Set(root.texts("connections")),
     variables: new Set(root.texts("variables")),
+    ...(root.has("printTables") && { printTables: new Map(root.objects("printTables").map(printTable)) }),
   };
+}
+
+function printTable(part: Part): [string, PrintTable] {
+  const lists = part.objects("lists").map((list): [string, { object: string; depth: number }] => {
+    return [list.text("code"), { object: list.text("object"), depth: list.number("depth") }];
+  });
+  return [part.text("table"), { object: part.text("object"), lists: new Map(lists) }];
 }
 
 function field(part: Part): CompanyField {
@@ -112,8 +130,10 @@ class Part {
 
   text = (key: string): string => text(this.value[key], this.at(key));
 
-  number(key: string): void {
-    if (typeof this.value[key] !== "number") throw new WrongShape(this.at(key));
+  number(key: string): number {
+    const value = this.value[key];
+    if (typeof value !== "number") throw new WrongShape(this.at(key));
+    return value;
   }
 
   /** An absent flag is false. */
