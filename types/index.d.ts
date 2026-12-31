@@ -28,7 +28,7 @@ interface WmsSnippets {
 /** What happened in WMS. Only the code of a subscription has it. */
 interface WmsEvent extends WmsOpenEvent {}
 
-/** The parameters of a call by their names. Only the code of a shared snippet has it. */
+/** The parameters of a call by their names in the code of a shared snippet, the print data in that of a print form. */
 interface WmsInput {
   readonly [parameter: string]: any;
 }

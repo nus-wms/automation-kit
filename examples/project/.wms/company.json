@@ -296,6 +296,76 @@
         }
       ]
     },
+    "library.author": {
+      "title": "Author",
+      "fields": [
+        {
+          "code": "name",
+          "title": "Name",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ]
+    },
+    "library.book": {
+      "title": "Book",
+      "fields": [
+        {
+          "code": "title",
+          "title": "Title",
+          "type": "TEXT",
+          "nullable": false
+        },
+        {
+          "code": "shelf",
+          "title": "Shelf",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "code": "authorId",
+          "title": "Author",
+          "type": "REFERENCE",
+          "nullable": false,
+          "target": "library.author"
+        }
+      ]
+    },
+    "library.loan": {
+      "title": "Loan",
+      "fields": [
+        {
+          "code": "takenOn",
+          "title": "Taken on",
+          "type": "DATE",
+          "nullable": false
+        },
+        {
+          "code": "days",
+          "title": "Days",
+          "type": "INTEGER",
+          "nullable": false
+        },
+        {
+          "code": "readerId",
+          "title": "Reader",
+          "type": "REFERENCE",
+          "nullable": false,
+          "target": "library.reader"
+        }
+      ]
+    },
+    "library.reader": {
+      "title": "Reader",
+      "fields": [
+        {
+          "code": "name",
+          "title": "Name",
+          "type": "TEXT",
+          "nullable": false
+        }
+      ]
+    },
     "outbound.shipment": {
       "title": "Shipment",
       "fields": [
@@ -363,6 +433,20 @@
       ]
     }
   },
+  "printTables": [
+    {
+      "table": "library.books",
+      "object": "library.book",
+      "lists": [
+        {
+          "code": "loans",
+          "title": "Loans",
+          "object": "library.loan",
+          "depth": 4
+        }
+      ]
+    }
+  ],
   "connections": ["chat", "print-server"],
   "variables": ["CHAT_CHANNEL", "PRINTER"],
   "snippets": []

@@ -39,8 +39,9 @@ export const reasonNoDescription = "there is no such file: export the project fr
 export const reasonNoEvent =
   "the description has no such event: it is misspelt, or the user who exported the project may not read it, or it is newer than the description: then export the project again";
 
-const reasonNoTables = "the description of the company is older than print forms: export the project from WMS again";
-const reasonNoTable =
+export const reasonNoTables =
+  "the description of the company is older than print forms: export the project from WMS again";
+export const reasonHiddenTable =
   "the description of the company does not show its fields: the user who exported the project may not read them";
 const reasonNoComputed = `"computed" is not written as the kit knows it, and WMS judges the layout`;
 
@@ -127,14 +128,18 @@ function tableOf(form: ObjectFolder, company: Company | undefined): Review & { s
   }
   const found = company.printTables.get(table);
   if (!found) {
-    const there = [...company.printTables.keys()].sort().join(", ") || "none";
-    const message = `WMS has no print forms of the table "${table}": it has them of ${there}. ${EXPORT_AGAIN}`;
+    const message = noSuchTable(table, company.printTables);
     const code = kind === "LAYOUT" ? "LayoutTableUnsupported" : "SnippetTableUnsupported";
     return { problems: [{ ...place, code, key: "table", message }], unchecked: [] };
   }
   const isShown = company.objects.has(found.object) || !(form.files.has(SOURCE) || form.files.has(CALCULATION));
-  const unchecked = isShown ? [] : [{ ...place, what: `the field paths of ${table}`, reason: reasonNoTable }];
+  const unchecked = isShown ? [] : [{ ...place, what: `the field paths of ${table}`, reason: reasonHiddenTable }];
   return { problems: [], unchecked, scope: printScope(company, found) };
+}
+
+export function noSuchTable(table: string, known: NonNullable<Company["printTables"]>): string {
+  const there = [...known.keys()].sort().join(", ") || "none";
+  return `WMS has no print forms of the table "${table}": it has them of ${there}. ${EXPORT_AGAIN}`;
 }
 
 const codeOf = ({ files }: ObjectFolder, name = SOURCE): string => textOf(files.get(name) ?? new Uint8Array()) ?? "";

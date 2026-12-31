@@ -89,6 +89,36 @@ interface WmsEventContext {
   readonly dataLanguage?: string;
 }
 
+/** What every print form finds in `input`, whatever its table. */
+interface WmsPrint {
+  /** The pages of one copy, each with its parameters; a print without parameters has one page. */
+  readonly pages: readonly { readonly [parameter: string]: string }[];
+  readonly copies: number;
+  /** Who prints. */
+  readonly user: { readonly id: string; readonly name: string };
+  /** The form itself. */
+  readonly form: { readonly id: string; readonly name: string };
+  /** The data language of the print, such as `uk`; `null` when it has none. */
+  readonly language: string | null;
+}
+
+/** The print data of a table whose fields and lists are not known. */
+interface WmsOpenPrintInput extends WmsPrint {
+  /** The value of a field of the printed record by its path; `null` when it is empty. */
+  readonly get: (path: string) => any;
+  /** The text of the field as a person reads it; `null` when it is empty. */
+  readonly label: (path: string) => string | null;
+  /** The rows of a list. */
+  readonly rows: (list: string) => readonly WmsOpenPrintRow[];
+}
+
+interface WmsOpenPrintRow {
+  /** The value of a field of the row by its path; `null` when it is empty. */
+  readonly field: (path: string) => any;
+  /** The text of the field as a person reads it; `null` when it is empty. */
+  readonly label: (path: string) => string | null;
+}
+
 /** Writes to the run's log, each method with its level. */
 interface Console {
   log(...values: any[]): void;

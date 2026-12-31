@@ -21,6 +21,8 @@ const LABEL = "subscriptions/catalog.barcode/label";
 const PRINT = "shared/printLabel";
 
 const code = (kind: string): string => readFileSync(join(KIT, `test/fixtures/types/company/${kind}.js`), "utf8");
+const CARD = "print-forms/library.books/card";
+const TAG = "print-forms/library.books/tag";
 const field = (name: string, type = "TEXT", more: object = {}): object => ({ code: name, title: name, type, ...more });
 const reference = (name: string, target: string): object => field(name, "REFERENCE", { target });
 
@@ -335,4 +337,128 @@ test("a linked folder, which WMS does not read, is told", (context) => {
   assert.equal(status, 0);
   assert.match(out, /Left open:\nshared\/linked {2}\S/);
   assert.doesNotMatch(out, /README/);
+});
+
+const PRINTED = {
+  ...COMPANY,
+  printTables: [
+    {
+      table: "library.books",
+      object: "product",
+      lists: [
+        { code: "places", title: "Places", object: "container", depth: 4 },
+        { code: "notes", title: "Notes", object: "note", depth: 4 },
+      ],
+    },
+  ],
+};
+const formOf = (kind: string, table = "library.books"): string => JSON.stringify({ kind, name: "Form", table });
+const calculation = `export default function () {
+  input.rows("places").map((row) => row.field("size.height"));
+  input.get("articel"); // error
+}
+`;
+const printing: typeof files = {
+  ".wms/company.json": JSON.stringify(PRINTED),
+  [`${LABEL}/index.js`]: right,
+  [`${PRINT}/index.js`]: right,
+  [`${CARD}/form.json`]: formOf("SNIPPET"),
+  [`${CARD}/index.js`]: code("form"),
+  [`${TAG}/form.json`]: formOf("LAYOUT"),
+  [`${TAG}/layout.json`]: "{}",
+  [`${TAG}/calculation.js`]: calculation,
+};
+
+test("the code of all forms of a table shares a project, and the compiler finds what is wrong in it", (context) => {
+  const root = project(context, printing);
+  assert.deepEqual(errors(root), {
+    [`${CARD}/index.js`]: wrongLines(code("form")),
+    [`${TAG}/calculation.js`]: wrongLines(calculation),
+  });
+  assert.deepEqual(
+    written(root).filter((name) => /^print\..*\.ts$/.test(name)),
+    ["print.library.books.d.ts"],
+  );
+});
+
+test("the types and the check agree on every path and list of a print form", (context) => {
+  const lines = code("form").split("\n");
+  // A row's path is right by any list the code opens, and the description does not show one of them.
+  const isOfInput = (line = 0): boolean => /^ *input\.(get|label|rows)\("[^"]*"\);/.test(lines[line - 1] ?? "");
+  const { problems } = loadProject(project(context, printing)).review();
+  assert.deepEqual(
+    problems.filter(({ file, line }) => file.startsWith(CARD) && isOfInput(line)).map(({ line }) => line),
+    wrongLines(code("form")).filter(isOfInput),
+  );
+});
+
+const open =
+  'export default function () {\n  input.get("any.thing") + input.rows("any")[0].field("any");\n  input.anything;\n}\n';
+for (const [what, changes, told] of [
+  ["no description", { ".wms/company.json": undefined }, /\.wms\/company\.json {2}.*export the project/],
+  [
+    "a description older than print forms",
+    { ".wms/company.json": JSON.stringify(COMPANY) },
+    /card\/form\.json:1 {2}.*library\.books.*export the project/,
+  ],
+  [
+    "a table WMS does not print",
+    { [`${CARD}/form.json`]: formOf("SNIPPET", "library.readers") },
+    /card\/form\.json:1 {2}.*library\.readers/,
+  ],
+  [
+    "a table whose object the user may not read",
+    {
+      ".wms/company.json": JSON.stringify({
+        ...PRINTED,
+        printTables: [
+          {
+            table: "library.books",
+            object: "secret",
+            lists: [{ code: "any", title: "Any", object: "secret", depth: 4 }],
+          },
+        ],
+      }),
+    },
+    /card\/form\.json:1 {2}.*library\.books.*may not read/,
+  ],
+] as [string, typeof files, RegExp][]) {
+  test(`with ${what} any path of a print form is taken, and that is told`, (context) => {
+    const root = project(context, {
+      ...printing,
+      [`${CARD}/index.js`]: open,
+      [`${TAG}/form.json`]: undefined,
+      [`${TAG}/layout.json`]: undefined,
+      [`${TAG}/calculation.js`]: undefined,
+      ...changes,
+    });
+    const { status, out } = types(root);
+    assert.equal(status, 0);
+    assert.match(out, told);
+    assert.deepEqual(errorsOf(compile(root, "-b", ".wms/types")), { [`${CARD}/index.js`]: [3] });
+  });
+}
+
+test("a table that is no file name writes nothing outside and is told", (context) => {
+  const root = project(context, { ...printing, [`${CARD}/form.json`]: formOf("SNIPPET", "../../x") });
+  const { status, out } = types(root);
+  assert.equal(status, 0);
+  assert.match(out, new RegExp(`${CARD}/form\\.json:1 .*\\.\\./\\.\\./x`));
+  assert.equal(existsSync(join(root, "x.json")), false);
+  assert.deepEqual(errorsOf(compile(root, "-b", ".wms/types")), { [`${TAG}/calculation.js`]: wrongLines(calculation) });
+});
+
+test("a print form with a broken descriptor is told and left open, and one without code is not", (context) => {
+  const root = project(context, {
+    ...printing,
+    [`${CARD}/form.json`]: "{",
+    [`${CARD}/index.js`]: "nothing.is.judged;\n",
+    [`${TAG}/form.json`]: formOf("LAYOUT", "library.readers"),
+    [`${TAG}/calculation.js`]: undefined,
+  });
+  const { status, out } = types(root);
+  assert.equal(status, 0);
+  assert.match(out, new RegExp(`${CARD}/form\\.json:1 {2}\\S`));
+  assert.doesNotMatch(out, /tag/);
+  assert.equal(compile(root, "-b", ".wms/types"), "");
 });
