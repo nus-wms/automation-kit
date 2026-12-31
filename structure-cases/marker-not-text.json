@@ -1,7 +1,7 @@
 {
   "about": "A root file that is not text",
   "files": {
-    "wms-automation.json": {
+    "wms-config.json": {
       "base64": "e8Mo"
     },
     "shared/printLabel/snippet.json": "{\n  \"name\": \"Print a label\",\n  \"description\": \"Sends a label\",\n  \"params\": [\n    { \"name\": \"printer\", \"type\": \"STRING\", \"required\": true, \"description\": \"Its code\" },\n    { \"name\": \"copies\", \"type\": \"NUMBER\", \"required\": false }\n  ]\n}\n",
@@ -12,7 +12,7 @@
   "problems": [
     {
       "code": "NotText",
-      "file": "wms-automation.json"
+      "file": "wms-config.json"
     }
   ]
 }

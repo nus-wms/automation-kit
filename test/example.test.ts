@@ -12,8 +12,14 @@ const CLI = fileURLToPath(new URL("../src/cli.js", import.meta.url));
 const EXAMPLE = join(KIT, "examples/project");
 const ALARM = "subscriptions/pdt.discrepancy/discrepancy-alarm/index.js";
 
-test("the example project is in order, and all of it is checked", () =>
-  assert.deepEqual(loadProject(EXAMPLE).review(), { problems: [], unchecked: [] }));
+test("the example project is in order, and all of it but the code of print forms is checked", () => {
+  const { problems, unchecked } = loadProject(EXAMPLE).review();
+  assert.deepEqual(problems, []);
+  assert.deepEqual(
+    unchecked.map(({ file }) => file),
+    ["print-forms"],
+  );
+});
 
 test("the description of the example is one WMS could write", () => {
   const read = (file: string) => JSON.parse(readFileSync(join(EXAMPLE, ".wms", file), "utf8")) as object;

@@ -1,0 +1,16 @@
+# Apart from `ci`, so that its result does not depend on macOS: GitHub often has no such runner free and cancels the job.
+name: ci-macos
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    uses: ./.github/workflows/ci.yml
+    with:
+      os: '["macos-latest"]'

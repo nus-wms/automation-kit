@@ -1,7 +1,7 @@
 {
   "about": "A key written twice in one object, though a parser keeps the last",
   "files": {
-    "wms-automation.json": "{ \"format\": 1 }",
+    "wms-config.json": "{ \"format\": 2 }",
     "shared/printLabel/snippet.json": "{\n  \"name\": \"\\\"name\\\": [{,\",\n  \"params\": [\n    { \"name\": \"a\", \"type\": \"DATE\", \"required\": true },\n    { \"name\": \"b\", \"type\": \"DATE\", \"required\": true, \"type\": \"STRING\" }\n  ]\n}",
     "shared/printLabel/index.js": "return input.printer;\n",
     "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"A\", \"event\": \"catalog.barcode.created\", \"na\\u006de\": \"B\" }",

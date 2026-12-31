@@ -1,7 +1,7 @@
 {
   "about": "A key the format needs, at every level",
   "files": {
-    "wms-automation.json": "{ \"format\": 1 }",
+    "wms-config.json": "{ \"format\": 2 }",
     "shared/printLabel/snippet.json": "{ \"params\": [{}] }",
     "shared/printLabel/index.js": "return input.printer;\n",
     "subscriptions/catalog.barcode/barcode-label/subscription.json": "{}",

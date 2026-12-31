@@ -10,7 +10,7 @@ const LABEL = "subscriptions/catalog.barcode/label";
 const SHARED = "shared/printLabel";
 
 const files: Record<string, string | undefined> = {
-  "wms-automation.json": '{ "format": 1 }',
+  "wms-config.json": '{ "format": 2 }',
   ".wms/company.json": COMPANY,
   [`${LABEL}/subscription.json`]: '{\n  "name": "Label",\n  "event": "catalog.barcode.created"\n}',
   [`${LABEL}/index.js`]: "export default function () {\n  wms.snippets.printLabel({ code: event.data.barcode });\n}\n",
@@ -38,6 +38,24 @@ const reading = (...paths: string[]): string =>
 
 test("a project in order has no problems, and all of it is checked", (context) => {
   assert.deepEqual(project(context).review(), { problems: [], unchecked: [] });
+});
+
+test("the code of print forms is told as not checked, and a layout alone is not", (context) => {
+  const form = (kind: string) => `{ "kind": "${kind}", "name": "Tag", "table": "library.books" }`;
+  const folder = "print-forms/library.books/tag";
+  const layout = { [`${folder}/form.json`]: form("LAYOUT"), [`${folder}/layout.json`]: "{}" };
+  assert.deepEqual(project(context, layout).review(), { problems: [], unchecked: [] });
+  for (const files of [
+    { ...layout, [`${folder}/calculation.js`]: "return {" },
+    { [`${folder}/form.json`]: form("SNIPPET"), [`${folder}/index.js`]: "return {" },
+  ]) {
+    const { problems, unchecked } = project(context, files).review();
+    assert.deepEqual(problems, []);
+    assert.deepEqual(
+      unchecked.map(({ file, what }) => [file, what]),
+      [["print-forms", "the code of print forms"]],
+    );
+  }
 });
 
 test("problems of the structure come alone", (context) => {
@@ -151,6 +169,6 @@ test("no more than a thousand problems are told", (context) => {
 
 test("a folder with no code has nothing left out", (context) => {
   const only = Object.fromEntries(Object.keys(files).map((path) => [path, undefined]));
-  const review = project(context, { ...only, "wms-automation.json": '{ "format": 1 }' }).review();
+  const review = project(context, { ...only, "wms-config.json": '{ "format": 2 }' }).review();
   assert.deepEqual(review, { problems: [], unchecked: [] });
 });

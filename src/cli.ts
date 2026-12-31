@@ -7,7 +7,7 @@ const USAGE = `Usage: wms-automation check [directory]
        wms-automation types [directory]
 
 Both work on the project the directory lies in: the nearest folder with
-wms-automation.json, from the given directory up.
+wms-config.json, from the given directory up.
 
 check  Checks that WMS can take the code. Names of the company and field paths are
        checked by .wms/company.json. Exits with 1 when it finds problems.

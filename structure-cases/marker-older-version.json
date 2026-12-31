@@ -1,0 +1,13 @@
+{
+  "about": "A folder that says it is of format 1 is refused alone",
+  "files": {
+    "wms-config.json": "{ \"format\": 1 }",
+    "shared/printLabel/snippet.json": "{"
+  },
+  "problems": [
+    {
+      "code": "UnsupportedFormat",
+      "file": "wms-config.json"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "about": "A root file that cannot be read is refused alone",
   "files": {
-    "wms-automation.json": "{",
+    "wms-config.json": "{",
     "shared/printLabel/snippet.json": "{",
     "shared/printLabel/index.js": "return input.printer;\n",
     "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",
@@ -10,7 +10,7 @@
   "problems": [
     {
       "code": "InvalidJson",
-      "file": "wms-automation.json"
+      "file": "wms-config.json"
     }
   ]
 }

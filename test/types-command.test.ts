@@ -70,7 +70,7 @@ const COMPANY = {
 };
 
 const files: Record<string, string | undefined> = {
-  "wms-automation.json": '{ "format": 1 }',
+  "wms-config.json": '{ "format": 2 }',
   ".wms/company.json": JSON.stringify(COMPANY),
   [`${LABEL}/subscription.json`]: '{ "name": "Label", "event": "catalog.barcode.created" }',
   [`${LABEL}/index.js`]: code("subscription"),
@@ -310,7 +310,7 @@ test("no text of the description or a descriptor breaks the types", (context) =>
 
 test("a project with no code has types too", (context) => {
   const none = Object.fromEntries(Object.keys(files).map((path) => [path, undefined]));
-  const root = project(context, { ...none, "wms-automation.json": '{ "format": 1 }' });
+  const root = project(context, { ...none, "wms-config.json": '{ "format": 2 }' });
   assert.equal(types(root).status, 0);
   assert.equal(compile(root, "-b", ".wms/types"), "");
 });
@@ -330,7 +330,9 @@ test("a file the user may not read is told and does not fail an install", { skip
 test("a linked folder, which WMS does not read, is told", (context) => {
   const root = project(context, { "elsewhere/snippet.json": '{ "name": "Elsewhere" }', "elsewhere/index.js": right });
   symlinkSync(join(root, "elsewhere"), join(root, "shared/linked"), "junction");
+  symlinkSync(join(root, "elsewhere/snippet.json"), join(root, "shared/README.md"));
   const { status, out } = types(root);
   assert.equal(status, 0);
   assert.match(out, /Left open:\nshared\/linked {2}\S/);
+  assert.doesNotMatch(out, /README/);
 });

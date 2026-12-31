@@ -1,0 +1,5 @@
+{
+  "kind": "SNIPPET",
+  "name": "Reader's card",
+  "table": "library.books"
+}

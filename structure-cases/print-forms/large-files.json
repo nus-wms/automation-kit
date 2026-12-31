@@ -1,0 +1,19 @@
+{
+  "about": "Files over their limits",
+  "files": {
+    "wms-config.json": "{ \"format\": 2 }",
+    "print-forms/workshop.orders/order-label/form.json": "{\"kind\": \"LAYOUT\", \"name\": \"Order label\", \"table\": \"workshop.orders\"}\n",
+    "print-forms/workshop.orders/order-label/layout.json": { "text": " ", "times": 4194305 },
+    "print-forms/workshop.orders/order-label/calculation.js": { "text": "x", "times": 65537 },
+    "print-forms/library.books/shelf-tag/form.json": "{\"kind\": \"SNIPPET\", \"name\": \"Shelf tag\", \"table\": \"library.books\"}\n",
+    "print-forms/library.books/shelf-tag/index.js": { "text": "x", "times": 65537 },
+    "print-forms/images/logo.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAAAAABX3VL4AAAADklEQVR42mNg+M/A8B8ABQEB/0ABe68AAAAASUVORK5CYII="
+    }
+  },
+  "problems": [
+    { "code": "FileTooLarge", "file": "print-forms/library.books/shelf-tag/index.js" },
+    { "code": "FileTooLarge", "file": "print-forms/workshop.orders/order-label/calculation.js" },
+    { "code": "FileTooLarge", "file": "print-forms/workshop.orders/order-label/layout.json" }
+  ]
+}

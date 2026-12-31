@@ -1,11 +1,12 @@
 import { type Dirent, existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { checkFiles, type Problem } from "./check/check.js";
+import { checkFiles, EXPORT_AGAIN, type Problem } from "./check/check.js";
 import { type Review, reviewCode } from "./check/code.js";
 import { type DescriptorKind, readDescriptor } from "./check/descriptor.js";
 import {
   MARKER,
   nameOf,
+  OLD_MARKER,
   SHARED,
   SNIPPET_DESCRIPTOR,
   SOURCE,
@@ -80,11 +81,14 @@ export interface Project {
   review(): Review;
 }
 
-/** The project `directory` lies in: the nearest folder with `wms-automation.json`, from it up. */
+/** The project `directory` lies in: the nearest folder with `wms-config.json`, from it up. */
 export function loadProject(directory: string = process.cwd()): Project {
   const from = resolve(directory);
   let root = from;
   while (!existsSync(join(root, MARKER))) {
+    if (existsSync(join(root, OLD_MARKER))) {
+      throw new KitError(`${root} is a project of format 1, by its ${OLD_MARKER}: ${EXPORT_AGAIN}`);
+    }
     const parent = dirname(root);
     if (parent === root) throw new KitError(`Neither ${from} nor a folder above it has ${MARKER}`);
     root = parent;

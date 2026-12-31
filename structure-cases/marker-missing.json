@@ -9,7 +9,7 @@
   "problems": [
     {
       "code": "MarkerMissing",
-      "file": "wms-automation.json"
+      "file": "wms-config.json"
     }
   ]
 }

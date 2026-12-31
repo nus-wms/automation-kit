@@ -2,7 +2,17 @@ import { DESCRIPTION, readCompany } from "../company/description.js";
 import { eventPath } from "../company/paths.js";
 import type { Param } from "../run/model.js";
 import { readDescriptor, textOf } from "./descriptor.js";
-import { layoutOf, nameOf, type ObjectFolder, SNIPPET_DESCRIPTOR, SOURCE, SUBSCRIPTION_DESCRIPTOR } from "./layout.js";
+import {
+  CALCULATION,
+  layoutOf,
+  nameOf,
+  type ObjectFolder,
+  PRINT_FORMS,
+  SNIPPET_DESCRIPTOR,
+  SOURCE,
+  SUBSCRIPTION_DESCRIPTOR,
+} from "./layout.js";
+import { printFormsOf } from "./print-forms.js";
 import { byPlace, MAX_PROBLEMS, type Problem } from "./problem.js";
 import { extract } from "./source/extract.js";
 import { judge, type Surroundings } from "./source/judge.js";
@@ -25,6 +35,8 @@ export interface Review {
 export const reasonNoDescription = "there is no such file: export the project from WMS again";
 export const reasonNoEvent =
   "the description has no such event: it is misspelt, or the user who exported the project may not read it, or it is newer than the description: then export the project again";
+
+const reasonPrintForms = "the kit checks the files of a form and not its code, which WMS judges when it takes it";
 
 /**
  * Judges the code of a folder whose structure is in order, by the `description` of the company and by the shared snippets
@@ -68,6 +80,9 @@ export function reviewCode(files: Map<string, Uint8Array>, description: Uint8Arr
       what: `the field paths of ${event}`,
       reason: reasonNoEvent,
     });
+  }
+  if (printFormsOf(files).forms.some((form) => form.files.has(SOURCE) || form.files.has(CALCULATION))) {
+    unchecked.push({ file: PRINT_FORMS, what: "the code of print forms", reason: reasonPrintForms });
   }
   if ("absent" in read && layout.snippets.length + layout.subscriptions.length > 0) {
     const what = "field paths and the names of connections and variables";

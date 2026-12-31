@@ -1,7 +1,7 @@
 {
   "about": "The version is written once",
   "files": {
-    "wms-automation.json": "{ \"format\": 1, \"format\": 1 }",
+    "wms-config.json": "{ \"format\": 2, \"format\": 2 }",
     "shared/printLabel/snippet.json": "{\n  \"name\": \"Print a label\",\n  \"description\": \"Sends a label\",\n  \"params\": [\n    { \"name\": \"printer\", \"type\": \"STRING\", \"required\": true, \"description\": \"Its code\" },\n    { \"name\": \"copies\", \"type\": \"NUMBER\", \"required\": false }\n  ]\n}\n",
     "shared/printLabel/index.js": "return input.printer;\n",
     "subscriptions/catalog.barcode/barcode-label/subscription.json": "{ \"name\": \"Barcode label\", \"event\": \"catalog.barcode.created\" }\n",
@@ -10,7 +10,7 @@
   "problems": [
     {
       "code": "RepeatedKey",
-      "file": "wms-automation.json",
+      "file": "wms-config.json",
       "key": "format"
     }
   ]

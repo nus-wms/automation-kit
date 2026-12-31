@@ -1,0 +1,29 @@
+{
+  "about": "The longest key, and the names a picture may have",
+  "files": {
+    "wms-config.json": "{ \"format\": 2 }",
+    "print-forms/workshop.orders/order-label/form.json": "{\"kind\": \"LAYOUT\", \"name\": \"Order label\", \"table\": \"workshop.orders\"}\n",
+    "print-forms/workshop.orders/order-label/layout.json": "{\"format\": 1, \"page\": {\"width\": 58, \"height\": 40}, \"bands\": [{\"id\": \"body\", \"height\": 10, \"elements\": [{\"kind\": \"image\", \"id\": \"logo\", \"x\": 0, \"y\": 0, \"width\": 5, \"height\": 5, \"image\": \"logo.png\"}]}]}\n",
+    "print-forms/workshop.orders/order-label/calculation.js": "return { total: 1 };\n",
+    "print-forms/library.books/shelf-tag/form.json": "{\"kind\": \"SNIPPET\", \"name\": \"Shelf tag\", \"table\": \"library.books\"}\n",
+    "print-forms/library.books/shelf-tag/index.js": "return \"<h1>Shelf</h1>\";\n",
+    "print-forms/images/logo.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAAAAABX3VL4AAAADklEQVR42mNg+M/A8B8ABQEB/0ABe68AAAAASUVORK5CYII="
+    },
+    "print-forms/library.books/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/form.json": "{\"kind\": \"SNIPPET\", \"name\": \"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\", \"table\": \"library.books\", \"purpose\": \"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\", \"dataLanguage\": \"dddddddddddddddd\"}\n",
+    "print-forms/library.books/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/index.js": "",
+    "print-forms/images/a_b-c.1.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAAAAABX3VL4AAAADklEQVR42mNo+M/Q8B8ACIEC/74LO18AAAAASUVORK5CYII="
+    },
+    "print-forms/images/photo.jpg": {
+      "base64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABsSFBcUERsXFhceHBsgKEIrKCUlKFE6PTBCYFVlZF9VXVtqeJmBanGQc1tdhbWGkJ6jq62rZ4C8ybqmx5moq6T/wAALCAACAAIBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAABv/EABkQAQADAQEAAAAAAAAAAAAAAAECAwQAcf/aAAgBAQAAPwBBkCOSkAAriAed/9k="
+    },
+    "print-forms/images/photo.jpeg": {
+      "base64": "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABsSFBcUERsXFhceHBsgKEIrKCUlKFE6PTBCYFVlZF9VXVtqeJmBanGQc1tdhbWGkJ6jq62rZ4C8ybqmx5moq6T/wAALCAACAAIBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAABv/EABkQAQADAQEAAAAAAAAAAAAAAAECAwQAcf/aAAgBAQAAPwBBkCOSkAAriAed/9k="
+    },
+    "print-forms/images/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png": {
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAAAAABX3VL4AAAADklEQVR42mNo+M/Q8B8ACIEC/74LO18AAAAASUVORK5CYII="
+    }
+  },
+  "problems": []
+}

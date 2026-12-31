@@ -1,0 +1,13 @@
+{
+  "about": "A folder with the root file of format 1 alone is of that format, whatever the file holds",
+  "files": {
+    "wms-automation.json": "{",
+    "shared/printLabel/snippet.json": "{"
+  },
+  "problems": [
+    {
+      "code": "UnsupportedFormat",
+      "file": "wms-automation.json"
+    }
+  ]
+}

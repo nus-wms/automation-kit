@@ -1,0 +1,5 @@
+{
+  "about": "A folder without print forms, or with none in it",
+  "files": { "wms-config.json": "{ \"format\": 2 }", "print-forms/README.md": "x" },
+  "problems": []
+}

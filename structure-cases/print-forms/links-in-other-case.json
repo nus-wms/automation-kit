@@ -1,0 +1,14 @@
+{
+  "about": "The folder of the pictures is known by its own name, whatever the letter case of the one it lies in",
+  "files": { "wms-config.json": "{ \"format\": 2 }" },
+  "links": [
+    "Print-Forms/images/notes.md",
+    "Print-Forms/images/old/index.js",
+    "Print-Forms/images/linked.png",
+    "Print-Forms/library.books/linked"
+  ],
+  "problems": [
+    { "code": "SymbolicLink", "file": "Print-Forms/images/linked.png" },
+    { "code": "SymbolicLink", "file": "Print-Forms/library.books/linked" }
+  ]
+}
