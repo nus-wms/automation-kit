@@ -3,7 +3,7 @@
 /**
  * What the code of an automation finds in WMS in one company. `wms-automation types` writes what the company has into
  * three interfaces: `WmsCompany` with its names, `WmsObjects` with the fields a path can read and `WmsSharedSnippets`.
- * It also declares `event` for the code of a subscription and `input` for that of a shared snippet.
+ * It also declares `event` for the code of a subscription and `input` for that of a shared snippet or of a print form.
  */
 
 /** The connections of the company by their names. */
@@ -37,12 +37,39 @@ interface WmsEventOf<K extends keyof WmsObjects> {
   readonly context: WmsEventContext & WmsFieldsOf<WmsObjects[K], "context">;
   readonly data: WmsFieldsOf<WmsObjects[K], "data">;
   /** The value of a field by its path, such as `data.productId.article`; `null` when it is empty. */
-  readonly get: <P extends string>(
-    path: P extends WmsPaths<K, P> ? (P extends `${string}.` ? WmsPaths<K, P> : P) : WmsPaths<K, P>,
-  ) => any;
+  readonly get: <P extends string>(path: WmsPathOf<K, P>) => any;
   /** Chooses the data language of the fields read after it, such as `uk`. */
   readonly language: (code: WmsCompany["language"] | (string & {})) => void;
 }
+
+/**
+ * What a print form reads: `K` is the object of the printed record, `L` has the object of a row by the code of its list.
+ * An `unknown` object takes any path.
+ */
+interface WmsPrintInputOf<K, L> extends WmsPrint {
+  /** The value of a field of the printed record by its path, such as `parentId.name`; `null` when it is empty. */
+  readonly get: <P extends string>(path: WmsPathOf<K, P>) => any;
+  /** The text of the field as a person reads it; `null` when it is empty. */
+  readonly label: <P extends string>(path: WmsPathOf<K, P>) => string | null;
+  /** The rows of a list. */
+  readonly rows: <C extends keyof L>(list: C) => readonly WmsPrintRowOf<L[C]>[];
+}
+
+interface WmsPrintRowOf<K> {
+  /** The value of a field of the row by its path; `null` when it is empty. */
+  readonly field: <P extends string>(path: WmsPathOf<K, P>) => any;
+  /** The text of the field as a person reads it; `null` when it is empty. */
+  readonly label: <P extends string>(path: WmsPathOf<K, P>) => string | null;
+}
+
+/** `P` when it is a path from the object `K`, or else the paths the editor offers in its place. */
+type WmsPathOf<K, P extends string> = K extends keyof WmsObjects
+  ? P extends WmsPaths<K, P>
+    ? P extends `${string}.`
+      ? WmsPaths<K, P>
+      : P
+    : WmsPaths<K, P>
+  : string;
 
 // The kinds of a field: what a path may write after it, and whether it may end there. An `unknown` object is one the
 // description does not show, and any path into it is taken.

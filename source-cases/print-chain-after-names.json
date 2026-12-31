@@ -1,0 +1,39 @@
+{
+  "about": "The chain is judged once the names are in order",
+  "form": "wms.snippets.s1({});\ninput.rows(\"shelves\");\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {
+    "s1": {
+      "params": [],
+      "code": "return wms.snippets.s2({});\n"
+    },
+    "s2": {
+      "params": [],
+      "code": "return wms.snippets.s3({});\n"
+    },
+    "s3": {
+      "params": [],
+      "code": "return wms.snippets.s4({});\n"
+    },
+    "s4": {
+      "params": [],
+      "code": "return wms.snippets.s5({});\n"
+    },
+    "s5": {
+      "params": [],
+      "code": "return wms.snippets.s6({});\n"
+    },
+    "s6": {
+      "params": [],
+      "code": "return 1;\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "UnknownList",
+      "line": 2
+    }
+  ]
+}

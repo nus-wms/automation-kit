@@ -7,7 +7,7 @@ export class SnippetError extends Error implements Failure {
   /** What WMS shows; `message` adds the place to it. */
   readonly reason: string;
   readonly kind: Failure["kind"];
-  /** The line of the subscription's code. */
+  /** The line of the code that ran. */
   declare readonly line?: number;
   /** From the innermost place outwards. */
   readonly frames: Frame[];

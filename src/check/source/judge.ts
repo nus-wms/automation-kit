@@ -1,7 +1,16 @@
 import type { Param } from "../../run/model.js";
 import { compile } from "../../run/source.js";
-import { chainProblems } from "./chain.js";
+import { chainProblems, connectionReaches } from "./chain.js";
 import { type Extraction, extract, type Reference, type SnippetCall } from "./extract.js";
+import {
+  calculationConnectionProblems,
+  type ComputedNames,
+  countOfFields,
+  printEventProblems,
+  printPathProblems,
+  type PrintScope,
+  returnProblems,
+} from "./print.js";
 import { normalized } from "./scan.js";
 
 /** The rules by which WMS refuses the code of a save, in its order; `code` is the name each has there. */
@@ -11,7 +20,7 @@ export interface SourceProblem {
   message: string;
 }
 
-/** Whether a path of `event.get` leads to a field; `unchecked` is why that cannot be told. */
+/** Whether a path leads to a field; `unchecked` is why that cannot be told. */
 export type PathVerdict = { ok: true } | { unchecked: string } | { code: string; message: string };
 
 /** What the code is judged against. */
@@ -20,9 +29,20 @@ export interface Surroundings {
   connections?: Set<string>;
   variables?: Set<string>;
   snippets: Map<string, { params: Param[]; extraction: Extraction }>;
-  /** Judges a path that starts in the event. */
-  path(path: string): PathVerdict;
 }
+
+/** One file of code as what it is. */
+export type Code = { code: string; file: string } & (
+  | {
+      kind: "subscription";
+      /** Judges a path that starts in the event. */
+      path(path: string): PathVerdict;
+    }
+  | { kind: "snippet"; snippet: string }
+  | { kind: "form"; scope: PrintScope }
+  /** The calculation of a layout; without `computed` what it returns is not judged. */
+  | { kind: "calculation"; scope: PrintScope; computed?: ComputedNames }
+);
 
 export interface Judgement {
   problems: SourceProblem[];
@@ -38,17 +58,19 @@ const EVENT_PATH = /^(?:context|data)(?:\.[^.]+)+$/;
 /** Added to what is wrong only by the description of the company, which may be older than the company. */
 export const EXPORT_AGAIN = "If it was added in WMS after the export, export the project again";
 
-/** Judges the code step by step; a step that finds problems is the last one. `snippet` is its code when it is shared. */
-export function judge(source: { code: string; file: string; snippet?: string }, around: Surroundings): Judgement {
-  const { file, snippet } = source;
+/** Judges the code step by step; a step that finds problems is the last one. */
+export function judge(source: Code, around: Surroundings): Judgement {
+  const { file, kind } = source;
   const code = normalized(source.code);
   if (BLANK.test(code)) return refused([{ code: "EmptyCode", message: "The file has no code" }]);
   const extraction = extract(code);
-  const compiled = compile({ code, file }, snippet === undefined ? "entry" : "shared");
+  const compiled = compile({ code, file }, kind === "snippet" ? "shared" : "entry");
   if ("problem" in compiled) return refused(syntaxProblems(compiled.problem, extraction));
-  const { problems, unchecked } = nameProblems(extraction, snippet, around);
+  const { problems, unchecked } = nameProblems(extraction, source, around);
   if (problems.length > 0) return { problems, unchecked };
-  return { problems: chainProblems(extraction, snippet, around.snippets), unchecked };
+  const chain = chainProblems(extraction, kind === "snippet" ? source.snippet : undefined, around.snippets);
+  if (kind === "calculation") chain.push(...connectionReaches(extraction, around.snippets));
+  return { problems: chain, unchecked };
 }
 
 const refused = (problems: SourceProblem[]): Judgement => ({ problems, unchecked: [] });
@@ -61,21 +83,25 @@ function syntaxProblems(syntax: { message: string; line?: number }, extraction: 
   return imports.some(({ line }) => line === syntax.line) ? imports : [{ code: "Syntax", ...syntax }];
 }
 
-function nameProblems(extraction: Extraction, own: string | undefined, around: Surroundings): Judgement {
-  const { problems: paths, unchecked } = own === undefined ? pathProblems(extraction, around) : noPaths;
+function nameProblems(extraction: Extraction, source: Code, around: Surroundings): Judgement {
+  const { problems: paths, unchecked } = dataProblems(extraction, source);
+  const isCalculation = source.kind === "calculation";
   const problems: SourceProblem[] = [
     ...paths,
-    ...(own === undefined ? [] : eventProblems(extraction)),
     ...importProblems(extraction),
     ...parameterProblems(extraction),
-    ...referenceProblems(extraction, around),
+    ...(isCalculation ? calculationConnectionProblems(extraction) : []),
+    ...referenceProblems(isCalculation ? withoutConnections(extraction) : extraction, around),
     ...extraction.snippetCalls.flatMap((call) => callProblems(call, around)),
-    ...(own === undefined ? [] : inputProblems(extraction, own, around)),
+    ...(source.kind === "snippet" ? inputProblems(extraction, source.snippet, around) : []),
+    ...(isCalculation && source.computed ? returnProblems(extraction, source.computed) : []),
   ].sort(byLine);
-  // WMS counts them in a shared snippet too, where a parameter of its own may be named event.
-  const count = pathsOf(extraction).length;
+  const isPrint = isCalculation || source.kind === "form";
+  // WMS counts those of the event in a shared snippet too, where a parameter of its own may be named event.
+  const count = isPrint ? countOfFields(extraction) : pathsOf(extraction).length;
   if (count > MAX_PATHS) {
-    const message = `The code reads ${count} fields of the event, and WMS takes at most ${MAX_PATHS}`;
+    const of = isPrint ? "the print data" : "the event";
+    const message = `The code reads ${count} fields of ${of}, and WMS takes at most ${MAX_PATHS}`;
     problems.push({ code: "TooManyFields", message });
   }
   return { problems, unchecked };
@@ -83,15 +109,30 @@ function nameProblems(extraction: Extraction, own: string | undefined, around: S
 
 const byLine = (a: LineProblem, b: LineProblem): number => a.line - b.line;
 
-const noPaths = { problems: [], unchecked: [] };
+/** What is wrong with the data the code reads: that of an event, of a print, or an event where there is none. */
+function dataProblems(
+  extraction: Extraction,
+  source: Code,
+): { problems: LineProblem[]; unchecked: Judgement["unchecked"] } {
+  if (source.kind === "subscription") return pathProblems(extraction, source.path);
+  if (source.kind === "snippet") return { problems: eventProblems(extraction), unchecked: [] };
+  const { problems, unchecked } = printPathProblems(extraction, source.scope);
+  return { problems: [...problems, ...printEventProblems(extraction)], unchecked };
+}
+
+function withoutConnections(extraction: Extraction): Extraction {
+  const others = <T extends { kind: string }>(found: T[]) => found.filter(({ kind }) => kind !== "connection");
+  const { references, dynamicReferences } = extraction;
+  return { ...extraction, references: others(references), dynamicReferences: others(dynamicReferences) };
+}
 
 const pathsOf = ({ calls }: Extraction) => distinct(calls, ({ path }) => path);
 
-function pathProblems(extraction: Extraction, around: Surroundings) {
+function pathProblems(extraction: Extraction, judgePath: (path: string) => PathVerdict) {
   const problems: LineProblem[] = [];
   const unchecked: Judgement["unchecked"] = [];
   for (const { line, path } of pathsOf(extraction)) {
-    const verdict = EVENT_PATH.test(path) ? around.path(path) : outsideEvent(path);
+    const verdict = EVENT_PATH.test(path) ? judgePath(path) : outsideEvent(path);
     if ("code" in verdict) problems.push({ line, ...verdict });
     if ("unchecked" in verdict) unchecked.push({ line, path, reason: verdict.unchecked });
   }

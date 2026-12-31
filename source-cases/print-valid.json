@@ -1,0 +1,20 @@
+{
+  "about": "A form that reads its print data, a variable, a shared snippet and a connection is taken",
+  "form": "import Decimal from \"decimal.js\";\n\nexport default async function () {\n  const loans = input.rows(\"loans\").map((row) => row.field(\"readerId.name\") + row.label(\"state\"));\n  const text = wms.snippets.shelf({ code: input.pages[0].code });\n  wms.connections[\"print-server\"].post(\"/labels\", {\n    title: input.get(\"title[uk]\"),\n    state: input.label(\"state\"),\n    size: new Decimal(input.get(\"size\")).toFixed(1),\n    copies: input.copies,\n    hall: wms.variables.HALL,\n    loans,\n    text,\n  });\n}\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {
+    "shelf": {
+      "params": [
+        {
+          "name": "code",
+          "type": "STRING",
+          "required": true
+        }
+      ],
+      "code": "return input.code;\n"
+    }
+  },
+  "problems": []
+}

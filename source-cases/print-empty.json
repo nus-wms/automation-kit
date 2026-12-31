@@ -1,0 +1,13 @@
+{
+  "about": "A file without code is refused",
+  "form": "\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "EmptyCode"
+    }
+  ]
+}

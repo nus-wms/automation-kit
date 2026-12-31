@@ -1,0 +1,14 @@
+{
+  "about": "A list the table does not have is refused once",
+  "form": "input.rows(\"loans\");\ninput.rows(\"shelves\");\ninput.rows(\"shelves\").map((row) => row.field(\"days\"));\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "UnknownList",
+      "line": 2
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "about": "A calculation returns only the names its layout declares",
+  "calculation": "return {\n  fields: { heading: 1, footing: 2 },\n  pages: [{ mark: \"A\", extra: 1 }],\n  rows: { loans: input.rows(\"loans\").map((row) => ({ weeks: 1, months: 2 })), holds: [] },\n  totals: 1,\n};\n",
+  "lists": ["loans", "holds"],
+  "computed": {
+    "header": ["heading"],
+    "pages": ["mark"],
+    "rows": {
+      "loans": ["weeks"]
+    }
+  },
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "ReturnUndeclaredField",
+      "line": 2
+    },
+    {
+      "code": "ReturnUndeclaredField",
+      "line": 3
+    },
+    {
+      "code": "ReturnUndeclaredField",
+      "line": 4
+    },
+    {
+      "code": "ReturnUndeclaredList",
+      "line": 4
+    },
+    {
+      "code": "ReturnUnknownSection",
+      "line": 5
+    }
+  ]
+}

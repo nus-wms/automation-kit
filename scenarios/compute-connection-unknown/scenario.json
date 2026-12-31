@@ -1,0 +1,28 @@
+{
+  "about": "a calculation is refused a connection that is not there in the same words",
+  "entry": {
+    "compute": {
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "expect": {
+    "error": {
+      "kind": "SCRIPT_ERROR",
+      "message": "Error: A print form's calculation cannot call connections",
+      "line": 1,
+      "frames": [
+        {
+          "line": 1
+        }
+      ],
+      "connection": "fax"
+    }
+  }
+}

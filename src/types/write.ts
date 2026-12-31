@@ -1,13 +1,16 @@
 import { lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { symbolicLink } from "../check/check.js";
-import { reasonNoDescription, reasonNoEvent } from "../check/code.js";
+import { noSuchTable, reasonHiddenTable, reasonNoDescription, reasonNoEvent, reasonNoTables } from "../check/code.js";
 import { type DescriptorKind, readDescriptor } from "../check/descriptor.js";
 import {
+  CALCULATION,
+  FORM_DESCRIPTOR,
   isIdentifier,
   layoutOf,
   nameOf,
   type ObjectFolder,
+  PRINT_FORMS,
   SHARED,
   SNIPPET_DESCRIPTOR,
   SOURCE,
@@ -15,8 +18,9 @@ import {
   SUBSCRIPTIONS,
 } from "../check/layout.js";
 import { linksInPlace } from "../check/links.js";
+import { printFormsOf } from "../check/print-forms.js";
 import { readTree, type Tree } from "../check/read-tree.js";
-import { type CompanyFile, DESCRIPTION, readCompany } from "../company/description.js";
+import { type Company, type CompanyFile, DESCRIPTION, readCompany } from "../company/description.js";
 import { KitError } from "../errors.js";
 import { isFileName, type TypedProject, type TypedSnippet, typeFiles } from "./generate.js";
 
@@ -48,7 +52,7 @@ export function generateTypes(root: string): LeftOpen[] {
   if ("problem" in read) left.push(read.problem);
   if ("absent" in read) left.push({ file: DESCRIPTION, message: reasonNoDescription });
 
-  const project: TypedProject = { subscriptions: [], snippets: [], sources: new Set() };
+  const project: TypedProject = { subscriptions: [], snippets: [], sources: new Set(), forms: [] };
   for (const folder of snippets) {
     const code = nameOf(folder.path);
     if (!isIdentifier(code)) {
@@ -79,19 +83,39 @@ export function generateTypes(root: string): LeftOpen[] {
       if (folder.files.has(SOURCE)) project.subscriptions.push({ folder: folder.path, event });
     }
   }
+  for (const folder of printFormsOf(files).forms) {
+    const code = [SOURCE, CALCULATION].filter((name) => folder.files.has(name));
+    if (code.length === 0) continue;
+    const { value, place, problem } = descriptor(folder, FORM_DESCRIPTOR, "form", "table");
+    const table = String(value?.table);
+    const message = problem ?? openTable(table, company);
+    if (message !== undefined) left.push({ ...place, message });
+    if (problem !== undefined || !isFileName(table)) continue;
+    project.forms.push(...code.map((name) => ({ file: `${folder.path}/${name}`, table })));
+  }
   writeTypes(root, typeFiles(company, project));
   return left;
 }
 
+/** Why any path is taken in the code of the table's forms. */
+function openTable(table: string, company: Company | undefined): string | undefined {
+  if (!isFileName(table)) return `"${table}" is no name of a table`;
+  if (!company) return undefined;
+  if (!company.printTables) return `the fields and lists of ${table}: ${reasonNoTables}`;
+  const found = company.printTables.get(table);
+  if (!found) return noSuchTable(table, company.printTables);
+  return company.objects.has(found.object) ? undefined : `the field paths of ${table}: ${reasonHiddenTable}`;
+}
+
 /** Whether the types could miss something behind the link: any other file is none of theirs. */
 const mayHideCode = (root: string, link: string): boolean =>
-  [SOURCE, SNIPPET_DESCRIPTOR, SUBSCRIPTION_DESCRIPTOR].includes(nameOf(link)) ||
+  [SOURCE, CALCULATION, SNIPPET_DESCRIPTOR, SUBSCRIPTION_DESCRIPTOR, FORM_DESCRIPTOR].includes(nameOf(link)) ||
   !statSync(join(root, link), { throwIfNoEntry: false })?.isFile();
 
 /** The files of the code the types are for; when one cannot be read, none is judged, or its absence would look like a mistake. */
 function readFolder(root: string, left: LeftOpen[]): Tree {
   try {
-    return readTree(root, [SHARED, SUBSCRIPTIONS]);
+    return readTree(root, [SHARED, SUBSCRIPTIONS, PRINT_FORMS]);
   } catch (error) {
     const { path, message } = error as NodeJS.ErrnoException;
     if (path === undefined) throw error;

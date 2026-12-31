@@ -21,7 +21,7 @@ export class Session {
 
   constructor(job: Job) {
     this.#job = job;
-    this.calls = new Calls(job.connections);
+    this.calls = new Calls(job.connections, { closed: computes(job) });
     this.#fields = job.entry.kind === "subscription" ? new EventFields(job.entry.event, job.entry.fields) : undefined;
   }
 
@@ -80,7 +80,8 @@ export class Session {
     return JSON.stringify({
       event: entry.kind === "subscription" ? entry.event : {},
       reads: this.#fields !== undefined,
-      compute: false,
+      compute: computes(this.#job),
+      ...(entry.kind === "form" && { input: entry.input }),
       maxLanguageLength: MAX_LANGUAGE_LENGTH,
       connections: Object.keys(connections),
       variables,
@@ -100,7 +101,9 @@ export class Session {
   }
 
   #reads(): EventFields {
-    if (!this.#fields) throw new Error("a shared snippet has no event");
+    if (!this.#fields) throw new Error("only a subscription has an event");
     return this.#fields;
   }
 }
+
+const computes = ({ entry }: Job): boolean => entry.kind === "form" && entry.compute;

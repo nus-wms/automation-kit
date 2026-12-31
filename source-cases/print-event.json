@@ -1,0 +1,18 @@
+{
+  "about": "A print form has no event; a line is named once",
+  "form": "wms.log(event.data.barcode, event.type);\nconst path = \"data.barcode\";\nevent.get(path);\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "EventInPrintForm",
+      "line": 1
+    },
+    {
+      "code": "EventInPrintForm",
+      "line": 3
+    }
+  ]
+}

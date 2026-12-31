@@ -59,12 +59,15 @@ export class Calls {
   /** The last call that got no answer. */
   failed: { connection: string; message: string } | undefined;
   readonly #stubs: Record<string, Stub>;
+  readonly #closed: boolean;
   readonly #taken = new Map<string, number>();
   readonly #refusedStatuses = new Set<string>();
   #calls = 0;
 
-  constructor(stubs: Record<string, Stub>) {
+  /** With `closed` every call is refused: WMS gives a calculation no way out. */
+  constructor(stubs: Record<string, Stub>, { closed = false }: { closed?: boolean } = {}) {
     this.#stubs = stubs;
+    this.#closed = closed;
   }
 
   /** Whether a call of this run really got `status` from `connection`: the code can throw an HttpError of its own. */
@@ -80,6 +83,7 @@ export class Calls {
     }
     const call = JSON.parse(payload) as Call;
     const { connection } = call;
+    if (this.#closed) return this.#rejected(connection, "A print form's calculation cannot call connections");
     if (this.violation) return { refused: {} };
     this.#calls++;
     if (this.#calls > MAX_CALLS)

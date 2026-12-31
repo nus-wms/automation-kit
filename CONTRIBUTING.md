@@ -14,7 +14,7 @@ for it: such a run does not hold a merge.
 These files are byte copies of the ones WMS runs or reads by. They are never edited here: the tests of WMS compare them
 with the originals and fail on a difference.
 
-- `runtime/prelude.js`: the script around every run, which makes `wms`, `event` and `console`;
+- `runtime/prelude.js`: the script around every run, which makes `wms`, `event`, `input` and `console`;
 - `runtime/wms.mjs` and `runtime/decimal.mjs`: the modules the code may import;
 - `schemas/`: the JSON Schemas of the format of a project.
 

@@ -21,7 +21,7 @@ test("a return in the exported function is no error, one outside a function is",
   assert.match(compileFixture(context, "returning"), /index\.js.*TS1108/);
 });
 
-for (const kind of ["subscription", "snippet"]) {
+for (const kind of ["subscription", "snippet", "form"]) {
   test(`the types of a company find what is wrong in the code of a ${kind}, and nothing else`, (context) => {
     const output = compileFolder(context, "test/fixtures/types/company", `${kind}.json`);
     const code = readFileSync(join(KIT, `test/fixtures/types/company/${kind}.js`), "utf8");

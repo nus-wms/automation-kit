@@ -1,0 +1,66 @@
+{
+  "about": "a calculation answers what its exported function returns",
+  "entry": {
+    "compute": {
+      "fields": {
+        "title": "Dune",
+        "title[uk]": "Дюна",
+        "state": "LOANED",
+        "shelfId.code": null
+      },
+      "labels": {
+        "state": "On loan",
+        "shelfId.code": null
+      },
+      "lists": {
+        "loans": [
+          {
+            "fields": {
+              "readerId.name": "Ann",
+              "days": 3
+            },
+            "labels": {
+              "days": "3 days"
+            }
+          },
+          {
+            "fields": {
+              "readerId.name": "Bob",
+              "days": 0
+            },
+            "labels": {
+              "days": null
+            }
+          }
+        ],
+        "holds": []
+      },
+      "pages": [
+        {
+          "code": "B-1"
+        },
+        {
+          "code": "B-2",
+          "note": "fragile"
+        }
+      ],
+      "copies": 2,
+      "language": "uk",
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "expect": {
+    "result": {
+      "fields": {
+        "copies": 2
+      }
+    }
+  }
+}

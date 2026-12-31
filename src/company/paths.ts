@@ -1,5 +1,6 @@
 import { EXPORT_AGAIN, type PathVerdict } from "../check/source/judge.js";
-import type { Company, CompanyField } from "./description.js";
+import type { PrintScope } from "../check/source/print.js";
+import type { Company, CompanyField, PrintTable } from "./description.js";
 
 const MAX_REFERENCES = 4;
 const ATTRIBUTES = "attributes";
@@ -23,6 +24,30 @@ export function eventPath(company: Company, event: string, path: string): PathVe
   return "code" in verdict ? verdict : (ownFieldProblem(company, root, segments) ?? verdict);
 }
 
+/** What a print form of the table reads; a path of the header is taken when the description does not show its object. */
+export function printScope(company: Company, table: PrintTable): PrintScope {
+  return {
+    path: (path) => (company.objects.has(table.object) ? walk(company, table.object, path.split(".")) : OK),
+    lists: new Set(table.lists.keys()),
+    row: (opened, path) => rowPath(company, table, opened, path),
+  };
+}
+
+/** The path is right when any of the opened lists has it. */
+function rowPath(company: Company, { lists }: PrintTable, opened: string[], path: string): PathVerdict {
+  const verdicts = opened.map((code): PathVerdict => {
+    const list = lists.get(code);
+    if (!list || !company.objects.has(list.object)) {
+      return { unchecked: `the description of the company does not show the fields of the list "${code}"` };
+    }
+    return walk(company, list.object, path.split("."), list.depth);
+  });
+  const verdict =
+    verdicts.find((one) => "ok" in one) ?? verdicts.find((one) => "unchecked" in one) ?? verdicts[0] ?? OK;
+  if (!("code" in verdict)) return verdict;
+  return { ...verdict, message: `In the rows of ${opened.map((code) => `"${code}"`).join(", ")}: ${verdict.message}` };
+}
+
 /** WMS starts a path from a value of the event or from a reference to one kind of objects, and from nothing else. */
 function ownFieldProblem(company: Company, root: string, segments: string[]): PathVerdict | undefined {
   const [part = "", code = ""] = segments;
@@ -35,8 +60,8 @@ function ownFieldProblem(company: Company, root: string, segments: string[]): Pa
   return segments.length === 2 || isReference ? undefined : pastScalar(`${part}.${code}`);
 }
 
-/** Whether the path leads from the object to a field, as WMS follows it. */
-export function walk(company: Company, object: string, segments: string[]): PathVerdict {
+/** Whether the path leads from the object to a field, as WMS follows it: over at most `max` references. */
+export function walk(company: Company, object: string, segments: string[], max = MAX_REFERENCES): PathVerdict {
   let key = object;
   let references = 0;
   for (const index of segments.keys()) {
@@ -46,9 +71,9 @@ export function walk(company: Company, object: string, segments: string[]): Path
     const next = step(company, fields, segments, index);
     if (!("object" in next)) return next;
     if (next.isReference) references++;
-    if (references > MAX_REFERENCES) {
+    if (references > max) {
       const count = references + referencesAfter(segments.slice(index + 1));
-      const message = `The path "${segments.join(".")}" follows ${count} references, and WMS follows at most ${MAX_REFERENCES}`;
+      const message = `The path "${segments.join(".")}" follows ${count} references, and WMS follows at most ${max} here`;
       return { code: "TooDeep", message };
     }
     key = next.object;

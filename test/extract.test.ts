@@ -431,3 +431,37 @@ test("code that is cut off or has brackets of its own is read to its end", () =>
     assert.doesNotThrow(() => extract(code), code),
   );
 });
+
+test("the paths of a print form are read by what they ask for", () => {
+  const code = `input.get("title");
+input.label("state");
+for (const row of input.rows("loans")) row.field("readerId.name") + row.label("state");
+input.rows("loans")[0].field(\`days\`);
+order.input.get("a");
+input.pages.map((page) => page.code);`;
+  assert.deepEqual(extract(code).printCalls, [
+    { line: 1, kind: "header", path: "title" },
+    { line: 2, kind: "headerLabel", path: "state" },
+    { line: 3, kind: "list", path: "loans" },
+    { line: 3, kind: "row", path: "readerId.name" },
+    { line: 3, kind: "rowLabel", path: "state" },
+    { line: 4, kind: "list", path: "loans" },
+    { line: 4, kind: "row", path: "days" },
+  ]);
+});
+
+test("a path of a print form that is no plain text is dynamic, and names the call", () => {
+  const { printCalls, dynamicPrintCalls } = extract(
+    'input.get(path);\ninput.label("a" + b);\ninput.rows();\nrow.field(`a.${b}`);\nrow.label(k);\nconst g = input.get;',
+  );
+  assert.deepEqual(printCalls, []);
+  assert.deepEqual(
+    dynamicPrintCalls.map(({ line, call, argument }) => `${line} ${call}(${argument})`),
+    ["1 input.get(path)", '2 input.label("a" + b)', "3 input.rows()", "4 field(`a.${b}`)", "5 label(k)"],
+  );
+});
+
+test("a form with an input of its own reads no print data", () => {
+  const { printCalls, dynamicPrintCalls } = extract('const input = load();\ninput.get("title");\nrow.field(k);');
+  assert.deepEqual([printCalls, dynamicPrintCalls], [[], []]);
+});

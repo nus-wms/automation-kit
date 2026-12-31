@@ -7,7 +7,8 @@ import {
   readBindings,
   type WmsPart,
 } from "./bindings.js";
-import { parametersLine } from "./exported.js";
+import { readExported } from "./exported.js";
+import { type ObjectShape, readReturns } from "./returns.js";
 import { isSpace, normalized, type Scan, scan, type Token } from "./scan.js";
 
 export type ReferenceKind = "connection" | "variable" | "snippet";
@@ -25,6 +26,13 @@ export interface SnippetCall {
   keys?: Set<string>;
 }
 
+/** What a print form asks its print data for: a field or a label of the header, a list, a field or a label of a row. */
+export interface PrintCall {
+  line: number;
+  kind: "header" | "headerLabel" | "list" | "row" | "rowLabel";
+  path: string;
+}
+
 /** What the code names of the event, of the company and of its own input, with the lines. */
 export interface Extraction {
   calls: { line: number; path: string }[];
@@ -39,6 +47,11 @@ export interface Extraction {
   imports: Import[];
   dynamicImports: { line: number; argument: string }[];
   inputUses: { line: number; name: string }[];
+  printCalls: PrintCall[];
+  /** Calls of `input` or of a row whose path is not a text in quotes. */
+  dynamicPrintCalls: { line: number; call: string; argument: string }[];
+  /** The objects the code returns, as far as its text tells. */
+  returns: ObjectShape[];
   /** Where the exported function declares parameters; absent when it has none. */
   parametersLine?: number;
 }
@@ -61,6 +74,15 @@ const OBJECT_PROTOTYPE = [
 const OPENING = ["(", "[", "{"];
 const CLOSING = [")", "]", "}"];
 const EXCERPT_LENGTH = 60;
+const HEADER_CALLS = new Map<string, PrintCall["kind"]>([
+  ["get", "header"],
+  ["label", "headerLabel"],
+  ["rows", "list"],
+]);
+const ROW_CALLS = new Map<string, PrintCall["kind"]>([
+  ["field", "row"],
+  ["label", "rowLabel"],
+]);
 
 class Extractor {
   readonly #scan: Scan;
@@ -99,8 +121,7 @@ class Extractor {
     for (const index of this.#indices) {
       if (this.#isEventGet(index)) {
         const open = index + 3;
-        const path =
-          scanned.isPunct(open, "(") && scanned.isPunct(open + 2, ")") ? scanned.valueAt(open + 1) : undefined;
+        const path = this.#literalArgument(open);
         if (path !== undefined) calls.push({ line: line(index), path });
         else {
           const argument = scanned.isPunct(open, "(") ? scanned.argumentOf(open) : "";
@@ -123,7 +144,7 @@ class Extractor {
       }
     }
     const indirect = [...this.#indices.filter((index) => this.#isIndirect(index)), ...this.#bindings.refused];
-    const parameters = parametersLine(scanned);
+    const exported = readExported(scanned);
     return {
       calls,
       dynamicCalls,
@@ -137,8 +158,48 @@ class Extractor {
       imports: this.#bindings.imports,
       dynamicImports: this.#bindings.dynamicImports,
       inputUses: this.#declares("input") ? [] : this.#indices.flatMap((index) => this.#inputUse(index)),
-      ...(parameters !== undefined && { parametersLine: parameters }),
+      ...this.#printCalls(),
+      returns: readReturns(scanned, exported),
+      ...(exported?.parametersLine !== undefined && { parametersLine: exported.parametersLine }),
     };
+  }
+
+  #printCalls(): Pick<Extraction, "printCalls" | "dynamicPrintCalls"> {
+    const printCalls: PrintCall[] = [];
+    const dynamicPrintCalls: Extraction["dynamicPrintCalls"] = [];
+    if (this.#declares("input")) return { printCalls, dynamicPrintCalls };
+    for (const index of this.#indices) {
+      const found = this.#printCallAt(index);
+      if (!found) continue;
+      const { kind, call, open } = found;
+      const line = this.#scan.line(index);
+      const path = this.#literalArgument(open);
+      if (path !== undefined) printCalls.push({ line, kind, path });
+      else dynamicPrintCalls.push({ line, call, argument: this.#scan.argumentOf(open) });
+    }
+    return { printCalls, dynamicPrintCalls };
+  }
+
+  /** `input.get(…)`, `input.label(…)` or `input.rows(…)`; `.field(…)` or `.label(…)` of anything but `input` is a row's. */
+  #printCallAt(index: number): { kind: PrintCall["kind"]; call: string; open: number } | undefined {
+    const scanned = this.#scan;
+    const name = scanned.wordAt(index) ?? "";
+    if (name === "input" && !scanned.isMemberDot(index - 1)) {
+      const member = scanned.wordAt(index + 2) ?? "";
+      const isCall = scanned.isPunct(index + 1, ".") && scanned.isPunct(index + 3, "(");
+      const kind = isCall ? HEADER_CALLS.get(member) : undefined;
+      return kind && { kind, call: `input.${member}`, open: index + 3 };
+    }
+    const kind = ROW_CALLS.get(name);
+    if (!kind || !scanned.isMemberDot(index - 1) || !scanned.isPunct(index + 1, "(")) return undefined;
+    const isOfInput = scanned.wordAt(index - 2) === "input" && !scanned.isMemberDot(index - 3);
+    return isOfInput ? undefined : { kind, call: name, open: index + 1 };
+  }
+
+  /** The text in quotes that is the only argument of the call at `open`. */
+  #literalArgument(open: number): string | undefined {
+    const isOnly = this.#scan.isPunct(open, "(") && this.#scan.isPunct(open + 2, ")");
+    return isOnly ? this.#scan.valueAt(open + 1) : undefined;
   }
 
   #partAt(index: number): WmsPart | undefined {

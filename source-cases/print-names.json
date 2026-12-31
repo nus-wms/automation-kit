@@ -1,0 +1,49 @@
+{
+  "about": "An unknown connection, variable, snippet or parameter is refused in a form as in a subscription",
+  "form": "wms.connections.fax.post(\"/\", wms.variables.FLOOR);\nwms.snippets.shelf({ cod: 1 });\nwms.snippets.tag({});\nwms.log(Object.keys(wms));\nwms.connections[input.get(\"title\")].get(\"/\");\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {
+    "shelf": {
+      "params": [
+        {
+          "name": "code",
+          "type": "STRING",
+          "required": true
+        }
+      ],
+      "code": "return input.code;\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "UnknownConnection",
+      "line": 1
+    },
+    {
+      "code": "UnknownVariable",
+      "line": 1
+    },
+    {
+      "code": "MissingParameter",
+      "line": 2
+    },
+    {
+      "code": "UnknownParameter",
+      "line": 2
+    },
+    {
+      "code": "UnknownSnippet",
+      "line": 3
+    },
+    {
+      "code": "IndirectWms",
+      "line": 4
+    },
+    {
+      "code": "DynamicConnection",
+      "line": 5
+    }
+  ]
+}

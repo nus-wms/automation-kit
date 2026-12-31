@@ -1,0 +1,30 @@
+{
+  "about": "A circle of shared snippets away from the calculation does not hide a connection",
+  "calculation": "wms.snippets.a({});\n",
+  "lists": ["loans", "holds"],
+  "computed": {
+    "header": ["heading"],
+    "pages": ["mark"],
+    "rows": {
+      "loans": ["weeks"]
+    }
+  },
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {
+    "a": {
+      "params": [],
+      "code": "wms.snippets.b({});\n"
+    },
+    "b": {
+      "params": [],
+      "code": "wms.snippets.a({});\nwms.connections[\"print-server\"].get(\"/\");\n"
+    }
+  },
+  "problems": [
+    {
+      "code": "SnippetReachesConnection",
+      "line": 1
+    }
+  ]
+}

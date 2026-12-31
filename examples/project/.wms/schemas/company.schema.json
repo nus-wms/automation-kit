@@ -12,7 +12,7 @@
     },
     "events": { "type": "array", "items": { "$ref": "#/definitions/event" } },
     "objects": {
-      "description": "The objects a field path can enter, by key: from an event's object over at most four references.",
+      "description": "The objects a field path can enter, by key: from the object of an event, of a printed table or of a row of its list, over at most four references.",
       "type": "object",
       "additionalProperties": { "$ref": "#/definitions/object" }
     },

@@ -1,0 +1,22 @@
+{
+  "about": "The same shared snippets may be called from a form",
+  "form": "wms.snippets.outer({});\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {
+    "outer": {
+      "params": [],
+      "code": "return wms.snippets.send({});\n"
+    },
+    "send": {
+      "params": [],
+      "code": "return wms.connections[\"print-server\"].get(\"/\").status;\n"
+    },
+    "shelf": {
+      "params": [],
+      "code": "return 1;\n"
+    }
+  },
+  "problems": []
+}

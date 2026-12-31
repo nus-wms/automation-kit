@@ -1,0 +1,14 @@
+{
+  "about": "The function a form exports is called without arguments",
+  "form": "export default function (input) {\n  return input.get(\"title\");\n}\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "ExportedFunctionParameters",
+      "line": 1
+    }
+  ]
+}

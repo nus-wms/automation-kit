@@ -67,6 +67,32 @@ export function chainProblems(
   return problems;
 }
 
+/** The snippets a calculation calls whose chain reaches a connection, with the first such chain: it runs without any. */
+export function connectionReaches(
+  source: Extraction,
+  snippets: Map<string, { extraction: Extraction }>,
+): SourceProblem[] {
+  const find = (snippet: string): Node | undefined => {
+    const found = snippets.get(snippet);
+    return found && nodeOf(found.extraction);
+  };
+  const reach = (snippet: string, seen: Set<string>): { path: string[]; connection: string } | undefined => {
+    const node = seen.has(snippet) ? undefined : find(snippet);
+    if (!node) return undefined;
+    seen.add(snippet);
+    const [connection] = [...node.connections].sort();
+    if (connection !== undefined) return { path: [snippet], connection };
+    const further = first(node.calls, (call) => reach(call.snippet, seen));
+    return further && { ...further, path: [snippet, ...further.path] };
+  };
+  return nodeOf(source).calls.flatMap(({ snippet, line }) => {
+    const found = reach(snippet, new Set());
+    if (!found) return [];
+    const message = `The calculation of a layout reaches no connection, and ${found.path.join(" → ")} calls "${found.connection}"`;
+    return [{ code: "SnippetReachesConnection", line, message }];
+  });
+}
+
 type Find = (snippet: string) => Node | undefined;
 
 /** The snippets of the chains, no further than one level past the deepest a run goes. */

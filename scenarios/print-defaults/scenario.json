@@ -1,0 +1,23 @@
+{
+  "about": "a print without parameters has one empty page and one copy, and no language",
+  "entry": {
+    "print": {
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "expect": {
+    "logs": [
+      {
+        "level": "INFO",
+        "text": "[{}] 1 null"
+      }
+    ]
+  }
+}

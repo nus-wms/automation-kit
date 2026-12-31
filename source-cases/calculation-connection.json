@@ -1,0 +1,29 @@
+{
+  "about": "A calculation is refused every connection it names, known or not, once a line",
+  "calculation": "wms.connections[\"print-server\"].get(\"/\"); wms.connections.fax.get(\"/\");\nconst name = input.get(\"title\");\nwms.connections[name].get(\"/\");\nwms.variables[name];\n",
+  "lists": ["loans", "holds"],
+  "computed": {
+    "header": ["heading"],
+    "pages": ["mark"],
+    "rows": {
+      "loans": ["weeks"]
+    }
+  },
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": [
+    {
+      "code": "ConnectionInCalculation",
+      "line": 1
+    },
+    {
+      "code": "ConnectionInCalculation",
+      "line": 3
+    },
+    {
+      "code": "DynamicVariable",
+      "line": 4
+    }
+  ]
+}

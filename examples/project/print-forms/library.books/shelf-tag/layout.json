@@ -4,6 +4,14 @@
     "width": 58,
     "height": 40
   },
+  "computed": [
+    {
+      "code": "shelfMark",
+      "title": "Shelf mark",
+      "type": "TEXT",
+      "scope": "HEADER"
+    }
+  ],
   "bands": [
     {
       "id": "body",
@@ -17,6 +25,15 @@
           "width": 54,
           "height": 6,
           "content": "{title}"
+        },
+        {
+          "kind": "text",
+          "id": "mark",
+          "x": 1,
+          "y": 8,
+          "width": 54,
+          "height": 6,
+          "content": "{@calc.shelfMark}"
         },
         {
           "kind": "image",

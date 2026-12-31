@@ -20,9 +20,38 @@ export interface SharedSource extends Source {
 /** Values of `event.get` by path, or a function that answers a path in the data language the code chose. */
 export type FieldValues = Record<string, unknown> | ((path: string, language: string | undefined) => unknown);
 
+/** One row of a list, as a print form reads it. */
+export interface PrintRow {
+  /** Values of `field` by path; an empty one is `null`. */
+  fields?: Record<string, unknown>;
+  /** Texts of `label` by path. */
+  labels?: Record<string, string | null>;
+}
+
+/** Who prints, or the form that is printed. */
+export interface PrintRef {
+  id?: string;
+  name: string;
+}
+
+/** What a print form's code reads as `input`. */
+export interface PrintData {
+  fields: Record<string, unknown>;
+  labels: Record<string, string | null>;
+  lists: Record<string, PrintRow[]>;
+  /** At least one. */
+  pages: Record<string, string>[];
+  copies: number;
+  user: PrintRef;
+  form: PrintRef;
+  language: string | null;
+}
+
 export type Entry =
   | { kind: "subscription"; source: Source; event: object; fields: FieldValues }
-  | { kind: "snippet"; snippet: string; input: object };
+  | { kind: "snippet"; snippet: string; input: object }
+  /** A print form's code; one that computes answers its value and calls no connection. */
+  | { kind: "form"; source: Source; input: PrintData; compute: boolean };
 
 export interface Job {
   entry: Entry;
@@ -35,7 +64,7 @@ export interface Job {
 export interface LogLine {
   level: "INFO" | "DEBUG" | "WARN" | "ERROR";
   text: string;
-  /** The shared snippet that wrote the line; absent for a subscription's own code. */
+  /** The shared snippet that wrote the line; absent for a line of the code that ran. */
   source?: string;
 }
 
@@ -67,7 +96,7 @@ export type Reply = Answer | Unreachable;
 /** What a connection answers: the same to every call, one after another, or what a function decides. */
 export type Stub = Reply | Reply[] | ((request: SentRequest) => Reply);
 
-/** A place in the code: a line of a shared snippet, or of the subscription when `snippet` is absent. */
+/** A place in the code: a line of a shared snippet, or of the code that ran when `snippet` is absent. */
 export interface Frame {
   snippet?: string;
   line?: number;
@@ -86,7 +115,7 @@ export interface ParameterFailure {
 export interface Failure {
   kind: "SCRIPT_ERROR" | "SYNTAX_ERROR" | "PARAMETER" | "LIMIT_EXCEEDED" | "POLICY_VIOLATION";
   message: string;
-  /** The line of the subscription's code. */
+  /** The line of the code that ran. */
   line?: number;
   /** From the innermost place outwards. */
   frames: Frame[];
@@ -104,7 +133,7 @@ export interface Outcome {
   error?: Failure;
   logs: LogLine[];
   requests: SentRequest[];
-  /** The value of a shared snippet that ran as the entry. */
+  /** The value of a shared snippet that ran as the entry, or of a form that computes. */
   result?: unknown;
   /** The data language `event.language` chose. */
   language?: string;

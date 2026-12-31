@@ -1,0 +1,16 @@
+{
+  "about": "what the code of a print form returns is no result",
+  "entry": {
+    "print": {
+      "user": {
+        "id": "u-1",
+        "name": "Ann"
+      },
+      "form": {
+        "id": "f-1",
+        "name": "Reader's card"
+      }
+    }
+  },
+  "expect": {}
+}

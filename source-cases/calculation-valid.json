@@ -1,0 +1,16 @@
+{
+  "about": "A calculation that returns only declared names is taken",
+  "calculation": "import Decimal from \"decimal.js\";\n\nexport default () => {\n  const heading = new Decimal(input.get(\"size\")).times(wms.variables.HALL).toString();\n  return {\n    fields: { heading },\n    pages: input.pages.map((page) => ({ mark: page.code })),\n    rows: { loans: input.rows(\"loans\").map((row) => ({ weeks: row.field(\"days\") / 7 })) },\n  };\n};\n",
+  "lists": ["loans", "holds"],
+  "computed": {
+    "header": ["heading"],
+    "pages": ["mark"],
+    "rows": {
+      "loans": ["weeks"]
+    }
+  },
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": []
+}

@@ -1,0 +1,16 @@
+{
+  "about": "A name that cannot be read for certain is left to the run",
+  "calculation": "const make = () => { return { totals: 1 }; };\nconst more = { footing: 1 };\nconst key = \"footing\";\nconst pages = [{ extra: 1 }];\nreturn { fields: { ...more, [key]: 1, heading: make() }, pages, rows: { loans: pages.concat({ day: 1 }) } };\n",
+  "lists": ["loans", "holds"],
+  "computed": {
+    "header": ["heading"],
+    "pages": ["mark"],
+    "rows": {
+      "loans": ["weeks"]
+    }
+  },
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": []
+}

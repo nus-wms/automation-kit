@@ -8,6 +8,8 @@ export interface TypedProject {
   snippets: TypedSnippet[];
   /** The shared snippets that have code, by their codes: the others are only called. */
   sources: Set<string>;
+  /** The files with the code of print forms, each with the table of its form. */
+  forms: { file: string; table: string }[];
 }
 
 export interface TypedSnippet {
@@ -19,18 +21,18 @@ export interface TypedSnippet {
   params?: (Param & { description?: string })[];
 }
 
-/** The key of an event as the name of a file. */
-export const isFileName = (event: string): boolean => /^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(event);
+/** Whether the key of an event or the name of a table can be the name of a file. */
+export const isFileName = (key: string): boolean => /^[a-z0-9_-]+(\.[a-z0-9_-]+)*$/.test(key);
 
 /**
  * The files of `.wms/types`, by their names: the names and fields of the company, and a project of the compiler for each
- * event and each shared snippet, because `event` and `input` differ from one to another.
+ * event, each shared snippet and each table of print forms, because `event` and `input` differ from one to another.
  */
 export function typeFiles(company: Company | undefined, project: TypedProject): Map<string, string> {
   const files = new Map<string, string>();
   const projects: string[] = [];
-  const add = (name: string, declaration: string, folders: string[]): void => {
-    const sources = folders.map((folder) => `../../${folder}/index.js`);
+  const add = (name: string, declaration: string, code: string[]): void => {
+    const sources = code.map((file) => `../../${file}`);
     files.set(`${name}.d.ts`, declaration);
     files.set(`${name}.json`, json({ compilerOptions: OPTIONS, files: [COMPANY, `${name}.d.ts`, ...sources] }));
     projects.push(name);
@@ -38,11 +40,16 @@ export function typeFiles(company: Company | undefined, project: TypedProject): 
   files.set(COMPANY, companyTypes(company, project.snippets));
   const byEvent = Map.groupBy(project.subscriptions, ({ event }) => event);
   for (const [event, subscriptions] of byEvent) {
-    const folders = subscriptions.map(({ folder }) => folder);
-    add(`event.${event}`, eventTypes(company, event), folders);
+    const code = subscriptions.map(({ folder }) => `${folder}/index.js`);
+    add(`event.${event}`, eventTypes(company, event), code);
   }
   for (const snippet of project.snippets) {
-    if (project.sources.has(snippet.code)) add(`snippet.${snippet.code}`, inputTypes(snippet), [snippet.folder]);
+    if (!project.sources.has(snippet.code)) continue;
+    add(`snippet.${snippet.code}`, inputTypes(snippet), [`${snippet.folder}/index.js`]);
+  }
+  for (const [table, forms] of Map.groupBy(project.forms, ({ table }) => table)) {
+    const code = forms.map(({ file }) => file);
+    add(`print.${table}`, printTypes(company, table), code);
   }
   // The compiler takes no project that names neither a file nor another project.
   const root =
@@ -145,6 +152,13 @@ function eventTypes(company: Company | undefined, event: string): string {
     'interface WmsEvent extends WmsEventOf<"event."> {}',
     declared,
   ].join("\n");
+}
+
+function printTypes(company: Company | undefined, table: string): string {
+  const known = company?.printTables?.get(table);
+  const lists = [...(known?.lists ?? [])].map(([code, { object }]) => property(code, objectOf(object, company)));
+  const print = known ? `WmsPrintInputOf<${objectOf(known.object, company)}, ${block(lists)}>` : "WmsOpenPrintInput";
+  return `interface WmsPrintInput extends ${print} {}\ndeclare var input: WmsPrintInput;\n`;
 }
 
 const PASSED: Record<Param["type"], string> = {

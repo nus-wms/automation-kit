@@ -16,6 +16,8 @@ export type * from "./model.js";
 interface Prelude {
   register(snippet: string, body: unknown, exports: boolean): void;
   call(snippet: string, input: string): string | null;
+  /** The JSON text of a computed value; null for none. */
+  result(value: unknown): string | null;
 }
 
 /** How the code ended: its error, or the JSON text of its value. */
@@ -84,7 +86,9 @@ class Run {
     const { entry } = this.#job;
     try {
       const prelude = this.#prepare();
-      return entry.kind === "subscription" ? this.#subscription(entry.source) : this.#snippet(prelude, entry);
+      if (entry.kind === "snippet") return this.#snippet(prelude, entry);
+      const computes = entry.kind === "form" && entry.compute;
+      return this.#code(entry.source, computes ? (value) => prelude.result(value) : () => null);
     } catch (thrown) {
       if (this.#session.mistake) return {};
       if (!(thrown instanceof TimeLimitError)) throw thrown;
@@ -112,14 +116,15 @@ class Run {
     return prelude;
   }
 
-  /** The value the code gives: a subscription's promise, or a shared snippet's function. */
+  /** The value the code gives: the promise of the code that runs, or a shared snippet's function. */
   #load({ script, imports }: Extract<Compiled, { script: unknown }>): unknown {
     const value = script.runInContext(this.#realm.context) as unknown;
     if (!imports) return value;
     return (value as (...values: unknown[]) => unknown)(...imports.map((binding) => this.#modules.valueOf(binding)));
   }
 
-  #subscription(source: Source): Ending {
+  /** Runs the code to its end; `result` writes what it answers. */
+  #code(source: Source, result: (value: unknown) => string | null): Ending {
     const code = compile(source, "entry");
     if ("problem" in code) return { error: syntaxFailure(code.problem) };
     const started = this.#attempt(() => this.#load(code));
@@ -130,7 +135,7 @@ class Run {
     this.#realm.within(() =>
       (WATCH.runInContext(this.#realm.context) as Watch)(
         promise,
-        () => (ending = {}),
+        (value) => (ending = this.#written(() => result(value))),
         (reason) => (ending = { error: this.#thrown(reason) }),
       ),
     );
@@ -138,9 +143,17 @@ class Run {
   }
 
   #snippet(prelude: Prelude, { snippet, input }: { snippet: string; input: object }): Ending {
-    const called = this.#attempt(() => prelude.call(snippet, JSON.stringify(input)));
-    if ("error" in called) return called;
-    return called.value === null ? {} : { result: called.value };
+    return this.#realm.within(() => this.#written(() => prelude.call(snippet, JSON.stringify(input))));
+  }
+
+  /** How a run ends whose value `write` gives; writing it may run the code. */
+  #written(write: () => string | null): Ending {
+    try {
+      const result = write();
+      return result === null ? {} : { result };
+    } catch (thrown) {
+      return { error: this.#thrown(thrown) };
+    }
   }
 
   #thrown(thrown: unknown): Failure {
@@ -161,13 +174,13 @@ class Run {
 }
 
 function usesRunTimeImports({ entry, snippets }: Job): boolean {
-  const sources = entry.kind === "subscription" ? [entry.source, ...snippets] : snippets;
+  const sources = entry.kind === "snippet" ? snippets : [entry.source, ...snippets];
   return sources.some(({ code }) => withoutRunTimeImports(code) !== code);
 }
 
 function filesOf({ entry, snippets }: Job): Files {
   const files = new Map<string, { snippet?: string }>();
-  if (entry.kind === "subscription") files.set(entry.source.file, {});
+  if (entry.kind !== "snippet") files.set(entry.source.file, {});
   for (const { file, snippet } of snippets) files.set(file, { snippet });
   return files;
 }

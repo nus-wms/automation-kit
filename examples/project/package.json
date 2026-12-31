@@ -8,6 +8,6 @@
     "test": "wms-automation check && node --test"
   },
   "devDependencies": {
-    "@nus-wms/automation-kit": "^2.0.0"
+    "@nus-wms/automation-kit": "^2.1.0"
   }
 }

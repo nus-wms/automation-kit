@@ -1,0 +1,9 @@
+{
+  "about": "The code of a form may be the body of a function",
+  "form": "const title = input.get(\"title\");\nif (!title) return;\nwms.log(title);\n",
+  "lists": ["loans", "holds"],
+  "connections": ["print-server"],
+  "variables": ["HALL"],
+  "snippets": {},
+  "problems": []
+}
